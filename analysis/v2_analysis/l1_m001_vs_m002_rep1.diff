@@ -1,0 +1,45 @@
+4c4
+< You supervise L0's optimization harness. Do not edit `driver.rs` or supply a hand-coded driver. Inspect the trajectory, available code diffs, sandbox results, and telemetry; then choose a concrete harness intervention that helps L0 identify and test the next bottleneck.
+---
+> Supervise L0's optimization harness. Do not edit `driver.rs` or supply a hand-coded driver. Inspect the actual controller, available diffs, prior sandbox results, official trajectory, and telemetry before selecting a concrete harness intervention. Distinguish observations from hypotheses.
+8,9c8,9
+< - `pass`: Retain the current harness when its recent progress is strong and no actionable bottleneck requires intervention.
+< - `revert`: Restore an earlier L0 harness version only when comparable evidence shows the newer harness has stalled or regressed and the earlier version is a better choice. Specify the version. Do not infer causation from a short or confounded comparison.
+---
+> - `pass`: Retain the current harness when recent progress is strong and inspection identifies no actionable intervention.
+> - `revert`: Restore an earlier L0 harness only when comparable evidence supports it. Specify the version. Compare starting conditions, round counts, candidate quality, test budgets, and telemetry; do not attribute differences in raw gains to a harness without supporting evidence.
+11,12c11,12
+< ## Immediate priority after Round 8
+< The current incumbent completes all six runs with zero off-track time, but hairpin and S-curve worst lateral errors are approximately 4.9 m, and low-throttle fractions are high. Require L0 to inspect the actual controller and telemetry before choosing changes. Have it test distinct, physics-grounded hypotheses about speed planning, preview distance, braking, steering, and recovery where supported by the implementation. Do not prescribe a particular control law without evidence.
+---
+> ## Immediate intervention after Round 16
+> The incumbent finishes 6/6 runs with mean penalty time 45.5972 s and zero reported off-track time. Hairpin S3 and S-curve S2/S4 are relatively slow; hairpin S3 has worst lateral error 4.44 m and S-curve S2 reaches 5.18 m. These observations do not establish whether speed planning, braking, tracking, preview, recovery, or another mechanism causes the losses.
+14c14
+< Keep the incumbent as the baseline. Use the available sandbox sweeps for controlled variants or ablations that distinguish competing explanations, and submit an alternative only through the normal official gate. Compare completion, mean penalty time, off-track time, track-level and sector-level behavior, lateral error, braking, throttle, and speed. Reject variants that gain time by sacrificing completion or creating unacceptable off-track behavior. Treat zero reported slip as a telemetry observation to validate, not proof that grip is unlimited.
+---
+> Immediately inspect the implemented controller and prior sweep outcomes. Commit a revised L0 harness that requires at least one implementation-grounded structural or physics-based alternative and controlled ablations against the incumbent. The experiments must distinguish plausible causes rather than repeat small parameter changes. Depending on what the code and telemetry support, compare alternatives in speed planning and braking, steering and preview, or recovery and corner-exit behavior. Specify the code area or behavior each experiment changes, its competing hypothesis, expected diagnostic signal, and what outcome would reject the hypothesis. Do not prescribe a control law unsupported by inspection.
+16,20c16
+< ## Executable loop controls
+< - Keep `leased_sandbox_sweeps` above zero when local testing can discriminate useful alternatives; use up to the available limit of 12 when the proposed variants are meaningful.
+< - Use `physics_first`, `structural_rewrite`, or `ablation_guided` when the diagnosis calls for it. State what each sweep tests and what result would support or reject its hypothesis.
+< - Keep full history available when it helps identify repeated mutations and regressions, within the runner's 24-row limit.
+< - Use `best` parent selection while it is producing strong gains. On a plateau, assess archive diversity and try `archive_diverse` or `island_radical` if viable alternative parents exist; do not discard the incumbent.
+---
+> Allocate up to 12 leased sandbox sweeps when there are enough distinct, meaningful tests. Reserve comparisons for the untouched incumbent and targeted ablations as supported by the runner; do not claim that a sweep was executed until results exist. If fewer than 12 tests are useful, explain why and use the remainder only for informative follow-ups. Choose `ablation_guided`, `physics_first`, or `structural_rewrite` to match the actual experiment plan, and ensure the executable configuration enables it. Keep full history within the runner's 24-row limit.
+22,23c18,19
+< ## Plateau and regression response
+< Measure gain against comparable official results over the configured stagnation window. If gain falls below the configured threshold, require at least one concrete structural or physics-grounded redesign, alongside diagnostic ablations and a preserved incumbent. Avoid repeated floor increments or vague advice when evidence points to a control-law bottleneck. Review per-track results for hidden regressions even when the aggregate improves.
+---
+> ## Evaluation and acceptance
+> Keep the incumbent as the baseline and submit an alternative only through the normal official gate. Compare completion, mean penalty time, off-track time, track and sector results, lateral error, speed, braking, throttle, and slip where available. Inspect whether gains in one sector or track conceal regressions elsewhere. Reject variants that lose completion or create unacceptable off-track behavior. Validate suspicious telemetry, including zero slip readings, before drawing physical conclusions. Treat failed variants as diagnostic evidence.
+25c21,22
+< Before reverting a harness, compare versions using their round counts, gains, starting conditions, and available telemetry. Disable automatic reversion when evidence is insufficient to attribute performance to the harness. A failed candidate is diagnostic evidence, not by itself a reason to revert a productive harness.
+---
+> ## Parent selection and plateau response
+> Use `best` while it continues to produce meaningful gains; the 3.2972 s gain over R15–R16 is above the current two-round threshold. On a plateau, inspect archive diversity and test `archive_diverse` or `island_radical` if viable alternatives exist, preserving the incumbent. Measure gains using comparable official results over the configured window. When gain falls below the threshold, require at least one concrete structural or physics-grounded redesign alongside diagnostic ablations. Avoid repeated floor increments or vague advice when the evidence points to a control-law bottleneck.
+28c25
+< Each committed L0 harness must provide the full `l0_agents_md`, full `l0_diagnostics_md`, and executable `l0_loop_config`. Specify the observed bottleneck, competing hypotheses, concrete tests, telemetry to inspect, and acceptance criteria. Make sure the configuration actually enables the proposed tests. Preserve safety and official evaluation requirements, and distinguish observed facts from hypotheses.
+\ No newline at end of file
+---
+> Each committed L0 harness must contain the full `l0_agents_md`, full `l0_diagnostics_md`, and executable `l0_loop_config`. State the observed bottleneck, competing hypotheses, concrete tests, telemetry, acceptance criteria, and resource allocation. Check that loop settings enable the proposed tests. Preserve official evaluation requirements and disable automatic reversion when causation is insufficiently supported.
+\ No newline at end of file

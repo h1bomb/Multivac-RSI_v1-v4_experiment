@@ -1,0 +1,49 @@
+{
+  "schema_version": "multivac_rsi.evaluation_config.v1",
+  "config_id": "fewshots-p002-matrix-multiplication-5x5",
+  "benchmark": "Few Shots p002: Rank of 5×5 matrix multiplication",
+  "ownership": "agent_owned",
+  "baseline": {
+    "required": true,
+    "comparison": "matched_reference_solver",
+    "metric": "multiplications",
+    "reference_id": "baseline-solver"
+  },
+  "targets": [
+    {
+      "id": "p002",
+      "modality": "program",
+      "adapter": "solver_checker",
+      "suite": "Few Shots p002: Rank of 5×5 matrix multiplication",
+      "split": "validation",
+      "candidate_kind": "solver_program",
+      "feedback": "aggregate",
+      "metrics": [
+        {
+          "id": "multiplications",
+          "direction": "minimize",
+          "minimum_delta": 1
+        },
+        {
+          "id": "feasible_rate",
+          "direction": "maximize",
+          "public": true
+        }
+      ],
+      "stop": {
+        "mode": "attempts",
+        "min_attempts": 5,
+        "max_attempts": 15
+      },
+      "resources": {
+        "gpu": 0,
+        "max_concurrent_gpus": 0
+      },
+      "backend_api_version": "multivac_rsi.evaluation_backend.v1",
+      "execution_mode": "async",
+      "required_capabilities": [
+        "asynchronous"
+      ]
+    }
+  ]
+}

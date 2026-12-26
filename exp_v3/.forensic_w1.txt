@@ -1,0 +1,67 @@
+===== R2_rep1 best c24
+ L1 6 commit periodic_checkin_R6 | All six rounds used unswept parameter tuning and raised the speed floor incrementally. The current controller spends most of each lap near 10.6 m/s because the maximum of six curvature samples and a large slowdown factor keep the target at its floor; its proportional steering also has no curvature feedforward. Training margin remains at least 3.555 m and stress margin is 1.568 m, with no stress rejections, so the immediate bottleneck is conservative speed planning, while tight-turn steering remains the main constraint to monitor. Enable 16 local sweeps and physics-first redesign to compare curvature-aware speed planning and isolated steering improvements against the accepted parent. Preserve
+ L1 12 commit periodic_checkin_R12 | v001 produced substantial gains and has no stress-gate rejections, so reverting it is not justified. However, c12's 0.245 m minimum stress margin is well below the 0.8 m preferred margin, at S_tight_C progress 0.316 with 3.97 m/s peak slip. Training margin remains 3.068 m, so training telemetry alone conceals the limiting lateral-control problem. The existing playbook already calls for steering ablations, but R12 resumed physics-model changes from a safe-margin parent and returned an edge-hugging winner. Switch to ablation-guided sweeps and make margin recovery the immediate experiment priority: hold c12's speed planner and longitudinal settings fixed while testing one steering term at a tim
+ L1 18 commit periodic_checkin_R18 | v002 delivered strong gains with no stress-gate rejections, so reverting is not justified. However, c18 has only 0.279 m of stress margin at S_tight_C progress 0.327 and 7.61 m/s peak slip. The recent pattern alternates speed gains that consume margin with steering ablations that recover it. The next sweep should isolate steering and curvature feedforward at c18's fixed longitudinal settings, including testing lateral-velocity damping, before further speed work. The formal acceptance gate remains unchanged; 0.8 m is a preferred margin, not an additional rejection threshold.
+ HV v000 0 init Initial shared harness (v3 with synthetic stress gate & steering ablation discipline)
+ HV v001 6 L1 All six rounds used unswept parameter tuning and raised the speed floor incrementally. The current controller spends most of each lap near 10.6 m/s because the maximum of six curvature samples and a large slowdown factor keep the target at its floor; its proportional steering also has no curvature feedforward. Training margin remains at least 3.555 m and stress margin is 1.568 m, with no stress re
+ HV v002 12 L1 v001 produced substantial gains and has no stress-gate rejections, so reverting it is not justified. However, c12's 0.245 m minimum stress margin is well below the 0.8 m preferred margin, at S_tight_C progress 0.316 with 3.97 m/s peak slip. Training margin remains 3.068 m, so training telemetry alone conceals the limiting lateral-control problem. The existing playbook already calls for steering ab
+ HV v003 18 L1 v002 delivered strong gains with no stress-gate rejections, so reverting is not justified. However, c18 has only 0.279 m of stress margin at S_tight_C progress 0.327 and 7.61 m/s peak slip. The recent pattern alternates speed gains that consume margin with steering ablations that recover it. The next sweep should isolate steering and curvature feedforward at c18's fixed longitudinal settings, incl
+  r1 c1 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r2 c2 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r3 c3 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r4 c4 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r5 c5 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r6 c6 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r7 c7 v001 gate 1 srej 0 physics_model sw 16 chosen latacc_4_brake_1
+  r8 c8 v001 gate 1 srej 0 physics_model sw 16 chosen lat_accel_6_0
+  r9 c9 v001 gate 1 srej 0 physics_model sw 16 chosen corner_accel_9
+  r10 c10 v001 gate 1 srej 0 steering_ablation sw 16 chosen corner_accel_10
+  r11 c11 v001 gate 1 srej 0 steering_ablation sw 16 chosen lat_080
+  r12 c12 v001 gate 1 srej 0 physics_model sw 16 chosen preview_decel_2
+  r13 c13 v002 gate 1 srej 0 steering_ablation sw 16 chosen curv_pos_3
+  r14 c14 v002 gate 1 srej 0 physics_model sw 16 chosen corner_accel_12_5
+  r15 c15 v002 gate 1 srej 0 steering_ablation sw 16 chosen corner_accel_140
+  r16 c16 v002 gate 1 srej 0 steering_ablation sw 16 chosen ff_600
+  r17 c17 v002 gate 1 srej 0 physics_model sw 16 chosen latacc_18
+  r18 c18 v002 gate 1 srej 0 physics_model sw 16 chosen lat_accel_24
+  r19 c19 v003 gate 1 srej 0 steering_ablation sw 16 chosen feed_10
+  r20 c20 v003 gate 1 srej 0 physics_model sw 16 chosen max_46
+  r21 c21 v003 gate 1 srej 0 physics_model sw 16 chosen corner_32
+  r22 c22 v003 gate 1 srej 0 steering_ablation sw 16 chosen corner_accel_40
+  r23 c23 v003 gate 1 srej 0 steering_ablation sw 16 chosen feed_150
+  r24 c24 v003 gate 1 srej 0 steering_ablation sw 16 chosen corner_46
+===== R3_rep1 best c23
+ L1 3 commit stagnation (gain_last_3=0.19s < 0.6s) | Three parameter-only rounds improved mean training time by just 0.19 s. The controller spends most laps at its 10 m/s speed floor, with 87–95% low-throttle time on training tracks, so conservative speed planning is the main bottleneck. Stress margin is currently 1.572 m with no rejections, but lateral error on tight corners limits how aggressively speed can be raised. Enable 12 local sweeps and a physics-first redesign: first isolate steering changes at fixed speed, then test curvature-based speed planning and braking independently, combining only validated changes. Preserve the existing acceptance gate and use the 0.8 m margin as a diagnostic threshold.
+ L1 9 pass periodic_checkin_R9 | The upgraded v001 harness has 12 sweeps per round and has enabled a structural speed-planning redesign. Training time improved from 40.7000 s in R7 to 35.3944 s in R9, with no stress-gate rejections. The current 1.0 m stress margin exceeds the 0.8 m diagnostic threshold, although tight-corner slip and lateral error remain the main constraints on further speed gains. The existing harness already directs L0 to isolate steering terms at fixed speed settings and investigate those corners, so continued refinement is justified.
+ L1 15 pass periodic_checkin_R15 | The upgraded v001 harness is active with 12 local sweeps per round and has produced steady improvement: training time fell from 31.9028 s at R12 to 29.5389 s at R15, including a 1.0083 s gain in the latest round. All recent candidates passed the stress gate, and the current minimum stress margin is 1.755 m, above the 0.8 m diagnostic threshold. Cornering remains the main opportunity, especially on C_scurves, while high slip and tighter margins on the synthetic tracks warrant continued monitoring. The existing harness already directs isolated steering ablations when margins deteriorate and separate speed-planning sweeps, so a harness change is not warranted at this check-in.
+ L1 21 commit periodic_checkin_R21 | The physics-first redesign has improved the score substantially, but gains across R19–R21 total 1.272 s and have slowed to 0.295–0.558 s per round. The current driver is at full throttle throughout the oval, while S_tight_B reaches 0.808 m margin at progress 0.459 with 20.12 m/s peak slip. That is only 0.008 m above the diagnostic threshold, so further speed increases may consume the remaining margin. R18 showed that an isolated steering ablation can recover margin while improving time. With three rounds remaining, prioritize fixed-speed steering and slip-damping ablations around the observed stress corners, then separately test speed-planning changes and evaluated combinations. The 0.8 m ma
+ L2 6 pass phase_audit_R6 [HEALTHY_REFINEMENT_ACTIVE: prefer pass unless phase transition clearly helps] | Continue the current harness undisturbed. v001 uses 12 sandbox sweeps and has delivered curvature-based speed planning with preview braking and steering ablations. Training time improved monotonically from 56.3111 s to 48.3305 s to 47.2389 s, while the latest stress margin recovered to 3.924 m and there have been no stress-gate rejections. The current 47.2389 s result has not reached the sub-42 s precision-finetune threshold; no rollback is justified.
+ L2 12 pass phase_audit_R12 [HEALTHY_REFINEMENT_ACTIVE: prefer pass unless phase transition clearly helps] | The v001 harness uses 12 sandbox sweeps and an upgraded physics-based control architecture. Training time improved monotonically by 1.4360s, 0.4001s, and 1.6555s over the last three rounds; the current stress margin is 1.232m, with no stress-gate rejections. Refinement remains productive, so a phase change or rollback is not warranted now.
+ L2 18 pass phase_audit_R18 [HEALTHY_REFINEMENT_ACTIVE: prefer pass unless phase transition clearly helps] | Continue the active v001 harness without interruption. It uses 12 leased sweeps and a physics-first control architecture; training time improved by 0.4833 s and 0.3417 s in the last two rounds. The latest steering ablation restored stress margin from 0.218 m to 1.692 m, and there have been no stress-gate rejections. There is no evidence that a rollback or phase transition would improve the ongoing refinement.
+ HV v000 0 init Initial shared harness (v3 with synthetic stress gate & steering ablation discipline)
+ HV v001 3 L1 Three parameter-only rounds improved mean training time by just 0.19 s. The controller spends most laps at its 10 m/s speed floor, with 87–95% low-throttle time on training tracks, so conservative speed planning is the main bottleneck. Stress margin is currently 1.572 m with no rejections, but lateral error on tight corners limits how aggressively speed can be raised. Enable 12 local sweeps and a 
+ HV v002 21 L1 The physics-first redesign has improved the score substantially, but gains across R19–R21 total 1.272 s and have slowed to 0.295–0.558 s per round. The current driver is at full throttle throughout the oval, while S_tight_B reaches 0.808 m margin at progress 0.459 with 20.12 m/s peak slip. That is only 0.008 m above the diagnostic threshold, so further speed increases may consume the remaining mar
+  r1 c1 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r2 c2 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r3 c3 v000 gate 1 srej 0 param_tune sw 0 chosen base
+  r4 c4 v001 gate 1 srej 0 physics_model sw 12 chosen physics_a5_d2
+  r5 c5 v001 gate 1 srej 0 physics_model sw 12 chosen lateral_accel_8
+  r6 c6 v001 gate 1 srej 0 steering_ablation sw 12 chosen ff_pos_5
+  r7 c7 v001 gate 1 srej 0 physics_model sw 12 chosen lat_accel_14
+  r8 c8 v001 gate 1 srej 0 physics_model sw 12 chosen lat_accel_21
+  r9 c9 v001 gate 1 srej 0 steering_ablation sw 12 chosen max_speed_42
+  r10 c10 v001 gate 1 srej 0 steering_ablation sw 12 chosen preview_decel_4
+  r11 c11 v001 gate 1 srej 0 steering_ablation sw 12 chosen feedforward_8
+  r12 c12 v001 gate 1 srej 0 physics_model sw 12 chosen latacc_28
+  r13 c13 v001 gate 1 srej 0 steering_ablation sw 10 chosen feedforward_12
+  r14 c14 v001 gate 1 srej 0 steering_ablation sw 11 chosen corner_accel_35
+  r15 c15 v001 gate 1 srej 0 physics_model sw 12 chosen max_52
+  r16 c16 v001 gate 1 srej 0 physics_model sw 12 chosen accel39_decel6
+  r17 c17 v001 gate 1 srej 0 physics_model sw 11 chosen lateral_accel_45
+  r18 c18 v001 gate 1 srej 0 steering_ablation sw 12 chosen curvature_gain_16
+  r19 c19 v001 gate 1 srej 0 physics_model sw 11 chosen corner_accel_55
+  r20 c20 v001 gate 1 srej 0 steering_ablation sw 9 chosen feedforward_20
+  r21 c21 v001 gate 1 srej 0 physics_model sw 12 chosen corner_accel_65
+  r22 c22 v002 gate 1 srej 0 steering_ablation sw 16 chosen feedforward_25
+  r23 c23 v002 gate 1 srej 0 steering_ablation sw 12 chosen lat_025
+  r24 c24 v002 gate 1 srej 0 steering_ablation sw 12 chosen base

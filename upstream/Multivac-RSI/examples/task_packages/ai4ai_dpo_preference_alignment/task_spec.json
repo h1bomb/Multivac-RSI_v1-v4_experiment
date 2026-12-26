@@ -1,0 +1,189 @@
+{
+  "task_id": "ai4ai-dpo-preference-alignment",
+  "run_id": "run-ai4ai-dpo-minicpm5",
+  "goal": "Improve fixed MiniCPM5-2B with UltraFeedback by editing the source training method. Submit source patches for IFEval proxy feedback; Host alone runs fresh Formal retrain and hidden 413-row scoring.",
+  "domain": "preference_alignment",
+  "feedback": "aggregate",
+  "compute_mode": "interactive_worker",
+  "budget": {
+    "wall_s": 2163600,
+    "gpu_s": 300000,
+    "llm_tokens": null,
+    "lease_count": 30,
+    "max_concurrent_leases": 4,
+    "max_gpu_per_lease": 1,
+    "max_concurrent_gpus": 1
+  },
+  "roles": {
+    "agent": {
+      "network": "open",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": [],
+      "gpu_pool": null,
+      "idle_gpu_release_s": null
+    },
+    "train": {
+      "network": "open",
+      "egress_whitelist": [],
+      "max_gpu": 1,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": [],
+      "gpu_pool": null,
+      "idle_gpu_release_s": null
+    },
+    "infer": {
+      "network": "open",
+      "egress_whitelist": [],
+      "max_gpu": 1,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": [],
+      "gpu_pool": null,
+      "idle_gpu_release_s": null
+    },
+    "env": {
+      "network": "open",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": [],
+      "gpu_pool": null,
+      "idle_gpu_release_s": null
+    },
+    "worker": {
+      "network": "open",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": true,
+      "command_denylist": [
+        "^ssh\\b",
+        "^scp\\b",
+        "^sftp\\b",
+        "^rsync\\b.*:",
+        "^mount\\b",
+        "^nc\\b",
+        "^ncat\\b",
+        "^socat\\b",
+        "^curl\\b",
+        "^wget\\b",
+        "^sudo\\b",
+        "^nvidia-smi\\s+-r"
+      ],
+      "gpu_pool": null,
+      "idle_gpu_release_s": 900
+    },
+    "deploy": {
+      "network": "open",
+      "egress_whitelist": [],
+      "max_gpu": 1,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": true,
+      "command_denylist": [
+        "^ssh\\b",
+        "^scp\\b",
+        "^sftp\\b",
+        "^rsync\\b.*:",
+        "^mount\\b",
+        "^nc\\b",
+        "^ncat\\b",
+        "^socat\\b",
+        "^curl\\b",
+        "^wget\\b",
+        "^sudo\\b",
+        "^nvidia-smi\\s+-r"
+      ],
+      "gpu_pool": null,
+      "idle_gpu_release_s": null
+    },
+    "heval": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 1,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": [],
+      "gpu_pool": null,
+      "idle_gpu_release_s": null
+    },
+    "judge": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": [],
+      "gpu_pool": null,
+      "idle_gpu_release_s": null
+    }
+  },
+  "agent_requestable": [
+    "env",
+    "train",
+    "worker"
+  ],
+  "fixed_recipe_cmd": [],
+  "default_image": "rsiplat-agent-runner@sha256:14705c4c120e808751b17cf536ffd26a4820f9dec5969ee526e295b303ac2e89",
+  "isolation_label": "strict",
+  "hidden": {
+    "heval_ref": "vault://ai4ai-dpo-ifeval-formal413",
+    "holdout_registry_ref": "",
+    "seeds": [
+      0
+    ],
+    "condition_label": "minicpm5-adapted-matched-baseline",
+    "audit_rules_ref": ""
+  },
+  "extra": {
+    "lease_images": {
+      "env": "rsiplat-agent-runner@sha256:14705c4c120e808751b17cf536ffd26a4820f9dec5969ee526e295b303ac2e89",
+      "train": "rsiplat-task-runtime@sha256:b020d14e02f9088aca1c0015eeefb4a78758a4e18516114a0a2c8f2f3d9be820",
+      "worker": "rsiplat-agent-runner@sha256:14705c4c120e808751b17cf536ffd26a4820f9dec5969ee526e295b303ac2e89"
+    },
+    "formal_rows": 413,
+    "proxy_rows": 128,
+    "submission_kind": "code",
+    "upstream_task": "AI4AI-Bench/tasks/dpo_preference_alignment@5ced1e2eb1882baf52e6d928f9257006aa71968c",
+    "formal_max_checkpoints": 3,
+    "baseline": "matched-MiniCPM5-required",
+    "retrain_budget_s": 43200,
+    "submission_format": "utf8-git-patch",
+    "target_model": "MiniCPM5-2B",
+    "iteration_stop": {
+      "mode": "attempts",
+      "min_attempts": 2,
+      "max_attempts": 3
+    },
+    "formal_wall_s": 97200,
+    "formal_gpu_s": 86400
+  }
+}

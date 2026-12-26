@@ -1,0 +1,30 @@
+[R2_rep1] Initialized baseline train_pen=101.05s (6/6)
+[R2_rep1] R1/24 (v000) fin=6/6 pen=94.5444s best=94.5444s (+gain=6.5056s) sweep=0 tok=875 t=16.93s
+[R2_rep1] R2/24 (v000) fin=6/6 pen=91.0139s best=91.0139s (+gain=3.5305s) sweep=0 tok=3659 t=59.87s
+[R2_rep1] R3/24 (v000) fin=6/6 pen=87.7s best=87.7s (+gain=3.3139s) sweep=0 tok=3695 t=58.93s
+[R2_rep1] R4/24 (v000) fin=6/6 pen=84.5861s best=84.5861s (+gain=3.1139s) sweep=0 tok=3748 t=59.61s
+[R2_rep1] R5/24 (v000) fin=6/6 pen=81.7056s best=81.7056s (+gain=2.8805s) sweep=0 tok=3848 t=16.03s
+[R2_rep1] R6/24 (v000) fin=6/6 pen=80.3167s best=80.3167s (+gain=1.3889s) sweep=0 tok=3868 t=43.36s
+[R2_rep1] R6 L1 COMMIT -> v001 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":8,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | All six rounds follow one speed-floor branch, and the latest gain fell to 1.39 seconds. The common c
+[R2_rep1] R7/24 (v001) fin=6/6 pen=52.9278s best=52.9278s (+gain=27.3889s) sweep=8 tok=9112 t=43.81s
+[R2_rep1] R8/24 (v001) fin=6/6 pen=50.0917s best=50.0917s (+gain=2.8361s) sweep=8 tok=5385 t=49.76s
+[R2_rep1] R9/24 (v001) fin=6/6 pen=45.9667s best=45.9667s (+gain=4.125s) sweep=8 tok=9153 t=30.92s
+[R2_rep1] R10/24 (v001) fin=FAIL pen=FAILs best=45.9667s (+gain=0s) sweep=0 tok=0 t=150.07s
+[R2_rep1] R11/24 (v001) fin=6/6 pen=43.075s best=43.075s (+gain=2.8917s) sweep=8 tok=5562 t=29.51s
+[R2_rep1] R12/24 (v001) fin=6/6 pen=41.1667s best=41.1667s (+gain=1.9083s) sweep=8 tok=5586 t=28.46s
+[R2_rep1] R12 L1 pass | Keep v001: it has produced a 39.15 s gain over six rounds, and the latest successful round improved 
+[R2_rep1] R13/24 (v001) fin=6/6 pen=39.5861s best=39.5861s (+gain=1.5806s) sweep=8 tok=5648 t=28.2s
+[R2_rep1] R14/24 (v001) fin=6/6 pen=38.75s best=38.75s (+gain=0.8361s) sweep=8 tok=5923 t=30.35s
+[R2_rep1] R15/24 (v001) fin=6/6 pen=38.0222s best=38.0222s (+gain=0.7278s) sweep=8 tok=5773 t=26.22s
+[R2_rep1] R16/24 (v001) fin=6/6 pen=37.0889s best=37.0889s (+gain=0.9333s) sweep=8 tok=5995 t=29.46s
+[R2_rep1] R17/24 (v001) fin=6/6 pen=35.5278s best=35.5278s (+gain=1.5611s) sweep=8 tok=6043 t=29.81s
+[R2_rep1] R18/24 (v001) fin=6/6 pen=34.1694s best=34.1694s (+gain=1.3584s) sweep=8 tok=6085 t=28.61s
+[R2_rep1] R18 L1 pass | L0 is making strong progress: the best mean penalty improved by 3.8528 seconds over R15–R18, includi
+[R2_rep1] R19/24 (v001) fin=6/6 pen=33.6333s best=33.6333s (+gain=0.5361s) sweep=8 tok=6116 t=27.77s
+[R2_rep1] R20/24 (v001) fin=6/6 pen=33.2805s best=33.2805s (+gain=0.3528s) sweep=8 tok=6196 t=28.42s
+[R2_rep1] R21/24 (v001) fin=6/6 pen=32.6667s best=32.6667s (+gain=0.6138s) sweep=8 tok=6096 t=28.3s
+[R2_rep1] R22/24 (v001) fin=6/6 pen=31.7333s best=31.7333s (+gain=0.9334s) sweep=8 tok=6457 t=31.41s
+[R2_rep1] R23/24 (v001) fin=6/6 pen=31.35s best=31.35s (+gain=0.3833s) sweep=8 tok=6361 t=30.05s
+[R2_rep1] R24/24 (v001) fin=6/6 pen=30.9444s best=30.9444s (+gain=0.4056s) sweep=8 tok=6449 t=31.52s
+[R2_rep1] Evaluating best candidate (c24, train=30.9444s) on BLIND HOLDOUTS...
+[R2_rep1] DONE! best=c24 | train=30.9444s | HOLDOUT_PRIMARY(E+F): fin=10/10, mean_pen=49.2617s | HOLDOUT_SEC(D): fin=5/5, mean_pen=46.89s | tokens=143090 wall=987.72s

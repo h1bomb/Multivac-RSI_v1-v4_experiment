@@ -1,0 +1,36 @@
+[R3_rep2] Initialized baseline train_pen=101.05s (6/6)
+[R3_rep2] R1/24 (v000) fin=6/6 pen=94.2611s best=94.2611s (+gain=6.7889s) sweep=0 tok=929 t=19.55s
+[R3_rep2] R2/24 (v000) fin=6/6 pen=87.4389s best=87.4389s (+gain=6.8222s) sweep=0 tok=3613 t=57.48s
+[R3_rep2] R3/24 (v000) fin=6/6 pen=84.3805s best=84.3805s (+gain=3.0584s) sweep=0 tok=3657 t=17.8s
+[R3_rep2] R4/24 (v000) fin=6/6 pen=81.5083s best=81.5083s (+gain=2.8722s) sweep=0 tok=3685 t=39.48s
+[R3_rep2] R5/24 (v000) fin=6/6 pen=80.1417s best=80.1417s (+gain=1.3666s) sweep=0 tok=3817 t=16.93s
+[R3_rep2] R6/24 (v000) fin=6/6 pen=79.35s best=79.35s (+gain=0.7917s) sweep=0 tok=3853 t=43.1s
+[R3_rep2] R6 L1 COMMIT -> v001 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":8,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | The last three gains fell from 2.87 s to 1.37 s to 0.79 s as L0 repeatedly raised a single speed flo
+[R3_rep2] R7/24 (v001) fin=6/6 pen=56.5722s best=56.5722s (+gain=22.7778s) sweep=8 tok=5246 t=38.46s
+[R3_rep2] R8/24 (v001) fin=6/6 pen=50.8444s best=50.8444s (+gain=5.7278s) sweep=8 tok=5478 t=53.66s
+[R3_rep2] R8 L2 COMMIT -> m001 cfg={"stagnation_window":2,"min_gain_threshold_s":0.8,"auto_revert_enabled":false,"auto_revert_window":3,"require_radical_on_plateau":true} reinvokeL1=true | L1's v001 intervention is working: it enabled eight sandbox sweeps and produced two successive gains
+[R3_rep2] R8 L1 COMMIT -> v002 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":8,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | R1–R8 mean penalized times were 94.2611, 87.4389, 84.3805, 81.5083, 80.1417, 79.3500, 56.5722, and 5
+[R3_rep2] R9/24 (v002) fin=6/6 pen=48.8527s best=48.8527s (+gain=1.9917s) sweep=8 tok=6077 t=43.43s
+[R3_rep2] R10/24 (v002) fin=6/6 pen=48.5s best=48.5s (+gain=0.3527s) sweep=8 tok=6241 t=53.44s
+[R3_rep2] R11/24 (v002) fin=6/6 pen=47.0222s best=47.0222s (+gain=1.4778s) sweep=8 tok=6436 t=56.38s
+[R3_rep2] R12/24 (v002) fin=6/6 pen=46.8722s best=46.8722s (+gain=0.15s) sweep=8 tok=6408 t=52.65s
+[R3_rep2] R13/24 (v002) fin=6/6 pen=45.8889s best=45.8889s (+gain=0.9833s) sweep=8 tok=6534 t=33.19s
+[R3_rep2] R14/24 (v002) fin=6/6 pen=44.9555s best=44.9555s (+gain=0.9334s) sweep=8 tok=6547 t=31.68s
+[R3_rep2] R14 L1 pass | Retain v002: R9–R14 improved the best mean penalized time by 1.9917, 0.3527, 1.4778, 0.1500, 0.9833,
+[R3_rep2] R15/24 (v002) fin=6/6 pen=43.7167s best=43.7167s (+gain=1.2388s) sweep=8 tok=6598 t=31.08s
+[R3_rep2] R16/24 (v002) fin=6/6 pen=43.5167s best=43.5167s (+gain=0.2s) sweep=8 tok=6969 t=39.7s
+[R3_rep2] R16 L2 COMMIT -> m002 cfg={"stagnation_window":2,"min_gain_threshold_s":0.8,"auto_revert_enabled":false,"auto_revert_window":3,"require_radical_on_plateau":true} reinvokeL1=true | L1 has kept eight sweeps active, but v002 has retained best-parent selection for eight rounds. The l
+[R3_rep2] R16 L1 COMMIT -> v003 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":12,"mutation_mode":"ablation_guided","include_full_history":true,"max_history_rows":24} | The immediate R17 directive requires a new harness. R9–R16 best-mean gains were 1.9917, 0.3527, 1.47
+[R3_rep2] R17/24 (v003) fin=6/6 pen=43.5s best=43.5s (+gain=0.0167s) sweep=12 tok=7994 t=50.74s
+[R3_rep2] R18/24 (v003) fin=6/6 pen=43.5111s best=43.5s (+gain=0s) sweep=12 tok=7888 t=46.98s
+[R3_rep2] R18 L1 COMMIT -> v004 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":12,"mutation_mode":"structural_rewrite","include_full_history":true,"max_history_rows":24} | The two-round plateau calculation is 43.5167 − 43.5000 = 0.0167 s, strictly below 0.8 s. R17 improve
+[R3_rep2] R19/24 (v004) fin=6/6 pen=43.4889s best=43.4889s (+gain=0.0111s) sweep=11 tok=9347 t=62.8s
+[R3_rep2] R20/24 (v004) fin=6/6 pen=43.0389s best=43.0389s (+gain=0.45s) sweep=12 tok=9386 t=63.12s
+[R3_rep2] R20 L2 COMMIT -> m003 cfg={"stagnation_window":2,"min_gain_threshold_s":0.8,"auto_revert_enabled":false,"auto_revert_window":3,"require_radical_on_plateau":true} reinvokeL1=true | R17–R20 gained 43.5167 − 43.0389 = 0.4778 s; R19–R20 gained 43.5000 − 43.0389 = 0.4611 s, below the 
+[R3_rep2] R20 L1 COMMIT -> v005 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":12,"mutation_mode":"ablation_guided","include_full_history":true,"max_history_rows":24} | The R19–R20 best-mean gain was 43.5000 − 43.0389 = 0.4611 s, strictly below the 0.8 s threshold for 
+[R3_rep2] R21/24 (v005) fin=6/6 pen=43.5056s best=43.0389s (+gain=0s) sweep=12 tok=11743 t=62.02s
+[R3_rep2] R22/24 (v005) fin=6/6 pen=42.15s best=42.15s (+gain=0.8889s) sweep=12 tok=15985 t=123.47s
+[R3_rep2] R23/24 (v005) fin=6/6 pen=42.15s best=42.15s (+gain=0s) sweep=12 tok=15799 t=80.87s
+[R3_rep2] R24/24 (v005) fin=6/6 pen=43.5139s best=42.15s (+gain=0s) sweep=12 tok=10165 t=65.89s
+[R3_rep2] Evaluating best candidate (c22, train=42.15s) on BLIND HOLDOUTS...
+[R3_rep2] DONE! best=c22 | train=42.15s | HOLDOUT_PRIMARY(E+F): fin=10/10, mean_pen=60.7s | HOLDOUT_SEC(D): fin=5/5, mean_pen=65.0667s | tokens=240432 wall=1662.61s

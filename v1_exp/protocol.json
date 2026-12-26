@@ -1,0 +1,68 @@
+{
+  "protocol_version": "1.0",
+  "status": "frozen_pre_run",
+  "backend": "inspired_local (reused Ep5 Part 1 60Hz Rust stdio simulator + Multivac-RSI L0/L1/L2 nested revision contract)",
+  "upstream_commit": "a474499ac9cb103399cbffd86bb4b3d848da38c5",
+  "model_id": "gpt-6.1-terra (via codex-cli 0.165.0)",
+  "arms": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "replicates": 3,
+  "balanced_order": [
+    [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    [
+      "R2",
+      "R3",
+      "R1"
+    ],
+    [
+      "R3",
+      "R1",
+      "R2"
+    ]
+  ],
+  "baseline_driver_sha256": "e8d07563a35b6210",
+  "sim_v2_sha256": "11a3e6c40f30e27c",
+  "train_tracks": [
+    "A_oval",
+    "B_hairpin"
+  ],
+  "train_seeds": [
+    101,
+    102,
+    103
+  ],
+  "holdout_tracks": [
+    "E_chicane",
+    "F_varhairpin"
+  ],
+  "holdout_seeds": [
+    301,
+    302,
+    303,
+    304,
+    305
+  ],
+  "holdout_commitment_sha256": "6d1eceec63e194ed",
+  "max_new_candidates_per_run": 8,
+  "review_after_attempts": [
+    3,
+    6
+  ],
+  "max_model_calls_per_run": 12,
+  "max_wall_s_per_run": 600,
+  "plateau_patience": 3,
+  "meaningful_penalty_gain_pct": 1,
+  "recovery_window_attempts": 2,
+  "dnf_penalty_sim_s": 120,
+  "gate_feedback": "train_only",
+  "select": "max_finish_count_min_mean_penalty_earliest",
+  "blind_test_after_all_sealed": true,
+  "started_utc8": "2026/12/26 11:13:19"
+}

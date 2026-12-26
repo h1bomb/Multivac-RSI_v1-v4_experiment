@@ -1,0 +1,29 @@
+{
+  "review_policy_hash": "222748c394cc9edd",
+  "old": {
+    "version": 1,
+    "focus_mode": "controlled_pace_bottleneck_exploration",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "diagnose_slow_corner_entry_apex_exit",
+    "diagnostic_priority": "corner_pace_with_strict_track_boundary_compliance",
+    "risk_posture": "controlled_exploration_preserve_reliable_finishes",
+    "rollback_rule": "revert_if_any_dnf_or_track_boundary_regression",
+    "directives": "The last three attempts repeated maximum-speed increases while penalties improved only from 97.34s to 96.80s; all finished 6/6 with zero off-track time. Review available corner and sector evidence to identify the largest slow-corner bottleneck, then test one d"
+  },
+  "new": {
+    "version": 2,
+    "focus_mode": "evidence_guided_pace_bottleneck_exploration",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "compare_corner_sector_straight_braking_and_acceleration_evidence",
+    "diagnostic_priority": "identify_largest_measured_pace_loss_with_strict_track_boundary_compliance",
+    "risk_posture": "controlled_exploration_preserve_reliable_finishes",
+    "rollback_rule": "revert_if_any_dnf_or_track_boundary_regression",
+    "directives": "Attempts c4-c6 repeatedly reduced curvature slowdown, improving penalties by 0.32s, 0.17s, and 0.19s respectively, with 6/6 finishes and zero off-track time throughout. The 0.68s cumulative improvement does not establish that slow corners are the largest remai"
+  },
+  "changed": [
+    "focus_mode",
+    "lookahead_strategy",
+    "diagnostic_priority",
+    "directives"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "review_policy_hash": "1a18868da5d4f406",
+  "old": {
+    "version": 0,
+    "focus_mode": "incremental_gain_tuning",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m",
+    "diagnostic_priority": "offtrack_prevention_first",
+    "risk_posture": "conservative_centerline",
+    "rollback_rule": "revert_if_any_dnf",
+    "directives": "Make small, safe improvements to speed and steering stability from the current best driver."
+  },
+  "new": {
+    "version": 1,
+    "focus_mode": "corner_exit_and_apex_speed_tuning",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m",
+    "diagnostic_priority": "slow_corner_analysis_and_offtrack_prevention",
+    "risk_posture": "measured_with_strict_track_bounds",
+    "rollback_rule": "revert_if_any_dnf_or_offtrack",
+    "directives": "The last two hypotheses repeat the same maximum-speed adjustment. Test a distinct, small change to curvature-based speed reduction or corner-exit acceleration from the current best driver. Compare aggregate mean penalty, retain changes only when it improves, a"
+  },
+  "changed": [
+    "focus_mode",
+    "diagnostic_priority",
+    "risk_posture",
+    "rollback_rule",
+    "directives"
+  ]
+}

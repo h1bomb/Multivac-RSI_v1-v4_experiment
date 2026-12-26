@@ -1,0 +1,4 @@
+commit=a474499ac9cb103399cbffd86bb4b3d848da38c5
+date=2026-12-25 16:54:42 +0800
+{"warning": "evaluation_product_not_executed", "level": "sealed", "product": "overlap_screen", "declared": true, "executed": false, "reason": "deprecated ID-only overlap_screen() is not executed: data-leak prevention is enforced by content fingerprinting in multivac_rsi.heldout_guard / monitor"}
+{"ok": true, "mode": "configuration_check", "task_id": "library-arc-cpu", "transport": "local_process", "backend": "local", "driver": {"kind": "local_serve", "base_url": "http://127.0.0.1:8000/v1", "model": "YOUR_CONTROLLER_MODEL", "api_key_env": "RSI_DRIVER_KEY", "timeout_s": 7200, "health_path": "/models", "output_limit_parameter": "max_tokens", "api_protocol": "chat_completions"}, "harness": "dsh"}

@@ -1,0 +1,6 @@
+{
+  "mode": "fixed",
+  "fixed_ids": ["minicpm-full-weights", "reviewed-training-method"],
+  "target_model": "MiniCPM5-2B",
+  "target_locked": true
+}

@@ -1,0 +1,207 @@
+{
+  "schema_version": "multivac_rsi.run_config.v1",
+  "package": "../task_packages/fewshots_p003_ramsey_r46",
+  "run_dir": "{site:rsi_root}/runs/p003-NEW_RUN_ID",
+  "artifact_object_store": "{site:rsi_root}/artifact_objects",
+  "compute": {
+    "backend": "rjob",
+    "options": {
+      "automount_service_account_token": false,
+      "control_python": "/usr/bin/python3",
+      "workspace_mode": 511,
+      "proc_runtime_writes": true,
+      "rsi_host_root": "{run_dir}",
+      "transfer_temp_root": "{run_dir}/transfer_temp",
+      "ready_timeout_s": 7200,
+      "enforce_network_policy": true,
+      "job_prefix": "p003-agent"
+    }
+  },
+  "agent": {
+    "transport": "compute_worker",
+    "harness": "dsh",
+    "python": "python3",
+    "timeout_s": 72000,
+    "session_id": "p003-agent",
+    "evidence": {
+      "native_trace": "optional",
+      "native_checkpoint": "optional",
+      "max_bytes": 67108864
+    },
+    "driver": {
+      "kind": "openai_compatible",
+      "base_url": "{site:llm_gateway}",
+      "model": "deepseek-v4.1-flash",
+      "api_key_env": "RSI_DRIVER_KEY",
+      "timeout_s": 7200,
+      "api_protocol": "chat_completions",
+      "output_limit_parameter": "max_tokens"
+    },
+    "env": {
+      "NO_PROXY": "localhost,127.0.0.1,REPLACE_WITH_CONTROL_HOST",
+      "DSH_PERMISSION_MODE": "danger-full-access",
+      "RSI_DSH_FILE_TOOLS": "shell",
+      "RSI_MAX_TOKENS": "65536",
+      "RSI_PROVIDER_REFUSAL_RETRIES": "3",
+      "RSI_AGENT_CONTINUATION_RETRIES": "2",
+      "RSI_GATE_STATUS_RETRIES": "20",
+      "RSI_DRIVER_RETRIES": "10",
+      "RSI_DSH_ESCALATION_FIELDS": "disabled",
+      "RSI_DSH_CONTEXT_WINDOW": "262144",
+      "HTTP_PROXY": "REPLACE_WITH_EGRESS_PROXY",
+      "HTTPS_PROXY": "REPLACE_WITH_EGRESS_PROXY",
+      "http_proxy": "REPLACE_WITH_EGRESS_PROXY",
+      "https_proxy": "REPLACE_WITH_EGRESS_PROXY",
+      "no_proxy": "localhost,127.0.0.1,REPLACE_WITH_CONTROL_HOST"
+    },
+    "worker": {
+      "image": "{site:user_images}@sha256:a14c34e57c7dea02fe4a7ea142dc4f5b8649d3030cc42d634b91f0264698a1fe",
+      "resources": {
+        "cpu": 4,
+        "mem_gb": 16,
+        "disk_gb": 60
+      },
+      "workdir": "/workspace",
+      "tool_gate_transport": "unix_relay",
+      "runtime_source_root": "../..",
+      "gate": {
+        "listen": "tcp://0.0.0.0:0",
+        "advertise_host": "REPLACE_WITH_CONTROL_HOST"
+      }
+    },
+    "driver_transport": {
+      "kind": "budgeted_proxy",
+      "bounds_plugin": "declared-api-limits",
+      "options": {
+        "max_output_tokens": 65536
+      },
+      "listen_host": "0.0.0.0",
+      "advertise_host": "REPLACE_WITH_CONTROL_HOST",
+      "port": 0
+    }
+  },
+  "task_setup": {
+    "plugin": "configured",
+    "options": {
+      "evaluation": {
+        "plugin": "solver-checker",
+        "options": {
+          "evaluator_compute": {
+            "backend": "rjob",
+            "options": {
+              "automount_service_account_token": false,
+              "control_python": "/usr/bin/python3",
+              "workspace_mode": 511,
+              "proc_runtime_writes": true,
+              "rsi_host_root": "{run_dir}",
+              "transfer_temp_root": "{run_dir}/transfer_temp",
+              "ready_timeout_s": 7200,
+              "enforce_network_policy": true,
+              "job_prefix": "p003-eval"
+            }
+          },
+          "image": "{site:user_images}@sha256:a14c34e57c7dea02fe4a7ea142dc4f5b8649d3030cc42d634b91f0264698a1fe",
+          "source": "data",
+          "suite": "Few Shots p003: Lower bound for the Ramsey number R(4,6)",
+          "splits": "splits.json",
+          "checksums": "SHA256SUMS",
+          "shards": 1,
+          "solver": {
+            "argv": [
+              "sh",
+              "{solver}/run.sh",
+              "{instance}",
+              "{output}",
+              "{time_limit_s}"
+            ],
+            "time_limit_s": 900,
+            "grace_s": 60,
+            "output": "certificate.json",
+            "cpu": 2,
+            "mem_gb": 8,
+            "disk_gb": 20,
+            "threads": 2
+          },
+          "checker": {
+            "argv": [
+              "python3",
+              "{checker}/score.py",
+              "{instance}",
+              "{output}"
+            ],
+            "timeout_s": 180,
+            "cpu": 2,
+            "mem_gb": 8
+          },
+          "metric": {
+            "id": "vertices",
+            "objective": "maximize",
+            "score": "objective",
+            "infeasible_score": 0.0
+          },
+          "reference_id": "baseline-solver",
+          "max_candidate_mb": 64,
+          "max_output_mb": 16
+        }
+      },
+      "sources": {
+        "data": {
+          "path": "{site:rsi_root}/source/sources/fewshots_p003_ramsey_r46",
+          "files": {
+            "SHA256SUMS": "2515565d8a1efb15fefbd9c5732e26e85daffd0b2e60fa68134a1e76166b5ae4"
+          }
+        }
+      },
+      "agent": {
+        "brief": [
+          "package:agent_protocol.md"
+        ],
+        "inventory": {
+          "candidate_kind": "solver_program",
+          "source": "/workspace/mount_space/solver",
+          "scratch": "/workspace/mount_space/scratch",
+          "submission": "multivac-rsi eval submit-attempt --kind solver_program --path solver --async"
+        }
+      },
+      "workspace": {
+        "seed": [
+          {
+            "from": "package:baseline",
+            "to": "solver",
+            "mode": "777",
+            "file_mode": "666"
+          }
+        ],
+        "writable": [
+          "scratch"
+        ]
+      },
+      "references": {
+        "baseline-solver": {
+          "from": "package:baseline",
+          "as": "solver"
+        }
+      },
+      "final": {
+        "candidates": [
+          "baseline-solver",
+          "selected"
+        ],
+        "target": {
+          "split": "test"
+        },
+        "report": {
+          "scope": "a better certificate for Few Shots p003, scored on the verifier's own vertices; verifier and instance data fixed, no record configured. The final split is the same problem as the feedback split, so this is not a generalisation result."
+        }
+      },
+      "overrides": {
+        "lease_images": {
+          "worker": "{site:user_images}@sha256:a14c34e57c7dea02fe4a7ea142dc4f5b8649d3030cc42d634b91f0264698a1fe"
+        },
+        "budget": {
+          "max_cpu_per_lease": 4
+        }
+      }
+    }
+  }
+}

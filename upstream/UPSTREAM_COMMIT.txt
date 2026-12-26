@@ -1,0 +1,6 @@
+repository=https://github.com/biuboomc/Multivac-RSI
+commit=a474499ac9cb103399cbffd86bb4b3d848da38c5
+commit_date=2026-12-25 16:54:42 +0800
+commit_subject=fix(readme): serve README figures via GitHub Pages + Camo CDN to prevent raw.githubusercontent.com ORB drops
+paper=arXiv:2612.39353v1
+contents=git tracked files at this commit (2942 files); .git directory, __pycache__, *.pyc and locally generated *.egg-info excluded

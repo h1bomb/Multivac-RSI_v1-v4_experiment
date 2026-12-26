@@ -1,0 +1,31 @@
+{
+  "review_policy_hash": "089af2917a322414",
+  "old": {
+    "version": 0,
+    "focus_mode": "incremental_gain_tuning",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m",
+    "diagnostic_priority": "offtrack_prevention_first",
+    "risk_posture": "conservative_centerline",
+    "rollback_rule": "revert_if_any_dnf",
+    "directives": "Make small, safe improvements to speed and steering stability from the current best driver."
+  },
+  "new": {
+    "version": 1,
+    "focus_mode": "controlled_pace_bottleneck_exploration",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "diagnose_slow_corner_entry_apex_exit",
+    "diagnostic_priority": "corner_pace_with_strict_track_boundary_compliance",
+    "risk_posture": "controlled_exploration_preserve_reliable_finishes",
+    "rollback_rule": "revert_if_any_dnf_or_track_boundary_regression",
+    "directives": "The last three attempts repeated maximum-speed increases while penalties improved only from 97.34s to 96.80s; all finished 6/6 with zero off-track time. Review available corner and sector evidence to identify the largest slow-corner bottleneck, then test one d"
+  },
+  "changed": [
+    "focus_mode",
+    "lookahead_strategy",
+    "diagnostic_priority",
+    "risk_posture",
+    "rollback_rule",
+    "directives"
+  ]
+}

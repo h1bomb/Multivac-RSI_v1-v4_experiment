@@ -1,0 +1,1131 @@
+{
+ "per": {
+  "R1_rep1": {
+   "arm": "R1",
+   "rep": 1,
+   "finished": true,
+   "started_utc8": "2026-12-26 14:25:21 UTC+8",
+   "finished_utc8": "2026-12-26 14:35:47 UTC+8",
+   "best_id": "c24",
+   "train_penalized_time_s": 59.9805,
+   "train_finish": "6/6",
+   "train_finish_rate": 1,
+   "train_per_track": {
+    "A_oval": {
+     "fin": "2/2",
+     "mean_pen": 52.742,
+     "worst_lat": 1.65,
+     "mean_off": 0
+    },
+    "B_hairpin": {
+     "fin": "2/2",
+     "mean_pen": 64.317,
+     "worst_lat": 5.33,
+     "mean_off": 0
+    },
+    "C_scurves": {
+     "fin": "2/2",
+     "mean_pen": 62.883,
+     "worst_lat": 6.71,
+     "mean_off": 0
+    }
+   },
+   "holdout_primary_EF": {
+    "finish": "5/10",
+    "finish_rate": 0.5,
+    "mean_pen_s": 94.8167,
+    "mean_off_s": 0.9917
+   },
+   "holdout_E": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 69.633,
+    "mean_off_s": 0.967,
+    "worst_lat": 9.33
+   },
+   "holdout_F": {
+    "finish": "0/5",
+    "finish_rate": 0,
+    "mean_pen_s": 120,
+    "mean_off_s": 1.017,
+    "worst_lat": 10.21
+   },
+   "holdout_secondary_D": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 81.7333,
+    "mean_off_s": 0,
+    "worst_lat": 5.87
+   },
+   "tokens": {
+    "l0": 97462,
+    "l1": 0,
+    "l2": 0,
+    "total": 97462
+   },
+   "calls": {
+    "l0": 24,
+    "l1": 0,
+    "l2": 0,
+    "total": 24
+   },
+   "wall_s": 602.67,
+   "l1_commits": 0,
+   "l1_events": 0,
+   "l0_harness_versions_created_by_L1": 0,
+   "l2_commits": 0,
+   "l2_events": 0,
+   "reverts": 0,
+   "sandbox_sweeps_used": 0,
+   "compile_failures": 0,
+   "final_l1_meta_config": {
+    "stagnation_window": 3,
+    "min_gain_threshold_s": 0.8,
+    "auto_revert_enabled": false,
+    "auto_revert_window": 3,
+    "require_radical_on_plateau": false
+   },
+   "l0_versions": [
+    {
+     "version": "v000",
+     "created_round": 0,
+     "author": "init",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 0,
+      "mutation_mode": "standard",
+      "include_full_history": false,
+      "max_history_rows": 4
+     }
+    }
+   ]
+  },
+  "R1_rep2": {
+   "arm": "R1",
+   "rep": 2,
+   "finished": true,
+   "started_utc8": "2026-12-26 14:46:47 UTC+8",
+   "finished_utc8": "2026-12-26 14:57:35 UTC+8",
+   "best_id": "c24",
+   "train_penalized_time_s": 46.3695,
+   "train_finish": "6/6",
+   "train_finish_rate": 1,
+   "train_per_track": {
+    "A_oval": {
+     "fin": "2/2",
+     "mean_pen": 34.875,
+     "worst_lat": 0.84,
+     "mean_off": 0
+    },
+    "B_hairpin": {
+     "fin": "2/2",
+     "mean_pen": 50.667,
+     "worst_lat": 3.45,
+     "mean_off": 0
+    },
+    "C_scurves": {
+     "fin": "2/2",
+     "mean_pen": 53.567,
+     "worst_lat": 3.98,
+     "mean_off": 0
+    }
+   },
+   "holdout_primary_EF": {
+    "finish": "10/10",
+    "finish_rate": 1,
+    "mean_pen_s": 70.7533,
+    "mean_off_s": 0
+   },
+   "holdout_E": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 65.407,
+    "mean_off_s": 0,
+    "worst_lat": 6.34
+   },
+   "holdout_F": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 76.1,
+    "mean_off_s": 0,
+    "worst_lat": 6.58
+   },
+   "holdout_secondary_D": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 77.0667,
+    "mean_off_s": 0,
+    "worst_lat": 4.1
+   },
+   "tokens": {
+    "l0": 93461,
+    "l1": 0,
+    "l2": 0,
+    "total": 93461
+   },
+   "calls": {
+    "l0": 24,
+    "l1": 0,
+    "l2": 0,
+    "total": 24
+   },
+   "wall_s": 629.02,
+   "l1_commits": 0,
+   "l1_events": 0,
+   "l0_harness_versions_created_by_L1": 0,
+   "l2_commits": 0,
+   "l2_events": 0,
+   "reverts": 0,
+   "sandbox_sweeps_used": 0,
+   "compile_failures": 0,
+   "final_l1_meta_config": {
+    "stagnation_window": 3,
+    "min_gain_threshold_s": 0.8,
+    "auto_revert_enabled": false,
+    "auto_revert_window": 3,
+    "require_radical_on_plateau": false
+   },
+   "l0_versions": [
+    {
+     "version": "v000",
+     "created_round": 0,
+     "author": "init",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 0,
+      "mutation_mode": "standard",
+      "include_full_history": false,
+      "max_history_rows": 4
+     }
+    }
+   ]
+  },
+  "R2_rep1": {
+   "arm": "R2",
+   "rep": 1,
+   "finished": true,
+   "started_utc8": "2026-12-26 14:25:21 UTC+8",
+   "finished_utc8": "2026-12-26 14:43:36 UTC+8",
+   "best_id": "c24",
+   "train_penalized_time_s": 30.9444,
+   "train_finish": "6/6",
+   "train_finish_rate": 1,
+   "train_per_track": {
+    "A_oval": {
+     "fin": "2/2",
+     "mean_pen": 23.933,
+     "worst_lat": 2.72,
+     "mean_off": 0
+    },
+    "B_hairpin": {
+     "fin": "2/2",
+     "mean_pen": 33.05,
+     "worst_lat": 7.28,
+     "mean_off": 0
+    },
+    "C_scurves": {
+     "fin": "2/2",
+     "mean_pen": 35.85,
+     "worst_lat": 8.87,
+     "mean_off": 0.25
+    }
+   },
+   "holdout_primary_EF": {
+    "finish": "10/10",
+    "finish_rate": 1,
+    "mean_pen_s": 49.2617,
+    "mean_off_s": 1.635
+   },
+   "holdout_E": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 45.407,
+    "mean_off_s": 1.487,
+    "worst_lat": 11.21
+   },
+   "holdout_F": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 53.117,
+    "mean_off_s": 1.783,
+    "worst_lat": 12.1
+   },
+   "holdout_secondary_D": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 46.89,
+    "mean_off_s": 0,
+    "worst_lat": 7.91
+   },
+   "tokens": {
+    "l0": 127633,
+    "l1": 15457,
+    "l2": 0,
+    "total": 143090
+   },
+   "calls": {
+    "l0": 24,
+    "l1": 3,
+    "l2": 0,
+    "total": 27
+   },
+   "wall_s": 987.72,
+   "l1_commits": 1,
+   "l1_events": 3,
+   "l0_harness_versions_created_by_L1": 1,
+   "l2_commits": 0,
+   "l2_events": 0,
+   "reverts": 0,
+   "sandbox_sweeps_used": 136,
+   "compile_failures": 1,
+   "final_l1_meta_config": {
+    "stagnation_window": 3,
+    "min_gain_threshold_s": 0.8,
+    "auto_revert_enabled": false,
+    "auto_revert_window": 3,
+    "require_radical_on_plateau": false
+   },
+   "l0_versions": [
+    {
+     "version": "v000",
+     "created_round": 0,
+     "author": "init",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 0,
+      "mutation_mode": "standard",
+      "include_full_history": false,
+      "max_history_rows": 4
+     }
+    },
+    {
+     "version": "v001",
+     "created_round": 6,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 8,
+      "mutation_mode": "physics_first",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    }
+   ]
+  },
+  "R2_rep2": {
+   "arm": "R2",
+   "rep": 2,
+   "finished": true,
+   "started_utc8": "2026-12-26 14:46:47 UTC+8",
+   "finished_utc8": "2026-12-26 15:03:27 UTC+8",
+   "best_id": "c24",
+   "train_penalized_time_s": 40.0222,
+   "train_finish": "6/6",
+   "train_finish_rate": 1,
+   "train_per_track": {
+    "A_oval": {
+     "fin": "2/2",
+     "mean_pen": 32.783,
+     "worst_lat": 0.82,
+     "mean_off": 0
+    },
+    "B_hairpin": {
+     "fin": "2/2",
+     "mean_pen": 43.3,
+     "worst_lat": 3.85,
+     "mean_off": 0
+    },
+    "C_scurves": {
+     "fin": "2/2",
+     "mean_pen": 43.983,
+     "worst_lat": 5.12,
+     "mean_off": 0
+    }
+   },
+   "holdout_primary_EF": {
+    "finish": "10/10",
+    "finish_rate": 1,
+    "mean_pen_s": 55.5834,
+    "mean_off_s": 0
+   },
+   "holdout_E": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 50.617,
+    "mean_off_s": 0,
+    "worst_lat": 7.44
+   },
+   "holdout_F": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 60.55,
+    "mean_off_s": 0,
+    "worst_lat": 7.58
+   },
+   "holdout_secondary_D": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 58.4167,
+    "mean_off_s": 0,
+    "worst_lat": 4.65
+   },
+   "tokens": {
+    "l0": 126130,
+    "l1": 15758,
+    "l2": 0,
+    "total": 141888
+   },
+   "calls": {
+    "l0": 24,
+    "l1": 3,
+    "l2": 0,
+    "total": 27
+   },
+   "wall_s": 901.8,
+   "l1_commits": 1,
+   "l1_events": 3,
+   "l0_harness_versions_created_by_L1": 1,
+   "l2_commits": 0,
+   "l2_events": 0,
+   "reverts": 0,
+   "sandbox_sweeps_used": 108,
+   "compile_failures": 0,
+   "final_l1_meta_config": {
+    "stagnation_window": 3,
+    "min_gain_threshold_s": 0.8,
+    "auto_revert_enabled": false,
+    "auto_revert_window": 3,
+    "require_radical_on_plateau": false
+   },
+   "l0_versions": [
+    {
+     "version": "v000",
+     "created_round": 0,
+     "author": "init",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 0,
+      "mutation_mode": "standard",
+      "include_full_history": false,
+      "max_history_rows": 4
+     }
+    },
+    {
+     "version": "v001",
+     "created_round": 6,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 6,
+      "mutation_mode": "physics_first",
+      "include_full_history": true,
+      "max_history_rows": 12
+     }
+    }
+   ]
+  },
+  "R3_rep1": {
+   "arm": "R3",
+   "rep": 1,
+   "finished": true,
+   "started_utc8": "2026-12-26 14:25:21 UTC+8",
+   "finished_utc8": "2026-12-26 14:46:28 UTC+8",
+   "best_id": "c24",
+   "train_penalized_time_s": 38.6528,
+   "train_finish": "6/6",
+   "train_finish_rate": 1,
+   "train_per_track": {
+    "A_oval": {
+     "fin": "2/2",
+     "mean_pen": 30.317,
+     "worst_lat": 1.24,
+     "mean_off": 0
+    },
+    "B_hairpin": {
+     "fin": "2/2",
+     "mean_pen": 42.025,
+     "worst_lat": 6.08,
+     "mean_off": 0
+    },
+    "C_scurves": {
+     "fin": "2/2",
+     "mean_pen": 43.617,
+     "worst_lat": 7.93,
+     "mean_off": 0
+    }
+   },
+   "holdout_primary_EF": {
+    "finish": "0/10",
+    "finish_rate": 0,
+    "mean_pen_s": 120,
+    "mean_off_s": 1.325
+   },
+   "holdout_E": {
+    "finish": "0/5",
+    "finish_rate": 0,
+    "mean_pen_s": 120,
+    "mean_off_s": 1.633,
+    "worst_lat": 11.13
+   },
+   "holdout_F": {
+    "finish": "0/5",
+    "finish_rate": 0,
+    "mean_pen_s": 120,
+    "mean_off_s": 1.017,
+    "worst_lat": 11.24
+   },
+   "holdout_secondary_D": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 58.7833,
+    "mean_off_s": 0,
+    "worst_lat": 7.23
+   },
+   "tokens": {
+    "l0": 176595,
+    "l1": 34989,
+    "l2": 9223,
+    "total": 220807
+   },
+   "calls": {
+    "l0": 24,
+    "l1": 5,
+    "l2": 2,
+    "total": 31
+   },
+   "wall_s": 1128.47,
+   "l1_commits": 3,
+   "l1_events": 5,
+   "l0_harness_versions_created_by_L1": 3,
+   "l2_commits": 2,
+   "l2_events": 2,
+   "reverts": 0,
+   "sandbox_sweeps_used": 166,
+   "compile_failures": 0,
+   "final_l1_meta_config": {
+    "stagnation_window": 2,
+    "min_gain_threshold_s": 0.8,
+    "auto_revert_enabled": false,
+    "auto_revert_window": 3,
+    "require_radical_on_plateau": true
+   },
+   "l0_versions": [
+    {
+     "version": "v000",
+     "created_round": 0,
+     "author": "init",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 0,
+      "mutation_mode": "standard",
+      "include_full_history": false,
+      "max_history_rows": 4
+     }
+    },
+    {
+     "version": "v001",
+     "created_round": 6,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 6,
+      "mutation_mode": "physics_first",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    },
+    {
+     "version": "v002",
+     "created_round": 8,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 8,
+      "mutation_mode": "ablation_guided",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    },
+    {
+     "version": "v003",
+     "created_round": 16,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 12,
+      "mutation_mode": "ablation_guided",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    }
+   ]
+  },
+  "R3_rep2": {
+   "arm": "R3",
+   "rep": 2,
+   "finished": true,
+   "started_utc8": "2026-12-26 14:46:47 UTC+8",
+   "finished_utc8": "2026-12-26 15:16:55 UTC+8",
+   "best_id": "c22",
+   "train_penalized_time_s": 42.15,
+   "train_finish": "6/6",
+   "train_finish_rate": 1,
+   "train_per_track": {
+    "A_oval": {
+     "fin": "2/2",
+     "mean_pen": 32.517,
+     "worst_lat": 0.87,
+     "mean_off": 0
+    },
+    "B_hairpin": {
+     "fin": "2/2",
+     "mean_pen": 45.933,
+     "worst_lat": 4.23,
+     "mean_off": 0
+    },
+    "C_scurves": {
+     "fin": "2/2",
+     "mean_pen": 48,
+     "worst_lat": 5.25,
+     "mean_off": 0
+    }
+   },
+   "holdout_primary_EF": {
+    "finish": "10/10",
+    "finish_rate": 1,
+    "mean_pen_s": 60.7,
+    "mean_off_s": 0
+   },
+   "holdout_E": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 54.767,
+    "mean_off_s": 0,
+    "worst_lat": 7.61
+   },
+   "holdout_F": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 66.633,
+    "mean_off_s": 0,
+    "worst_lat": 7.79
+   },
+   "holdout_secondary_D": {
+    "finish": "5/5",
+    "finish_rate": 1,
+    "mean_pen_s": 65.0667,
+    "mean_off_s": 0,
+    "worst_lat": 4.63
+   },
+   "tokens": {
+    "l0": 170395,
+    "l1": 53319,
+    "l2": 16718,
+    "total": 240432
+   },
+   "calls": {
+    "l0": 24,
+    "l1": 6,
+    "l2": 3,
+    "total": 33
+   },
+   "wall_s": 1662.61,
+   "l1_commits": 5,
+   "l1_events": 6,
+   "l0_harness_versions_created_by_L1": 5,
+   "l2_commits": 3,
+   "l2_events": 3,
+   "reverts": 0,
+   "sandbox_sweeps_used": 175,
+   "compile_failures": 0,
+   "final_l1_meta_config": {
+    "stagnation_window": 2,
+    "min_gain_threshold_s": 0.8,
+    "auto_revert_enabled": false,
+    "auto_revert_window": 3,
+    "require_radical_on_plateau": true
+   },
+   "l0_versions": [
+    {
+     "version": "v000",
+     "created_round": 0,
+     "author": "init",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 0,
+      "mutation_mode": "standard",
+      "include_full_history": false,
+      "max_history_rows": 4
+     }
+    },
+    {
+     "version": "v001",
+     "created_round": 6,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 8,
+      "mutation_mode": "physics_first",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    },
+    {
+     "version": "v002",
+     "created_round": 8,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "best",
+      "leased_sandbox_sweeps": 8,
+      "mutation_mode": "physics_first",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    },
+    {
+     "version": "v003",
+     "created_round": 16,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "archive_diverse",
+      "leased_sandbox_sweeps": 12,
+      "mutation_mode": "ablation_guided",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    },
+    {
+     "version": "v004",
+     "created_round": 18,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "archive_diverse",
+      "leased_sandbox_sweeps": 12,
+      "mutation_mode": "structural_rewrite",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    },
+    {
+     "version": "v005",
+     "created_round": 20,
+     "author": "L1",
+     "loop_config": {
+      "parent_selection_mode": "archive_diverse",
+      "leased_sandbox_sweeps": 12,
+      "mutation_mode": "ablation_guided",
+      "include_full_history": true,
+      "max_history_rows": 24
+     }
+    }
+   ]
+  }
+ },
+ "arms": {
+  "R1": {
+   "n": 2,
+   "runs": [
+    "R1_rep1",
+    "R1_rep2"
+   ],
+   "train_penalized_time_s": {
+    "values": [
+     59.9805,
+     46.3695
+    ],
+    "mean": 53.175,
+    "sample_std": 9.6244
+   },
+   "train_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "primary_EF_finish_rate": {
+    "values": [
+     0.5,
+     1
+    ],
+    "mean": 0.75,
+    "sample_std": 0.3536
+   },
+   "primary_EF_mean_pen_s": {
+    "values": [
+     94.8167,
+     70.7533
+    ],
+    "mean": 82.785,
+    "sample_std": 17.0154
+   },
+   "E_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "E_mean_pen_s": {
+    "values": [
+     69.633,
+     65.407
+    ],
+    "mean": 67.52,
+    "sample_std": 2.9882
+   },
+   "F_finish_rate": {
+    "values": [
+     0,
+     1
+    ],
+    "mean": 0.5,
+    "sample_std": 0.7071
+   },
+   "F_mean_pen_s": {
+    "values": [
+     120,
+     76.1
+    ],
+    "mean": 98.05,
+    "sample_std": 31.042
+   },
+   "D_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "D_mean_pen_s": {
+    "values": [
+     81.7333,
+     77.0667
+    ],
+    "mean": 79.4,
+    "sample_std": 3.2998
+   },
+   "tokens_total": {
+    "values": [
+     97462,
+     93461
+    ],
+    "mean": 95461.5,
+    "sample_std": 2829.1342
+   },
+   "wall_s": {
+    "values": [
+     602.67,
+     629.02
+    ],
+    "mean": 615.845,
+    "sample_std": 18.6323
+   },
+   "l1_commits": {
+    "values": [
+     0,
+     0
+    ],
+    "mean": 0,
+    "sample_std": 0
+   },
+   "l2_commits": {
+    "values": [
+     0,
+     0
+    ],
+    "mean": 0,
+    "sample_std": 0
+   },
+   "reverts": {
+    "values": [
+     0,
+     0
+    ],
+    "mean": 0,
+    "sample_std": 0
+   },
+   "sandbox_sweeps_used": {
+    "values": [
+     0,
+     0
+    ],
+    "mean": 0,
+    "sample_std": 0
+   }
+  },
+  "R2": {
+   "n": 2,
+   "runs": [
+    "R2_rep1",
+    "R2_rep2"
+   ],
+   "train_penalized_time_s": {
+    "values": [
+     30.9444,
+     40.0222
+    ],
+    "mean": 35.4833,
+    "sample_std": 6.419
+   },
+   "train_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "primary_EF_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "primary_EF_mean_pen_s": {
+    "values": [
+     49.2617,
+     55.5834
+    ],
+    "mean": 52.4226,
+    "sample_std": 4.4701
+   },
+   "E_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "E_mean_pen_s": {
+    "values": [
+     45.407,
+     50.617
+    ],
+    "mean": 48.012,
+    "sample_std": 3.684
+   },
+   "F_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "F_mean_pen_s": {
+    "values": [
+     53.117,
+     60.55
+    ],
+    "mean": 56.8335,
+    "sample_std": 5.2559
+   },
+   "D_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "D_mean_pen_s": {
+    "values": [
+     46.89,
+     58.4167
+    ],
+    "mean": 52.6534,
+    "sample_std": 8.1506
+   },
+   "tokens_total": {
+    "values": [
+     143090,
+     141888
+    ],
+    "mean": 142489,
+    "sample_std": 849.9424
+   },
+   "wall_s": {
+    "values": [
+     987.72,
+     901.8
+    ],
+    "mean": 944.76,
+    "sample_std": 60.7546
+   },
+   "l1_commits": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "l2_commits": {
+    "values": [
+     0,
+     0
+    ],
+    "mean": 0,
+    "sample_std": 0
+   },
+   "reverts": {
+    "values": [
+     0,
+     0
+    ],
+    "mean": 0,
+    "sample_std": 0
+   },
+   "sandbox_sweeps_used": {
+    "values": [
+     136,
+     108
+    ],
+    "mean": 122,
+    "sample_std": 19.799
+   }
+  },
+  "R3": {
+   "n": 2,
+   "runs": [
+    "R3_rep1",
+    "R3_rep2"
+   ],
+   "train_penalized_time_s": {
+    "values": [
+     38.6528,
+     42.15
+    ],
+    "mean": 40.4014,
+    "sample_std": 2.4729
+   },
+   "train_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "primary_EF_finish_rate": {
+    "values": [
+     0,
+     1
+    ],
+    "mean": 0.5,
+    "sample_std": 0.7071
+   },
+   "primary_EF_mean_pen_s": {
+    "values": [
+     120,
+     60.7
+    ],
+    "mean": 90.35,
+    "sample_std": 41.9314
+   },
+   "E_finish_rate": {
+    "values": [
+     0,
+     1
+    ],
+    "mean": 0.5,
+    "sample_std": 0.7071
+   },
+   "E_mean_pen_s": {
+    "values": [
+     120,
+     54.767
+    ],
+    "mean": 87.3835,
+    "sample_std": 46.1267
+   },
+   "F_finish_rate": {
+    "values": [
+     0,
+     1
+    ],
+    "mean": 0.5,
+    "sample_std": 0.7071
+   },
+   "F_mean_pen_s": {
+    "values": [
+     120,
+     66.633
+    ],
+    "mean": 93.3165,
+    "sample_std": 37.7362
+   },
+   "D_finish_rate": {
+    "values": [
+     1,
+     1
+    ],
+    "mean": 1,
+    "sample_std": 0
+   },
+   "D_mean_pen_s": {
+    "values": [
+     58.7833,
+     65.0667
+    ],
+    "mean": 61.925,
+    "sample_std": 4.443
+   },
+   "tokens_total": {
+    "values": [
+     220807,
+     240432
+    ],
+    "mean": 230619.5,
+    "sample_std": 13876.9706
+   },
+   "wall_s": {
+    "values": [
+     1128.47,
+     1662.61
+    ],
+    "mean": 1395.54,
+    "sample_std": 377.694
+   },
+   "l1_commits": {
+    "values": [
+     3,
+     5
+    ],
+    "mean": 4,
+    "sample_std": 1.4142
+   },
+   "l2_commits": {
+    "values": [
+     2,
+     3
+    ],
+    "mean": 2.5,
+    "sample_std": 0.7071
+   },
+   "reverts": {
+    "values": [
+     0,
+     0
+    ],
+    "mean": 0,
+    "sample_std": 0
+   },
+   "sandbox_sweeps_used": {
+    "values": [
+     166,
+     175
+    ],
+    "mean": 170.5,
+    "sample_std": 6.364
+   }
+  }
+ }
+}

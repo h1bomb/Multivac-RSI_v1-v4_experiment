@@ -1,0 +1,5 @@
+{
+  "placement": {
+    "avoid_node_tag": "node/{node}"
+  }
+}

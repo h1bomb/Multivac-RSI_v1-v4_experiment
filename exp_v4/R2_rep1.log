@@ -1,0 +1,46 @@
+[R2_rep1] Initialized baseline train_pen=101.05s (6/6), stress=4/4 off=0s margin=1.572m
+[R2_rep1] R1/36 (v000) train=6/6/100.7722s stress=PASS(4/4,off=0s,m=1.565m) best=100.7722s (+gain=0.2778s) sweep=0 tok=917 t=23.32s
+[R2_rep1] R2/36 (v000) train=6/6/99.9167s stress=PASS(4/4,off=0s,m=1.569m) best=99.9167s (+gain=0.8555s) sweep=0 tok=4680 t=23.26s
+[R2_rep1] R3/36 (v000) train=6/6/98.9056s stress=PASS(4/4,off=0s,m=1.581m) best=98.9056s (+gain=1.0111s) sweep=0 tok=4702 t=19.68s
+[R2_rep1] R4/36 (v000) train=6/6/96.6306s stress=PASS(4/4,off=0s,m=1.586m) best=96.6306s (+gain=2.275s) sweep=0 tok=4757 t=18.07s
+[R2_rep1] R5/36 (v000) train=6/6/95.8722s stress=PASS(4/4,off=0s,m=1.575m) best=95.8722s (+gain=0.7584s) sweep=0 tok=4889 t=32.18s
+[R2_rep1] R6/36 (v000) train=6/6/94.3861s stress=PASS(4/4,off=0s,m=1.598m) best=94.3861s (+gain=1.4861s) sweep=0 tok=4958 t=19.79s
+[R2_rep1] R6 L1 COMMIT -> v001 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":12,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":12} | All six candidates passed the stress gate, and the current 1.598 m minimum stress margin leaves room
+[R2_rep1] R7/36 (v001) train=6/6/58.4361s stress=PASS(4/4,off=0s,m=1.1m) best=58.4361s (+gain=35.95s) sweep=12 tok=7483 t=51.25s
+[R2_rep1] R8/36 (v001) train=6/6/54.7722s stress=PASS(4/4,off=0s,m=1.001m) best=54.7722s (+gain=3.6639s) sweep=12 tok=6529 t=29.97s
+[R2_rep1] R9/36 (v001) train=6/6/52.7222s stress=PASS(4/4,off=0s,m=0.393m) best=52.7222s (+gain=2.05s) sweep=12 tok=6611 t=36.49s
+[R2_rep1] R10/36 (v001) train=6/6/52.2055s stress=PASS(4/4,off=0s,m=2.358m) best=52.2055s (+gain=0.5167s) sweep=12 tok=6892 t=34.58s
+[R2_rep1] R11/36 (v001) train=6/6/44.3556s stress=PASS(4/4,off=0s,m=0.549m) best=44.3556s (+gain=7.8499s) sweep=12 tok=6722 t=44.01s
+[R2_rep1] R12/36 (v001) train=6/6/44.1806s stress=PASS(4/4,off=0s,m=1.124m) best=44.1806s (+gain=0.175s) sweep=12 tok=7068 t=51.74s
+[R2_rep1] R12 L1 pass | The upgraded harness is making strong progress: the best training time improved from 52.7222s at R9 
+[R2_rep1] R13/36 (v001) train=6/6/43.0167s stress=PASS(4/4,off=0s,m=0.8m) best=43.0167s (+gain=1.1639s) sweep=12 tok=7515 t=47.47s
+[R2_rep1] R14/36 (v001) train=6/6/42.9195s stress=PASS(4/4,off=0s,m=1.324m) best=42.9195s (+gain=0.0972s) sweep=12 tok=6939 t=35.49s
+[R2_rep1] R15/36 (v001) train=6/6/41.9056s stress=PASS(4/4,off=0s,m=0.532m) best=41.9056s (+gain=1.0139s) sweep=12 tok=7144 t=38.99s
+[R2_rep1] R16/36 (v001) train=6/6/41.85s stress=PASS(4/4,off=0s,m=1.815m) best=41.85s (+gain=0.0556s) sweep=12 tok=7395 t=54.15s
+[R2_rep1] R17/36 (v001) train=6/6/39.5611s stress=PASS(4/4,off=0s,m=1.087m) best=39.5611s (+gain=2.2889s) sweep=12 tok=7325 t=31.47s
+[R2_rep1] R18/36 (v001) train=6/6/39.5278s stress=PASS(4/4,off=0s,m=1.186m) best=39.5278s (+gain=0.0333s) sweep=12 tok=7488 t=35.7s
+[R2_rep1] R18 L1 pass | The upgraded v001 harness uses 12 sandbox sweeps per round and has delivered strong progress: the be
+[R2_rep1] R19/36 (v001) train=6/6/38.5139s stress=PASS(4/4,off=0s,m=0.823m) best=38.5139s (+gain=1.0139s) sweep=12 tok=7536 t=32.4s
+[R2_rep1] R20/36 (v001) train=6/6/38.4944s stress=PASS(4/4,off=0s,m=1.106m) best=38.4944s (+gain=0.0195s) sweep=12 tok=7504 t=27.64s
+[R2_rep1] R21/36 (v001) train=6/6/37.3056s stress=PASS(4/4,off=0s,m=1.106m) best=37.3056s (+gain=1.1888s) sweep=12 tok=7675 t=27.43s
+[R2_rep1] R22/36 (v001) train=6/6/35.95s stress=PASS(4/4,off=0s,m=0.706m) best=35.95s (+gain=1.3556s) sweep=12 tok=7734 t=27.05s
+[R2_rep1] R23/36 (v001) train=6/6/35.9361s stress=PASS(4/4,off=0s,m=0.71m) best=35.9361s (+gain=0.0139s) sweep=12 tok=7884 t=28.11s
+[R2_rep1] R24/36 (v001) train=6/6/35.8861s stress=PASS(4/4,off=0s,m=0.404m) best=35.8861s (+gain=0.05s) sweep=12 tok=8234 t=34.51s
+[R2_rep1] R24 L1 COMMIT -> v002 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":16,"mutation_mode":"ablation_guided","include_full_history":true,"max_history_rows":24} | The physics-first harness reduced train time substantially, but the last three rounds improved only 
+[R2_rep1] R25/36 (v002) train=6/6/35.8778s stress=PASS(4/4,off=0s,m=0.889m) best=35.8778s (+gain=0.0083s) sweep=16 tok=8188 t=34.32s
+[R2_rep1] R26/36 (v002) train=6/6/35.0361s stress=PASS(4/4,off=0s,m=0.617m) best=35.0361s (+gain=0.8417s) sweep=16 tok=8137 t=35.41s
+[R2_rep1] R27/36 (v002) train=6/6/34.9945s stress=PASS(4/4,off=0s,m=0.448m) best=34.9945s (+gain=0.0416s) sweep=16 tok=8123 t=34.73s
+[R2_rep1] R28/36 (v002) train=6/6/34.9945s stress=PASS(4/4,off=0s,m=0.448m) best=34.9945s (+gain=0s) sweep=12 tok=8067 t=31.88s
+[R2_rep1] R29/36 (v002) train=6/6/34.9611s stress=PASS(4/4,off=0s,m=0.045m) best=34.9611s (+gain=0.0334s) sweep=10 tok=8257 t=43.59s
+[R2_rep1] R29 L1 COMMIT -> v003 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"ablation_guided","include_full_history":true,"max_history_rows":24} | The last three rounds improved the best train time by only 0.075 seconds, while the accepted stress 
+[R2_rep1] R30/36 (v003) train=6/6/34.9945s stress=PASS(4/4,off=0s,m=0.448m) best=34.9611s (+gain=0s) sweep=12 tok=8390 t=29.32s
+[R2_rep1] R31/36 (v003) train=6/6/34.9389s stress=PASS(4/4,off=0s,m=0.352m) best=34.9389s (+gain=0.0222s) sweep=16 tok=11190 t=44.12s
+[R2_rep1] R32/36 (v003) train=6/6/34.9361s stress=PASS(4/4,off=0s,m=0.338m) best=34.9361s (+gain=0.0028s) sweep=16 tok=8835 t=33.08s
+[R2_rep1] R32 L1 parse_fail | 
+[R2_rep1] R33/36 (v003) train=6/6/34.9945s stress=PASS(4/4,off=0s,m=0.448m) best=34.9361s (+gain=0s) sweep=12 tok=10263 t=53.48s
+[R2_rep1] R34/36 (v003) train=FAIL/FAILs stress=FAIL(0/4,off=-s,m=-m) best=34.9361s (+gain=0s) sweep=0 tok=0 t=150.1s
+[R2_rep1] R35/36 (v003) train=6/6/34.7861s stress=PASS(4/4,off=0s,m=0.134m) best=34.7861s (+gain=0.15s) sweep=16 tok=11342 t=44.41s
+[R2_rep1] R35 L1 COMMIT -> v004 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"structural_rewrite","include_full_history":true,"max_history_rows":24} | L0 has improved the best training time by only 0.15 s over the last three rounds, while the best dri
+[R2_rep1] R36/36 (v004) train=6/6/35s stress=PASS(4/4,off=0s,m=0.884m) best=34.7861s (+gain=0s) sweep=16 tok=12644 t=62.88s
+[R2_rep1] Evaluating best accepted candidate (c35, train=34.7861s, stress_margin=0.134m) on BLIND HOLDOUTS...
+[R2_rep1] DONE! best=c35 | train=34.7861s | stress_margin=0.134m | HOLDOUT_PRIMARY(E+F): fin=10/10, mean_pen=51.4617s | HOLDOUT_SEC(D): fin=5/5, mean_pen=53.4067s | stress_rejects=0 tokens=312000 wall=1794.79s

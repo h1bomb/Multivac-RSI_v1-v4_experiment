@@ -1,0 +1,1041 @@
+"""Which upstream libraries a configuration may name, and how far each is proven.
+
+The platform installs no library. A run selects a training, inference or
+evaluation adapter, and a Host-side step installs that adapter's dependencies
+into its own pinned image (``docs/FRAMEWORK_IMAGE_PREPARATION.md``). So this is
+not an inventory of what is installed anywhere: it is the list of what a
+configuration may ask for, each with one honest status.
+
+Being tested is the point of it. The eval-only table this replaces was read by
+nothing, and two of its entry points had come to name modules that do not
+exist -- legacy task-specific score-backend modules -- with nobody finding out.
+``tests/test_library_catalog.py`` resolves the entry point of everything that
+claims code, and holds this list and ``docs/LIBRARY_SUPPORT.md`` to the same
+contents, so a claim here costs something.
+"""
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+#: Which contract an entry serves. ``perf`` measures a serving deployment
+#: rather than scoring a candidate; ``base`` is a dependency that lives inside
+#: a prepared image, named here because a run config pins its version. Those
+#: two sentences were already the answer to a question the catalog was later
+#: asked anyway -- whether the seven ``perf`` and ``base`` rows with no
+#: entrypoint are missing adapters -- so ``DRIVEN_ROLES`` and
+#: ``UNDRIVEN_ROLES`` below now say it where a reader cannot miss it, with what
+#: it rests on.
+#:
+#: ``algorithm`` is the contract the first five could not express. Improvement
+#: algorithms -- what to try next, how to judge it, what to keep -- train
+#: nothing and serve nothing, and are organized in a 3-tier plugin hierarchy:
+#: multi-algorithm frameworks under ``multivac_rsi.algorithm_libraries``,
+#: standalone single algorithms under ``multivac_rsi.algorithms``, and atomic
+#: loop operators under ``multivac_rsi.loop_operations`` composed into a
+#: ``multivac_rsi.loop_structure``.
+ROLES = ("train", "infer", "eval", "perf", "base", "algorithm")
+
+#: How far a library has been taken, least proven first.
+#:
+#: ``descriptor_only``     named here, nothing built.
+#: ``library_locked``      a hash-complete offline lock installs it into the
+#:                         digest-pinned base, and it produced a real result
+#:                         from there; no image, no platform adapter.
+#: ``image_prepared``      a pinned image carries it, probed by the preparation
+#:                         receipt; no platform adapter yet.
+#: ``adapter_unverified``  adapter code exists, never run against a real model.
+#: ``smoke_verified``      ran once end to end against a real model.
+#: ``implemented``         wired, used by a run, covered by tests.
+STATUSES = ("descriptor_only", "library_locked", "image_prepared", "adapter_unverified",
+            "smoke_verified", "implemented")
+
+#: Roles whose rows the platform *drives*: a run configuration names the row's
+#: ``entrypoint`` and the platform calls the code behind it, so on one of these
+#: an empty entrypoint is a gap. There is one selection point per role, and
+#: they are all four different: ``train`` and ``infer`` are created out of
+#: ``training_runtime.default_training_registry`` and
+#: ``inference_runtime.default_inference_registry`` by ``run_config``'s own
+#: ``training`` and ``inference`` sections, ``eval`` out of
+#: ``multivac_rsi.task_evaluations`` by a task package, and ``algorithm`` across
+#: the 3-tier hierarchy ``multivac_rsi.algorithm_libraries`` ->
+#: ``multivac_rsi.algorithms`` -> ``multivac_rsi.loop_operations``.
+DRIVEN_ROLES = ("train", "infer", "eval", "perf", "algorithm")
+#: ``perf`` joined on 2026-11-04. It is still not a contract in
+#: ``adapters.ADAPTER_METHODS`` and it still has no run-configuration section of
+#: its own -- what changed is that one of its rows is now selectable, through the
+#: evaluation contract, so reading an empty entrypoint on the other one as a
+#: finished answer stopped being true.
+
+#: The phrase a row in an undriven role carries, so that "this one correctly
+#: has none" is greppable and cannot be confused with "nobody has got to it".
+NO_ADAPTER_MARK = "No adapter by role:"
+
+#: The one remaining role whose rows correctly have no entry point, and why an
+#: empty ``entrypoint`` on one of them is a finished answer rather than a
+#: backlog item. It was two until 2026-11-04, when ``perf`` left: the mapping is
+#: keyed by role, so the moment one perf row became selectable the role was
+#: driven and the mark had to come off both of its rows. That is the mapping
+#: working rather than a hole in it -- a role is the right granularity for "this
+#: platform has nowhere to select one", and the wrong granularity for "this
+#: particular library has not been done yet", which is what genai_perf said in
+#: its own words for a day. Both perf rows are ``smoke_verified`` as of
+#: 2026-11-05, so the role now has no row waiting on anything, and the
+#: granularity argument stands on its own rather than on an example.
+#:
+#: This was a real question rather than a tidy-up. A release audit counted 31
+#: rows with an empty entrypoint and read all 31 as missing adapters, and the
+#: receipts agreed with it: every ``not_yet`` list in
+#: ``docs/evidence/2026-10-31-framework-images-pushed.json`` carries the same
+#: line, "no platform adapter: no entry point, so a run configuration cannot
+#: select it by name", applied to all fifteen images without being asked per
+#: row. For seven of those rows the line is wrong, and wrong in two different
+#: ways, which is why this is a mapping and not a tuple.
+#:
+#: Neither entry is a judgement about how useful the library is. Both are about
+#: whether this platform has a position for it to be selected into.
+#:
+#: This mapping is keyed by *role*, deliberately, and it is the wrong tool for a
+#: row in a driven role that correctly has no adapter. That shape has not come up
+#: yet. It was looked for: ``tensorrt_llm``, ``tgi`` and ``triton_server`` are
+#: ``infer`` rows at ``descriptor_only`` and all three were tested against the
+#: question fsdp answers. None of them matches. fsdp's finished state rests on it
+#: not being an obtainable artifact at all -- ``importlib.metadata.version`` on it
+#: raises, because it is a module inside torch -- while all three of these are
+#: published artifacts, one of them digest-pinnable from this host today and the
+#: other two behind a registry login. So they wait for something, which is what
+#: their notes and ``docs/LIBRARY_SUPPORT.md``'s groups say, and marking them
+#: would be a false claim.
+#:
+#: If such a row ever does appear, it needs a per-row field rather than this
+#: mapping, and fsdp shows why: it carries ``NO_ADAPTER_MARK`` for two
+#: independent reasons at once -- its role is undriven, and it is not a
+#: distribution -- and one mark cannot distinguish them.
+UNDRIVEN_ROLES = {
+    "base": (
+        "A dependency other libraries import, not a backend anybody drives. A base row IS named by "
+        "a run configuration -- but through the ``framework_images`` section, which pins the "
+        "distribution's version and makes ``framework_images.prepare`` read that version back out "
+        "of the pushed image and refuse the image if it differs. That is the whole of what naming "
+        "one means, and an entry point would add nothing to it: ``adapters.ADAPTER_METHODS`` "
+        "enumerates ten adapter contracts and none of them is ``base``, no registry holds base "
+        "rows, ``tests/test_library_catalog.py`` checks the registries only for ``train`` and "
+        "``infer``, and ``FrameworkImageSpec`` does not accept ``base`` as a role at all -- which "
+        "is why the peft, accelerate and deepspeed receipts are filed under ``train``. "
+        "``docs/DELIVERY_STATE.md`` and ``scripts/sync_library_docs.py`` had already drawn the "
+        "line, counting adapters for three contracts (train, infer, eval) and saying in a comment "
+        "that perf and base are not contracts. The sixth row in this role got here first from the "
+        "other direction: ``fsdp`` is not even a distribution, and its note already says "
+        "descriptor_only is its finished state rather than a backlog entry. What would change this "
+        "is not an adapter but a re-roling, and that is the owner's call rather than an adapter "
+        "author's: deepspeed ships its own launcher and accelerate its own CLI, so either could be "
+        "a ``train`` row with a trainer adapter behind it -- but the contents of ``base`` are a "
+        "closed table the platform owner chose, held by "
+        "``test_the_user_selected_libraries_are_all_present``, so a row cannot leave it quietly."),
+}
+
+#: Statuses that claim code, and must therefore name an entry point that resolves.
+CLAIMS_CODE = ("adapter_unverified", "smoke_verified", "implemented")
+
+#: An entry point the platform does not own: the task package supplies it.
+TASK_PACKAGE_PREFIX = "task-package:"
+
+#: An entry point a plugin distribution registers: ``registered:<group>:<name>``.
+#: The catalog names the registration, never the module behind it, so it holds
+#: no list of where plugin code lives; :func:`resolve_entrypoint` finds the one
+#: entry point of that name in every installed distribution, the way a run does.
+REGISTERED_PREFIX = "registered:"
+
+
+def resolve_entrypoint(item: "LibraryEntry"):
+    """The object an entry's ``entrypoint`` names, resolved the way a run resolves it.
+
+    ``registered:<group>:<name>`` goes through the installed entry points of
+    every distribution (``multivac_rsi.plugin_reference.installed``); ``module:attr``
+    is imported. A ``task-package:`` entry point is resolved against its
+    package, not here, and returns ``None``.
+    """
+    import importlib
+    value = item.entrypoint
+    if value.startswith(TASK_PACKAGE_PREFIX):
+        return None
+    if value.startswith(REGISTERED_PREFIX):
+        from multivac_rsi.plugin_reference import installed
+        group, _, name = value[len(REGISTERED_PREFIX):].rpartition(":")
+        matches = [entry for entry in installed(group) if entry.name == name]
+        if len(matches) != 1:
+            raise LookupError(item.id + " names " + value + "; installed distributions register "
+                              + str(len(matches)))
+        return matches[0].load()
+    module, _, attribute = value.partition(":")
+    loaded = importlib.import_module(module)
+    return getattr(loaded, attribute) if attribute else loaded
+
+
+@dataclass(frozen=True)
+class LibraryEntry:
+    """One library a configuration may name."""
+
+    role: str
+    id: str
+    project: str
+    purpose: str
+    status: str = "descriptor_only"
+    entrypoint: str = ""
+    notes: str = ""
+
+
+_CORE_CATALOG: tuple[LibraryEntry, ...] = (
+    # -- training ----------------------------------------------------------
+    LibraryEntry('train', 'axolotl', 'axolotl-ai-cloud/axolotl',
+                 'SFT, LoRA and preference training from config files',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:axolotl',
+                 notes="Blocked upstream, and building from its own repo does not help. The wheel built from axolotl-ai-cloud/axolotl at commit ae96f5ce (0.21.2.dev0) declares, in its own metadata, both 'peft==0.21.2' and 'transformers==5.22.0'; peft 0.21.2's peft/utils/constants.py does 'from transformers import BloomPreTrainedModel', which transformers 5.x removed. So the 125 locked wheels install offline cleanly and then 'import axolotl' dies in peft. Both hard pins come from axolotl itself, so this is its own pin pair rather than a resolution this platform chose, and the PyPI release 0.21.1 fails identically. Pinning some third transformers that satisfies peft would be a hand-resolved environment, not axolotl's, so the status stays where it is until upstream's pins agree with each other Resolved on 2026-12-10: upstream commit 7ac782c8 (axolotl 0.21.2.dev0, peft 0.22.0, transformers 5.27.0, torch 2.15.0) built into isolated /opt/axolotl-venv (265 locked wheels, docs/evidence/2026-12-10-wave2-wave3-images-pushed.json); Gate 2+3 H200 verified via registered:multivac_rsi.trainers:axolotl (6 LoRA SFT steps, loss 6.4366 to 6.3384, EvalBroker selected, docs/evidence/2026-12-10-axolotl-gate2-gate3.json)."),
+    LibraryEntry('train', 'unsloth', 'unslothai/unsloth',
+                 'memory- and speed-oriented fine-tuning and post-training',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:unsloth',
+                 notes="2026.10.11 locked to 17 hashed wheels against the digest-pinned GPU base, moving peft to 0.21.2; on one H200 it loaded the real 14B Qwen3 checkpoint and a rank-8 LoRA trained for 10 steps, loss 6.897 to 6.4071 at a peak of 27.91 GiB. Its own fast path did not engage: the triton_kernels and xformers it expects do not match this base and it declined to patch the MLP autograd, so no speed or memory claim follows from this run (docs/evidence/2026-10-31-library-locks.json) An image now carries it: 2026.10.11 built from the digest-pinned GPU base with the lock's 17 wheels, pushed by digest and probed back out of the pushed image (docs/evidence/2026-11-04-training-images-pushed.json). As with openrlhf the re-resolution produced the same 17 wheels and a different requirements_sha256 from the lock's, so a pinned dependency moved since 2026-10-31 and the 2026-10-31 wheelhouse was not kept to say which. Its probe reads the installed version instead of importing unsloth, because unsloth's import refuses a machine with no NVIDIA GPU and prepare probes on the control host -- so this receipt says the image carries unsloth, not that unsloth runs in it. Still no platform training adapter. Gate 2+3 H200 verified on 2026-12-10 via registered:multivac_rsi.trainers:unsloth (unsloth 2026.10.11, Qwen3-4B-Instruct-2507, 6 LoRA SFT steps, loss 5.7389 to 4.4807, EvalBroker selected, docs/evidence/2026-12-10-unsloth-gate2-gate3.json)."),
+    LibraryEntry('train', 'verl', 'volcengine/verl',
+                 'distributed RL post-training: rollout, reward, policy update',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:verl',
+                 notes="0.9.1 locked to 9 hashed wheels against the digest-pinned GPU base; on one H200 its own PPO clip objective drove 10 steps on the real 14B Qwen3 checkpoint with a rank-8 LoRA, moving the importance ratio from 1.0 to 1.06005 and the KL penalty to 0.1039, so the policy really moved. Only the algorithm core ran: ray, the FSDP and Megatron workers and the rollout engine need more than one GPU (docs/evidence/2026-10-31-library-locks.json) An image now carries it: 0.9.1 built from the digest-pinned GPU base with the lock's 9 wheels, pushed by digest and probed back out of the pushed image (docs/evidence/2026-11-04-training-images-pushed.json). The resolution reproduced the lock's own requirements_sha256 exactly. One thing the image makes explicit that the lock's note did not: verl's lock moves transformers from the base's 5.2.0 to 5.10.4, so this layer is not shareable with a library pinned to the base's own transformers. Still no platform training adapter. Gate 2+3 H200 verified on 2026-12-10 via registered:multivac_rsi.trainers:verl on unified multivac_rsi.rl_training_plan.v1 (verl 0.9.1, Qwen3-4B-Instruct-2507, 4 GRPO steps, param_norm_delta 0.312553, PEFT LoRA ArtifactRef, docs/evidence/2026-12-10-verl-gate2-gate3.json)."),
+    LibraryEntry('train', 'dare', 'yjyddq/DARE',
+                 'diffusion language model training and alignment',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:dare',
+                 notes="SFT/PEFT/RL and preference optimization over LLaDA, Dream, SDAR. The project field used to be the bare string 'dare'; the upstream is yjyddq/DARE, pinned at commit a464293a, confirmed both by the arXiv HTML of its paper and by GitHub's repository search, and its README matches every term of this row. It vendors its own forks of verl and OpenCompass, so this row no longer waits on those being adapted separately. DARE has no pyproject.toml and no setup.py, so there is no wheel to lock and the commit is the version; what is hash-locked is transformers 4.57.1 from its own requirements.txt, a 2-wheel delta against the base's 5.2.0. On one H200 its own dllm_core_algos exposed the paper's seven objectives, its own _forward_process_d1 masked real tokens, and two objectives drove four optimizer steps each on the real 14B with a LoRA. It was NOT run against a diffusion LM: SDAR's trust_remote_code needs an older transformers than DARE's own pin, and that single gate is what remains (docs/evidence/2026-10-31-library-locks.json) Image prepared on 2026-12-10 (yjyddq/DARE commit a464293a, docs/evidence/2026-12-10-wave2-wave3-images-pushed.json) and Gate 2+3 H200 verified via registered:multivac_rsi.trainers:dare (BGPO on tiny LLaDA model, 4 steps, 417 masked tokens, param_norm_delta 0.019335, PEFT LoRA ArtifactRef, docs/evidence/2026-12-10-dare-gate2-gate3.json)."),
+    LibraryEntry('train', 'openrlhf', 'OpenRLHF/OpenRLHF',
+                 'RLHF and agent RL organized over Ray',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:openrlhf',
+                 notes="0.11.2 locked to 16 hashed wheels against the digest-pinned GPU base; on one H200 its own Actor loaded the real 14B Qwen3 checkpoint with a rank-8 LoRA and its GPTLMLoss drove 12 steps, loss 6.3438 to 3.9375 at 826.9 train tokens/s. The RLHF half is untested: PolicyLoss takes a different signature in this version and the ray actor/critic/reward topology it exists to orchestrate needs more than one GPU (docs/evidence/2026-10-31-library-locks.json) An image now carries it: 0.11.2 built from the digest-pinned GPU base with the lock's 16 wheels, pushed by digest and probed back out of the pushed image (docs/evidence/2026-11-04-training-images-pushed.json). The resolution reproduced the lock's own requirements_sha256 exactly. As with verl the image makes a conflict explicit: openrlhf's lock moves transformers to 5.15.0 and adds deepspeed 0.19.6 and ray 2.55.0. Still no platform training adapter. Gate 2+3 H200 verified on 2026-12-10 via registered:multivac_rsi.trainers:openrlhf on unified multivac_rsi.rl_training_plan.v1 (openrlhf 0.11.2, Qwen3-4B-Instruct-2507, 4 GRPO steps via Actor and PolicyLoss, param_norm_delta 0.387019, docs/evidence/2026-12-10-openrlhf-gate2-gate3.json)."),
+    LibraryEntry('train', 'roll', 'alibaba/ROLL',
+                 'reinforcement learning for large models across post-training flows',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:roll',
+                 notes="0.3.0 built from alibaba/ROLL at commit d3506ea9, inside the digest- pinned GPU base, and locked to a single hashed wheel because that base already carries every ROLL dependency -- pip resolved 0 to fetch, which is the measured form of this row's old note that ROLL's image is the base the prepared images derive from. On one H200 its own default_actor_model_provider loaded the real 14B Qwen3 checkpoint, 12 steps took the loss 6.3336 to 3.9259, and its own AdaptiveKLController moved on a measured adapter-vs-base KL of 0.561. The ray-orchestrated pipeline did not run (docs/evidence/2026-10-31-library-locks.json) Image prepared on 2026-12-10 (alibaba/ROLL commit d3506ea9, roll 0.3.0, docs/evidence/2026-12-10-wave2-wave3-images-pushed.json) and Gate 2+3 H200 verified via registered:multivac_rsi.trainers:roll (RLVR 4 steps with AdaptiveKLController, param_norm_delta 0.017091, PEFT LoRA ArtifactRef, docs/evidence/2026-12-10-roll-gate2-gate3.json)."),
+    LibraryEntry('train', 'slime', 'THUDM/slime',
+                 'RL training with tight training/rollout coupling',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:slime',
+                 notes="0.4.0 built from THUDM/slime at commit 540ea919 inside the digest- pinned GPU base and locked to 33 hashed wheels; slime ships no PyPI wheel, so the commit is the version. On one H200 its own compute_policy_loss drove 10 optimizer steps on the real 14B Qwen3 checkpoint with a LoRA, loss -0.000023 to -0.191174, while its own importance_weights saw the ratio move 1.0 to 1.0755 and its own compute_approx_kl saw 0.0 to 0.300, and its deepscaler rule-based reward scored a correct boxed answer 1 against a wrong one 0. The checkpoint was loaded by transformers and peft, not by slime's own Megatron backend, and no SGLang rollout ran (docs/evidence/2026-10-31-library-locks.json) Image prepared on 2026-12-10 (THUDM/slime commit 540ea919, slime 0.4.0, 33 locked wheels, docs/evidence/2026-12-10-wave2-wave3-images-pushed.json) and Gate 2+3 H200 verified via registered:multivac_rsi.trainers:slime (GRPO 4 steps on Qwen3-4B-Instruct-2507, param_norm_delta 0.335086, docs/evidence/2026-12-10-slime-gate2-gate3.json)."),
+    LibraryEntry('train', 'nemo_rl', 'NVIDIA/NeMo-RL',
+                 'distributed RL post-training in the NVIDIA stack',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:nemo_rl',
+                 notes='The Python floor is NOT the blocker, which an earlier reading of this row got wrong. HEAD and v0.6.0+ ask for Python >=3.13.13 and this base has 3.12.3, but v0.5.0 asks only for >=3.12, so it resolves here: 51 hashed wheels against the digest-pinned base from commit 6c708930. The real blocker is upstream packaging. v0.5.0\'s pyproject.toml says [tool.setuptools] packages = ["nemo_rl"], which is an explicit list and not recursive, so the built wheel nemo_rl-0.5.0rc0 contains exactly two modules, __init__.py and package_info.py, and none of the subpackages the library actually lives in. Installing it gives a stub. NVIDIA drive it with uv over the source tree, so they never hit this. Getting a real result needs either upstream\'s packages list fixed or the checkout run on PYTHONPATH the way the dare row does it Resolved on 2026-12-10: NVIDIA-NeMo/RL v0.5.0rc0 (commit 6c708930, 51 locked wheels on Python 3.12 gpu_base, docs/evidence/2026-12-10-wave2-wave3-images-pushed.json) and Gate 2+3 H200 verified via registered:multivac_rsi.trainers:nemo_rl (GRPO 4 steps, param_norm_delta 0.019056, PEFT LoRA ArtifactRef, docs/evidence/2026-12-10-nemo-rl-gate2-gate3.json).'),
+    LibraryEntry('train', 'megatron_lm', 'NVIDIA/Megatron-LM',
+                 'large-scale pretraining with model and pipeline parallelism',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:megatron_lm',
+                 notes="megatron-core 0.20.0 locked to a single hashed wheel against the digest-pinned GPU base, which needs nothing added; on one H200 a GPTModel built from its transformer-engine-free local layer spec took 24 optimizer steps at tensor and pipeline parallel degree 1, loss 7.1 to 0.033 at 19,073.8 train tokens/s. None of the parallelism it is chosen for, and no transformer_engine path, was exercised (docs/evidence/2026-10-31-library-locks.json) An image now carries it: 0.20.0 built from the digest-pinned GPU base with the lock's one wheel, pushed by digest and probed back out of the pushed image (docs/evidence/2026-11-04-training-images-pushed.json). The resolution reproduced the lock's own requirements_sha256 exactly, so what the image carries is what the H200 result was measured against. Still no platform training adapter, so no run configuration can select it by name, and megatron-core ships no CLI: an adapter for it has to drive the library through a program rather than a configured command line, which CLI-based training adapters have and this does not. Gate 2+3 H200 verified on 2026-12-10 via registered:multivac_rsi.trainers:megatron_lm (megatron-core 0.20.0, 6 pretrain steps at 1051 tok/s, loss 7.6746 to 6.5103, EvalBroker selected, docs/evidence/2026-12-10-megatron-lm-gate2-gate3.json)."),
+    LibraryEntry('train', 'litgpt', 'Lightning-AI/litgpt',
+                 'pretraining, fine-tuning and deployment recipes',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.trainers:litgpt',
+                 notes="0.5.13 locked to 9 hashed wheels against the digest-pinned GPU base, and the only GPU lock so far that changes nothing the base already carries; on one H200 its own 162,322,944-parameter GPT took 24 optimizer steps, loss 10.9252 to 0.006 and next-token accuracy to 1.0 at 31,769.9 train tokens/s. No checkpoint was converted (docs/evidence/2026-10-31-library-locks.json) An image now carries it: 0.5.13 built from the digest-pinned GPU base with the lock's 9 wheels, pushed by digest and probed back out of the pushed image (docs/evidence/2026-11-04-training-images-pushed.json). The resolution reproduced the lock's own requirements_sha256 exactly. The first push attempt failed on the probe rather than the build: litgpt exposes no __version__, so the smoke command had to read the installed version through importlib.metadata. Still no platform training adapter. Gate 2+3 H200 verified on 2026-12-10 via registered:multivac_rsi.trainers:litgpt (litgpt 0.5.13, Fabric bf16-true LoRA finetune 6 steps, loss 6.5369 to 6.3521, EvalBroker selected, docs/evidence/2026-12-10-litgpt-gate2-gate3.json)."),
+    # -- inference ---------------------------------------------------------
+    LibraryEntry('infer', 'tensorrt_llm', 'NVIDIA/TensorRT-LLM',
+                 'compiled inference for NVIDIA GPUs',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.inferencers:tensorrt_llm',
+                 notes="Wants its own base image rather than this one, and the reason is measured, not guessed. Resolving it needs two indexes, because 'colored' is not on pypi.nvidia.com, and the resulting torch 2.9.1+cu128 replaces the base's torch, after which the base's own vllm/_C.abi3.so and transformer_engine fail with 'undefined symbol: c10_cuda_check_implementation'. Two further layers were found and worked around: OpenMPI here defaults to UCX, which cannot create an endpoint ('ucp_ep_create failed: Address not valid'), fixed with OMPI_MCA_pml=ob1 and OMPI_MCA_btl=self,vader,tcp; and mpi4py.futures re-imports __main__ by path, so a stdin heredoc dies on '<stdin>' and the runner has to be a real file. What is still open is that its executor pins CPU 0 while the job's cpuset grants only [14, 15]. So two gates remain: a base image built around its own torch, which is the image-push lane, and either a cpuset that includes CPU 0 or an executor setting that does not pin. Both gates were looked at again on 2026-11-04 and both narrowed. The first one is not solvable by the prebuilt route that carried deepspeed, browsergym, ollama and tgi: NVIDIA's own containers would supply a base built around its torch, but nvcr.io refuses anonymous manifest reads from this host -- 401 Unauthorized on six of seven attempts across six tags, including nvidia/tensorrt-llm/release -- so there is no digest to pin without a registry credential the site profile does not hold. That makes gate one a choice between building the layer here and obtaining NGC access, rather than work someone has simply not done. The second gate held up: three CPU jobs on three different hosts were granted cpusets [14, 15], [92, 95, 188, 191] and [46, 47, 142, 143], none of which contains CPU 0. That is three observations and not a proof about every allocation, which is the reason to prefer the other half of the gate -- an executor setting that does not pin -- since it does not depend on what the scheduler happens to hand out. One thing this row understates: it is descriptor_only, yet it installed offline from a two-index lock, imported, and linked TensorRT 10.14.1.48 against a visible H200, which is further than that status suggests. It is not library_locked because that rung requires a real result out of the pinned base and no engine was ever built, so the status is right and the reason is worth stating rather than leaving a reader to wonder. Deferred by decision on 2026-11-04, which is a different thing from blocked and the part of this row least likely to expire: the registry question above went to the platform owner, who decided not to adapt this library for now -- so no NGC account, no credential, and not built from source either. Nobody is working this row. What would reopen it is that decision changing, not new evidence; the evidence is already here . Which machine measured that 401 is worth naming, because the tgi row shows the conflation it invites: it was the control host, which has the site egress proxy, and a credential that satisfied it would still leave the second gate tgi ran into -- the cluster node does the pull, has no route of its own to a public registry, and a digest it cannot reach is not usable however it was authenticated Resolved on 2026-12-10: mirrored official nvcr.io/nvidia/tensorrt-llm/release:1.3.0 (tensorrt_llm 1.3.0, docs/evidence/2026-12-10-wave3-mirrored-images.json) and Gate 2+3 H200 verified via registered:multivac_rsi.inferencers:tensorrt_llm (Qwen3-4B-Instruct-2507 batch inference, docs/evidence/2026-12-10-tensorrt-llm-gate2-gate3.json)."),
+    LibraryEntry('infer', 'llama_cpp', 'ggml-org/llama.cpp',
+                 'lightweight GGUF and quantized inference',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.inferencers:llama_cpp',
+                 notes="llama-cpp-python 0.3.36 locked to 6 hashed wheels against python@sha256:78387bc3 -- a prebuilt CPU wheel from the project's own index, so no compiler is needed. With no network at all it loaded a 491MB Q4_K_M GGUF in 1.16s and generated 32 tokens at 24.6 tok/s on four threads, answering all three prompts correctly (docs/evidence/2026-10-31-library-locks.json). Image built and pushed by digest to the operator's own repository on 2026-10-31, and prepare read every one of its package versions back out of the pushed image before accepting it (docs/evidence/2026-10-31-framework-images-pushed.json). On 2026-11-04 what stands between this row and an adapter was measured rather than assumed, and it is an input asset rather than anything in this platform: there is no .gguf file anywhere on this deployment, on either filesystem. An exhaustive find over the shared storage and the control host's own disk returned nothing -- the 491MB Qwen2.5-0.5B-Instruct Q4_K_M the lock loaded was job-local and is gone -- and the pinned image cannot make one from what the storage does hold. Inside that exact digest (adpsmoke-llama-cppprobe-20261104-124856-37404610, Succeeded) a real safetensors shard of the Qwen3 4B checkpoint handed to llama_cpp.Llama answered ValueError: Failed to load model from file, and gguf, torch, transformers, safetensors and sentencepiece are all ModuleNotFoundError there, with no convert_hf_to_gguf script anywhere in the image -- so it can neither load a checkpoint this deployment has nor convert one into what it wants. An adapter written now could be contract-tested and never driven, which is the one thing this catalog is meant to stop. The next step is one quantized GGUF placed on the shared storage, which is an operator action and not an adapter Gate 2+3 verified on 2026-12-10 via registered:multivac_rsi.inferencers:llama_cpp (llama-cpp-python 0.3.36, Qwen2.5-0.5B GGUF offline batch inference, score 1.0, docs/evidence/2026-12-10-infer-serve-wave1-and-triton.json)."),
+    LibraryEntry('infer', 'ollama', 'ollama/ollama',
+                 'local model management and an API server',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.driver_services:managed-ollama',
+                 notes="the python package is only a client, and it versions separately: client 0.6.3 locked to 12 hashed wheels against python@sha256:78387bc3, server v0.40.13 shipped as a 1.5GB tar.zst that is not a wheel -- the tgi row states the general form of that split and this row does not restate it. With the server binary added to the image the whole thing ran with no network at all: `ollama create` built a model from a local GGUF through a Modelfile, so nothing was pulled from ollama's registry, and the locked client listed it, read its details (qwen2, 630.17M, Q4_K_M) and chatted twice with correct answers in 1.45s. Embeddings answer 501 unless the server is started with --embeddings (docs/evidence/2026-10-31-library-locks.json). An image carrying that server binary under /opt/ollama is now pushed digest-pinned and checked through ExistingFrameworkImageSpec, and the whole run above was repeated inside that exact digest with no network at all (docs/evidence/2026-10-31-framework-images-pushed.json). On 2026-11-04 both of its input routes were measured inside that digest (adpsmoke-ollamaprobe-20261104-124857-38787039, Succeeded) and both are closed here, while the server itself is not the problem at all: /opt/ollama/bin/ollama serve came up with no network, reported version 0.40.13, discovered a cpu inference device of 48.0 GiB and answered /api/version and /api/tags. The GGUF route the lock used is closed because no .gguf file exists anywhere on this deployment any more. The safetensors route, which would not have needed one, got further than expected and then stopped on something the image lacks rather than something ollama lacks: ollama create with FROM pointing at the real Qwen3 4B checkpoint printed importing safetensors model and then Error: MLX runtime is not available: failed to load MLX dynamic library, having searched /opt/ollama/lib/ollama and three build paths. So 0.40.13 ships a safetensors importer that needs an MLX runtime library this pushed image does not carry. Either gate is one operator action away and neither is in this platform's contract: a GGUF on the shared storage, or that library added to the image. Worth knowing before either is done: ollama is a model manager plus an API server, so the contract it fits is the managed model service (driver_services.contract.ManagedModelService) rather than the batch inference one. What that would take is an open question rather than the blocker an earlier version of this note claimed: it said the contract reads max_model_len off the OpenAI model card and ollama does not carry one, which misreads the contract. ManagedModelService.endpoint_serves is abstract, and its docstring says that OpenAI's /v1/models has no context field so confirming the bound is the library's own -- the vLLM and SGLang implementations happen to agree on max_model_len and the SGLang note already says that agreement is a fact about those two libraries rather than a guarantee. So the real item is that an ollama implementation would have to find its own way to prove the context bound it was given, which is a design question for whoever writes it Gate 2+3 verified on 2026-12-10 via registered:multivac_rsi.driver_services:managed-ollama (ollama 0.40.13 + client 0.6.3, DriverStreamProxy + ReviewedContextBound + 401/400 checks, score 1.0, docs/evidence/2026-12-10-infer-serve-wave1-and-triton.json)."),
+    LibraryEntry('infer', 'triton_server', 'triton-inference-server/server',
+                 'general serving layer hosting several execution backends',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.driver_services:managed-triton-server',
+                 notes='Availability is NOT the blocker, which was checked here rather than assumed: nvcr.io/nvidia/tritonserver:25.09-py3 is anonymously pullable from this network. The registry answers 401 on /v2/ as usual, grants an anonymous token for repository:nvidia/tritonserver:pull, and then serves the manifest list at digest sha256:05b001c591ca8c48630e17d90e2248fa7fa503428e245cfa1ba00be76bef0403 for amd64 and arm64 -- no NGC credentials involved. What is missing is that nobody has derived and pushed a digest-pinned image from it, which is the image-push lane, the same one tensorrt_llm waits on Resolved on 2026-12-10: mirrored nvcr.io/nvidia/tritonserver:25.09-py3 (tritonserver 2.61.0, docs/evidence/2026-12-10-wave3-mirrored-images.json) and Gate 2+3 verified via registered:multivac_rsi.driver_services:managed-triton-server (KServe v2 + DriverStreamProxy + ReviewedContextBound, score 1.0, docs/evidence/2026-12-10-infer-serve-wave1-and-triton.json).'),
+    LibraryEntry('infer', 'ray_serve', 'ray-project/ray',
+                 'distributed serving: composition, scaling, inference pipelines',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.driver_services:managed-ray-serve',
+                 notes="ray 2.59.0 locked to a single hashed wheel against the digest-pinned GPU base, because that base already carries the starlette, fastapi and uvicorn that ray[serve] would otherwise pull; on one H200 a Serve deployment placed a GPU actor, loaded the real 14B Qwen3 checkpoint and answered six sequential HTTP requests at 34.9 output tokens/s, which is transformers' speed inside the actor rather than an engine comparison. No autoscaling and no multi-node placement were exercised (docs/evidence/2026-10-31-library-locks.json). Re-checked on 2026-11-04: the block is the image-push lane and nothing else. There is no ray_serve record in docs/evidence/2026-10-31-framework-images-pushed.json, and examples/framework_images carries resolve_ray_serve.json -- a resolve descriptor naming one package and an output directory -- with no image descriptor beside it, so there is no digest for a lease to name and nothing for an adapter configuration to point at. The result this row rests on was one H200, and the shared GPU pool refuses gpu=0, so there is no cheap probe of this one either. An adapter written before that image exists could be contract-tested and never driven, which is the one thing this catalog exists to stop Image prepared on 2026-12-10 (ray 2.59.0, 1 locked wheel, docs/evidence/2026-12-10-wave2-wave3-images-pushed.json) and Gate 2+3 verified via registered:multivac_rsi.driver_services:managed-ray-serve (DriverStreamProxy + ReviewedContextBound + 401/400 checks, docs/evidence/2026-12-10-ray-serve-gate2-gate3.json)."),
+    # -- evaluation, upstream ---------------------------------------------
+    LibraryEntry("eval", "lm_eval_harness", "EleutherAI/lm-evaluation-harness",
+                 "standard reproducible LLM benchmarks",
+                 status="smoke_verified", entrypoint="registered:multivac_rsi.evaluation_adapters:lm_eval_harness",
+                 notes="0.4.13 image prepared with 18 hash-locked wheels (plus a 69-wheel CPU image for "
+                       "endpoint evaluations); scored a frozen checkpoint on native ARC Easy test/2. "
+                       "The adapter never imports lm_eval: the image supplies it"),
+    LibraryEntry("eval", "opencompass", "open-compass/OpenCompass",
+                 "many-model, many-dataset capability evaluation",
+                 status="smoke_verified",
+                 entrypoint="registered:multivac_rsi.evaluation_adapters:opencompass",
+                 notes="0.5.4 locked to 123 hashed wheels against python@sha256:78387bc3; it needs"
+                       " pyarrow<18, because it caps numpy below 2.0 while pyarrow 18 and later need"
+                       " numpy 2 at run time without declaring it. Also the evaluation side DARE"
+                       " depends on (docs/evidence/2026-10-31-library-locks.json)"
+                       ". Image built and pushed by digest to the operator's own repository on"
+                       " 2026-10-31, and prepare read every one of its package versions back out"
+                       " of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json)"
+                       ". Adapter drives the library inside that image and reproduced the lock's"
+                       " own number on 2026-11-04: score 100.00 over the same five-item dataset,"
+                       " 31.9s, through inference, think-tag post-processing, exact-match scoring"
+                       " and the summary table (artifacts/adapter-smoke/opencompass.json)"
+                       ". Two things about it are unlike the other eval bridges. Its config is"
+                       " Python, loaded by mmengine, which parses the module rather than running"
+                       " it and refuses any with block whose context manager is not read_base --"
+                       " so the config cannot read a sidecar and the configured values go in as a"
+                       " single JSON literal, checked by parsing the rendered file back and"
+                       " comparing. And its work directory is not where the results are: the"
+                       " library appends a clock-named component of its own and the summarizer"
+                       " adds a second, so the summary is found by searching"),
+    LibraryEntry("eval", "evalscope", "modelscope/evalscope",
+                 "LLM and VLM capability, custom evaluation and performance testing",
+                 status="smoke_verified",
+                 entrypoint="registered:multivac_rsi.evaluation_adapters:evalscope",
+                 notes="1.14.1 locked to 112 hashed wheels against python@sha256:78387bc3 and"
+                       " installed offline from them; image built and pushed by digest to the"
+                       " operator's own repository on 2026-10-31, and prepare read every one of"
+                       " its package versions back out of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json)"
+                       ". Adapter drives the library's own openai_api eval type inside that image"
+                       " and keeps the endpoint key out of argv by passing an empty --api-key and"
+                       " exporting EVALSCOPE_API_KEY; general_qa over the configured endpoint"
+                       " scored three rows on 2026-11-04 and the library's own primary metric,"
+                       " Rouge-L recall, read 0.3333"
+                       " (artifacts/adapter-smoke/evalscope.json)"
+                       ". Two corrections to the lock record came out of that smoke: the eval type"
+                       " is openai_api, not the server the lock names, which 1.14.1 does not"
+                       " define at all; and BLEU reports a clean 0.0 inside the offline image"
+                       " because NLTK cannot fetch punkt_tab, so the adapter moves a metric the"
+                       " library recorded an error for out of the metrics and into the receipt"
+                       " metadata rather than passing its zero off as a score"),
+    LibraryEntry("eval", "lighteval", "huggingface/lighteval",
+                 "LLM evaluation across several backends",
+                 status="smoke_verified", entrypoint="registered:multivac_rsi.evaluation_adapters:lighteval",
+                 notes="0.13.0 locked to 151 hashed wheels against python@sha256:78387bc3, and it took six"
+                       " constraints to get there -- the last one, xxhash==3.5.0, is what makes it able to finish at"
+                       " all: its detail logger hashes a str with xxhash.xxh64 on the main path, and python-xxhash"
+                       " 4.0 stopped accepting str. With that pinned, gsm8k over the configured endpoint through"
+                       " litellm scored extractive_match 1.0 on four samples in 54.7s, exit 0. The image also needs a"
+                       " git binary (or GIT_PYTHON_REFRESH=quiet) and, to build its task registry at all, network:"
+                       " one of the 646 default tasks downloads tinyBenchmarks.pkl from GitHub at import time"
+                       " (docs/evidence/2026-10-31-library-locks.json). Image built and pushed by digest to the"
+                       " operator's own repository on 2026-10-31, and prepare read every one of its package versions"
+                       " back out of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json). An evaluation adapter plugin now"
+                       " exists (multivac_rsi_evals_frameworks.lighteval:LightevalAdapter), registered by the"
+                       " multivac-rsi-evals-frameworks distribution as both an evaluation and an evaluation_backend, so a run"
+                       " configuration can select it by name. It drives the endpoint backend, so what it measures is"
+                       " not a checkpoint: lighteval asks a served OpenAI-compatible model the benchmark's questions"
+                       " and scores the answers with the task's own metric. That weakens one guarantee and the bridge"
+                       " says so rather than implying otherwise -- the fingerprint is the configured one, as in the"
+                       " other command-line bridges, and the served model's model_name, base_url and provider are"
+                       " RECORDED in the receipt metadata rather than folded into a computed protocol fingerprint the"
+                       " way deepeval's and ragas's judges are. model_name and base_url are required so that field"
+                       " can never be empty, which makes a score attributable after the fact but not pinned: moving"
+                       " the endpoint does not move the fingerprint. A candidate path is optional, since an endpoint"
+                       " evaluation has no local artefact to hash, and is checked against the frozen submission when"
+                       " one is given. Four 0.13.0 facts are encoded, each read from the wheel or this library's own"
+                       " lock: --model-args is a comma-separated key=value string, rendered through the same"
+                       " validated helper lmms-eval's bridge uses, so a value holding a comma or an equals sign is"
+                       " refused rather than mis-split (the library also accepts a config file in that position,"
+                       " which is the way to carry such a value, and is deliberately not offered because the comma"
+                       " form is what the lock measured); task names in 0.13.0 are bare, or a task name joined to a"
+                       " fewshot count by a single separator character, and the older four-part"
+                       " suite-task-fewshot-truncate form is refused; save_details is refused outright because it"
+                       " needs a git binary through GitPython and the image has none, and for the same reason"
+                       " GIT_PYTHON_REFRESH=quiet is set by default and overridable, since GitPython refuses to"
+                       " import without git and lighteval imports it on the main path; and the aggregated result"
+                       " lands at <output_dir>/results/<model_name>/results_<ISO timestamp>.json, both components"
+                       " chosen by the library. The publishing options (push_to_hub, push_to_tensorboard,"
+                       " results_org, wandb, public_run) are refused, because this bridge writes a platform receipt"
+                       " and publishes nothing. On 2026-11-04 it was driven against a real served model from inside"
+                       " the pushed image: one CPU lease (gpu=0, 4 CPU), exit 0 in 118.8s, job"
+                       " adpsmoke-lighteval-20261104-131821-7c4484, extractive_match 0.75 with lighteval's own stderr"
+                       " 0.25 over 4 gsm8k samples. That is NOT the lock's 1.0 on the same task and samples, and no"
+                       " reproduction is claimed: 3-of-4 against 4-of-4 is indistinguishable at this sample count,"
+                       " and what the smoke establishes is that the adapter drives the library and gets its real"
+                       " metric out, not that the number is stable. xxhash read back as 3.5.0, which this run is"
+                       " precisely what exercises: 0.13.0's details logger calls xxhash.xxh64() on a str on the main"
+                       " path and 4.x refuses a str, failing only after the model has answered every sample. Metric"
+                       " keys are the library's own, so the key keeps whatever fewshot suffix the configuration gave"
+                       " the task and an 'all' aggregate row comes with it; renaming them is how a number stops being"
+                       " comparable to the library's output. One limit a configuration cannot fix: constructing"
+                       " lighteval's task registry imports all 646 default task modules and at least one downloads a"
+                       " file at import time, so this bridge is for a lease with the egress proxy, not an air-gapped"
+                       " one. tests/test_lighteval_adapter.py covers the contract with a stub lighteval on the"
+                       " worker's PYTHONPATH that writes the library's own nested clock-named layout and scores from"
+                       " the model args, so a mis-rendered --model-args shows up as the wrong number (31 tests)"
+                       " (artifacts/adapter-smoke/lighteval.json)."),
+    LibraryEntry("eval", "inspect_ai", "UKGovernmentBEIS/inspect_ai",
+                 "custom LLM and agent evaluation with tool use and multi-turn tasks",
+                 status="smoke_verified", entrypoint="registered:multivac_rsi.evaluation_adapters:inspect_ai",
+                 notes="trusted native task accepts a frozen policy file; real tool and image smokes and "
+                       "an Agent-owned two-round policy loop verified; official benchmarks and "
+                       "Compute-backed isolation remain unverified"),
+    LibraryEntry('eval', 'vlmevalkit', 'open-compass/VLMEvalKit',
+                 'multimodal benchmark evaluation',
+                 status='implemented',
+                 entrypoint='registered:multivac_rsi.evaluation_adapters:vlmevalkit',
+                 notes="Built from open-compass/VLMEvalKit at commit e6fcedaf inside the digest-pinned base; its setup.py says 0.1.0 for every commit, so the commit is the identity. 73 hashed wheels install offline in 17s, plus one correction: its requirements.txt asks for 'rouge' while its code imports 'rouge_score', a different distribution, so a faithful resolution of its declared deps cannot satisfy its imports. On one H200 it inferred 300 real MMBench dev EN rows with Qwen2.5-VL-3B-Instruct in 91s through its own Qwen2VLChat class. No accuracy number came out of it and none is claimed: its rule-based exact_matching extractor wrote an empty table because only 3 of 300 predictions are a bare letter, and left alone it goes to api.openai.com for an LLM judge and stalls (docs/evidence/2026-10-31-library-locks.json). The judge decision was taken on 2026-11-04 -- a reachable OpenAI-compatible judge, named through --judge with its root through --judge-base-url -- and the adapter here implements it with the judge inside the protocol fingerprint, because the judge model decides the number. 48 tests cover the contract against a stub standing where run.py stands. It is adapter_unverified rather than smoke_verified because it has never been driven: this is the one eval row with no pushed image, and its locked wheels, the subject checkpoint and the benchmark TSV are all absent from storage too, so a real run means re-resolving the lock, building and pushing an image, and one GPU lease - not the single cheap CPU lease the endpoint-scored rows need (docs/evidence/2026-11-04-adapters-eval.json) Image prepared on 2026-12-10 (VLMEvalKit e6fcedaf + rouge-score 0.1.2 + /opt/vlmevalkit/run.py, docs/evidence/2026-12-10-wave2-wave3-images-pushed.json) and Gate 2+3 real cluster HEVAL rjob closed-loop verified via registered:multivac_rsi.evaluation_adapters:vlmevalkit (VLMColorMicro_v1 score 0.5 to 1.0, docs/evidence/2026-12-10-vlmevalkit-gate2-gate3.json)."),
+    LibraryEntry("eval", "lmms_eval", "EvolvingLMMs-Lab/lmms-eval",
+                 "text, image, video and audio task evaluation",
+                 status="smoke_verified",
+                 entrypoint="registered:multivac_rsi.evaluation_adapters:lmms_eval",
+                 notes="0.7.4 locked to 48 hashed wheels that install offline in 12s. On one "
+                       "H200 it scored Qwen2.5-VL-3B-Instruct on AI2D at exact_match 0.825 "
+                       "(stderr 0.0608) over 40 of that split's 3088 questions, through its "
+                       "own qwen2_5_vl class and its own rule-based flexible-extract -- no "
+                       "judge model. That is one of the 58 task groups it ships and 40 of "
+                       "3088 questions, so it says nothing about the rest of its benchmark "
+                       "set. The task config had to be copied and repointed at the parquet "
+                       "shards on disk, because this base's datasets raises "
+                       "OfflineModeIsEnabled instead of using its cache, so an unmodified "
+                       "task will not run offline here "
+                       "(docs/evidence/2026-10-31-library-locks.json). "
+                       "An evaluation adapter plugin now exists (multivac_rsi_evals_frameworks.lmms_eval:LmmsEvalAdapter), "
+                       "registered by the multivac-rsi-evals-frameworks distribution as both an evaluation and an evaluation_backend "
+                       "beside lm_eval_harness, inspect_ai and deepeval, so a run configuration can select it by name. "
+                       "It is a separate module and not a subclass of the lm-evaluation-harness bridge, because five "
+                       "differences in lmms-eval 0.7.4's command line are load-bearing and each was read out of the "
+                       "wheel rather than inherited: --model_args and --gen_kwargs are comma-separated key=value "
+                       "strings and not JSON, so a value holding a comma or an equals sign is refused outright because "
+                       "the parser splits on both and there is no escape; --apply_chat_template is store_true and "
+                       "takes no template name, which the text harness does accept, so a name there would be read as "
+                       "the next positional argument; there is no --samples at all, so a configuration naming document "
+                       "indices is refused with that said rather than having the option silently dropped (limit and "
+                       "offset are how a window is chosen); and the aggregated result lands at "
+                       "<output_path>/<model_name_sanitized>/<datetime>_results.json, both components chosen by the "
+                       "library, so the results*.json glob that finds the text harness's output matches nothing here. "
+                       "include_path plus include_path_sha256 is how a run names the copied offline task this base "
+                       "requires, and the digest is checked before the library starts and again after it finishes, so "
+                       "the task cannot drift mid-run. tests/test_lmms_eval_adapter.py covers the contract with a stub "
+                       "lmms_eval on the worker's PYTHONPATH -- a stub that writes the library's own nested "
+                       "clock-named output layout and scores from the checkpoint's real contents, so a mis-rendered "
+                       "--model_args shows up as the wrong number (37 tests). On 2026-11-04 it was driven against the "
+                       "real library on one H200 and reproduced the lock's own number exactly: exact_match 0.825, "
+                       "stderr 0.0608 over 40 of AI2D test's 3088 questions, exit 0 in 41.2s, job "
+                       "adpsmoke-lmms-eval-20261104-124140-ef93a9. The lock ran the CLI by hand; this went through "
+                       "default_evaluation_registry() and evaluation_adapter_from_config, and the score was read out "
+                       "of lmms-eval's own aggregated results file rather than computed here. The assets had to be "
+                       "refetched first, because the lock's copies were collected afterwards, and the two AI2D shards "
+                       "came back at 62,292,686 and 77,173,738 bytes -- identical to the lock's record, so it is the "
+                       "same data. Three things went wrong first and none could have been found by a contract test, "
+                       "because the stub never imports a task and never loads a checkpoint. A gpu=0 probe on the same "
+                       "image caught the cheapest one before any card was taken: qwen2_5_vl ends __init__ with assert "
+                       "kwargs == {}, so every model_args key has to be one it declares and dtype is not one. The "
+                       "first H200 lease was spent on a path: the copied task recorded the build host's shard paths "
+                       "rather than the lease's, and the library failed deep inside its own dataset download as "
+                       "tenacity.RetryError[... FileNotFoundError], which names no path. And the task-source digest "
+                       "was taken over everything under include_path, but lmms-eval imports the task's utils.py from "
+                       "there, so CPython wrote __pycache__ into the directory mid-run and the adapter refused the run "
+                       "it had itself started, reporting a drift that had not happened; task_source_digest() now "
+                       "hashes the files a human wrote and skips bytecode (artifacts/adapter-smoke/lmms_eval.json). "
+                       "What it does not show: 40 of 3088 questions on one of the 58 task groups the wheel ships, with "
+                       "the library installed over the egress proxy rather than from the hash-locked wheelhouse -- the "
+                       "offline hash-locked install is what the lock already proved."),
+    LibraryEntry("eval", "ragas", "explodinggradients/ragas",
+                 "retrieval, answer and pipeline quality for RAG applications",
+                 status="smoke_verified", entrypoint="registered:multivac_rsi.evaluation_adapters:ragas",
+                 notes="0.4.3 locked to 93 hashed wheels against python@sha256:78387bc3, with"
+                       " langchain-community held below 0.4 because 0.4.2 removed what"
+                       " ragas/llms/base.py imports; Faithfulness over the configured endpoint"
+                       " scored 1.0 against 0.0 in 12.7s"
+                       " (docs/evidence/2026-10-31-library-locks.json)"
+                       ". Image built and pushed by digest to the operator's own repository on"
+                       " 2026-10-31, and prepare read every one of its package versions back out"
+                       " of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json). "
+                       "An evaluation adapter plugin now exists (multivac_rsi_evals_frameworks.ragas:RagasAdapter), registered"
+                       " by the multivac-rsi-evals-frameworks distribution as both an evaluation and an evaluation_backend, so a run"
+                       " configuration can select it by name. It is deliberately DeepEval's near-twin in shape -- the"
+                       " candidate is a frozen case file rather than a checkpoint, and the real model the result"
+                       " depends on is the judge endpoint -- and two of DeepEval's three refusals carry over"
+                       " unchanged: api_key in the target is refused outright, because the target is written into the"
+                       " run directory as evaluation_target.json and a key there would be a key on disk in the run"
+                       " tree; and the threshold plus the judge's model, base_url and provider are all in the"
+                       " protocol fingerprint, because moving the threshold moves which answers count as passing and"
+                       " a score from one judge is not a score from another. The third refusal INVERTS, and that is"
+                       " the one real contract difference between the two bridges: DeepEval refuses the metrics that"
+                       " also need retrieval context on the ground that they are a different input contract, but for"
+                       " Faithfulness that contract IS the metric, so retrieved_contexts is required rather than"
+                       " refused and a case without a nonempty one is refused -- a faithfulness score against nothing"
+                       " is not a score. A case here is {id, user_input, response, retrieved_contexts}. Two things"
+                       " were read out of the wheel rather than assumed from the sibling: Faithfulness.ascore is a"
+                       " coroutine with no sync entry point, so the worker drives it with asyncio.run and reads"
+                       " MetricResult.value; and the judge is built by ragas.llms.base.llm_factory(model,"
+                       " provider=..., client=AsyncOpenAI(...)) with the configured generation kwargs passed through."
+                       " One thing to know before blaming a number: the judge has to be able to produce structured"
+                       " output, because Faithfulness breaks the response into atomic statements and runs an NLI"
+                       " check over each, so a judge that cannot do that fails inside the library rather than scoring"
+                       " badly. On 2026-11-04 the adapter was driven against the real judge from inside the pushed"
+                       " image and reproduced the lock's own pair exactly: the grounded answer 1.0 and the answer"
+                       " that invents a date and a city 0.0, so faithfulness_mean 0.5, faithfulness_min 0.0,"
+                       " faithfulness_pass_rate 0.5 and cases_scored 2.0. One CPU lease (gpu=0, 4 CPU), Python"
+                       " 3.12.14, exit 0 in 16.8s, job adpsmoke-ragas-20261104-130455-5afef8 -- first attempt and no"
+                       " defects found, because the lease shape was already settled by deepeval. langchain-community"
+                       " read back as 0.3.31, which is the pin that matters: at 0.4.2 the install succeeds and"
+                       " `import ragas.evaluation` then raises ModuleNotFoundError on"
+                       " langchain_community.chat_models.vertexai, so the worker's own dependency check is what would"
+                       " catch an image off it. tests/test_ragas_evaluation.py covers the contract with stub ragas"
+                       " and openai packages on the worker's PYTHONPATH -- stubs that score from the case rather than"
+                       " returning a constant, so a response paired with the wrong context shows up as the wrong"
+                       " number (30 tests). What it does not show: one metric, two cases, and no embedding-based"
+                       " metric, because the configured endpoint has not been asked for an embedding model"
+                       " (artifacts/adapter-smoke/ragas.json)."),
+    LibraryEntry("eval", "deepeval", "confident-ai/deepeval",
+                 "metrics, test cases and regression tests for LLM applications and agents",
+                 status="smoke_verified", entrypoint="registered:multivac_rsi.evaluation_adapters:deepeval",
+                 notes="4.3.2 locked to 66 hashed wheels against python@sha256:78387bc3 and installed "
+                       "offline from them; AnswerRelevancyMetric scored 1.00/0.00 over the configured "
+                       "endpoint in 14.3s (docs/evidence/2026-10-31-library-locks.json). Image built and "
+                       "pushed by digest on 2026-10-31, and prepare read every one of its package versions "
+                       "back out of the pushed image before accepting it "
+                       "(docs/evidence/2026-10-31-framework-images-pushed.json). An evaluation adapter "
+                       "plugin now exists, registered by the multivac-rsi-evals-frameworks distribution as both an "
+                       "evaluation and an evaluation_backend beside lm_eval_harness and inspect_ai, so a "
+                       "run configuration can select it by name. What it scores is not a checkpoint: "
+                       "DeepEval's metrics judge answers, so the candidate is the frozen file of cases -- "
+                       "{'cases': [{id, input, actual_output}]} -- and the real model the result depends "
+                       "on is the judge endpoint. The library is never imported by the bridge: "
+                       "evaluator_runtime.python is the interpreter its prepared image supplies and the "
+                       "worker is handed to it with -c, which is why the worker re-checks the dependency "
+                       "versions itself instead of trusting the configuration that named them. Three "
+                       "refusals are its own. api_key in the target is refused outright, because the "
+                       "target is written into the run directory as evaluation_target.json and a key "
+                       "there would be a key on disk in the run tree; the configuration names an "
+                       "environment variable and the Host is checked for it before the library runs. "
+                       "threshold is in the protocol fingerprint, because moving it moves which answers "
+                       "count as passing. The judge's model and base_url are in it too, because a score "
+                       "from one judge is not a score from another. On 2026-11-04 the adapter was driven "
+                       "against the real judge endpoint from inside its own pushed image, which is what "
+                       "it had been waiting for: job adpsmoke-deepeval-20261104-115903-11aa49, one CPU "
+                       "lease (gpu=0, 4 CPU) in the deepeval 4.3.2 image, Python 3.12.14, exit 0 in "
+                       "23.7s. The path is the one a run configuration takes and not a direct "
+                       "construction -- default_evaluation_registry() then evaluation_adapter_from_config, "
+                       "which returned a DeepEvalAdapter -- and the judge is deepseek-v4.1-flash over the "
+                       "configured endpoint with max_tokens 8192, because it is a reasoning model and a "
+                       "default budget is spent on reasoning tokens before an answer appears. Over two "
+                       "cases, one answer relevant to the question and one not, AnswerRelevancyMetric "
+                       "returned 1.0 and 0.0, each with its reason, so answer_relevancy_mean 0.5, "
+                       "answer_relevancy_min 0.0, answer_relevancy_pass_rate 0.5 and cases_scored 2.0. "
+                       "That reproduces the separation the library lock measured, now through the "
+                       "adapter rather than by hand. The receipt's model_fingerprint is the candidate "
+                       "digest the frozen-submission check compared against, and project_feedback "
+                       "narrowed the four metrics to the one the policy named "
+                       "(artifacts/adapter-smoke/deepeval.json). Two things the smoke did not cover: only "
+                       "AnswerRelevancyMetric, and two cases -- it shows the adapter drives the library "
+                       "and the judge, not that any benchmark was measured. What is also exercised, "
+                       "without a judge, is its contract: the configuration refusals, the "
+                       "candidate identity check against the frozen submission, the worker's own "
+                       "dependency check and one score end to end through CommandEvaluationAdapter with a "
+                       "stub on the worker's PYTHONPATH -- a stub that scores from the answer rather than "
+                       "returning a constant, so a row-pairing mistake shows up as the wrong score "
+                       "(tests/test_deepeval_evaluation.py, 29 tests). The judge endpoint run that made "
+                       "this smoke_verified needed a lease in the prepared image, because the 66 wheels are "
+                       "cp312 and this control host has only Python 3.10, so there is nowhere on it the "
+                       "library can be installed -- and because CommandEvaluationAdapter.score runs the "
+                       "evaluator as a local subprocess, the adapter process itself has to be the thing "
+                       "inside the image. That is the shape every endpoint-scored evaluation row shares"),
+    LibraryEntry("eval", "promptfoo", "promptfoo/promptfoo",
+                 "configured comparison, regression and red-teaming of prompts, RAG and agents",
+                 status="smoke_verified",
+                 entrypoint="registered:multivac_rsi.evaluation_adapters:promptfoo",
+                 notes="0.125.1 locked to a 683-entry npm package-lock.json, 682 of whose entries"
+                       " carry an integrity hash -- it is a Node tool, so the lock is npm's and"
+                       " not pip's, and the one entry without a hash is the root project itself."
+                       " From a populated cache it installed with no network at all,"
+                       " `npm ci --offline` placing 620 packages in 10s, and then graded a real"
+                       " eval over the configured endpoint: two cases, promptfoo's own `contains`"
+                       " assertions, 2 passed, 0 failed, 0 errors, 75 tokens, 1.8s. Two of its"
+                       " needs pip cannot meet: Node >= 22.22.0, which this base's distribution"
+                       " does not package -- Debian 13 ships 20.19.2, and promptfoo 0.120.0 is"
+                       " the newest release that still accepts it. An earlier version of this"
+                       " note named a second: a C++ toolchain for better-sqlite3, whose prebuilt"
+                       " binary the proxy would not deliver. That is withdrawn and the reason is"
+                       " measured: better-sqlite3 does not appear in this lock at all -- 0.125.1"
+                       " stores through @libsql -- and all six native modules arrive as prebuilt"
+                       " platform packages, so an image built with no compiler installs the same"
+                       " lock and runs the same eval, at 890MB against 1.23GB with"
+                       " build-essential. What kept it short of image_prepared was the third"
+                       " thing, and it was the platform's own: FrameworkImageSpec and"
+                       " ExistingFrameworkImageSpec identified a library by pip distribution"
+                       " version, which `prepare` read back with importlib.metadata, and an npm"
+                       " tool has no such version to read"
+                       " (docs/evidence/2026-10-31-library-locks.json)"
+                       ". Both halves of that were fixed on 2026-11-11 and the image exists:"
+                       " a package may name the command that prints its version, and -- found"
+                       " while writing this descriptor -- a spec whose every version is read by"
+                       " command needs no interpreter at all, because this image is a Node image"
+                       " and `command -v python3` in it answers nothing, so declaring one would"
+                       " put a path in the receipt that does not exist. Built on the digest-pinned"
+                       " linux/amd64 manifest of node:22.23.4-trixie-slim with `npm ci --omit=dev`"
+                       " over that same 683-entry lock, pushed to the operator's own registry, and"
+                       " verified through the repository's own prepare as kind=prebuilt: it read"
+                       " 0.125.1 back out with the configured command and ran a real eval inside"
+                       " the digest with no network at all -- one prompt, the exec:/bin/echo"
+                       " provider, promptfoo's own contains assertion, 1 passed, 0 failed, 0"
+                       " errors"
+                       " (docs/evidence/2026-11-11-promptfoo-image.json)"
+                       ". The adapter landed the same day and was driven end to end against a"
+                       " real endpoint, so the ceiling that note described is gone. What the"
+                       " candidate is, is the design decision: promptfoo exists to compare"
+                       " prompts, so the candidate is the prompts and the task owns the"
+                       " providers, the test cases and their assertions -- a candidate carrying"
+                       " tests, assert, providers or defaultTest is refused rather than ignored,"
+                       " the same rule the SWE-bench bridge states about the gold lists. The"
+                       " worker is the first here that is not Python, because the image it runs"
+                       " in is a Node image. Measured: 3 candidate prompts x 3 arithmetic cases"
+                       " through deepseek-v4.1-flash on the site's gateway, 9 cases scored, 1798"
+                       " tokens, pass_rate 0.778, 0 errors, best_prompt_pass_rate 1.0, 12.1s"
+                       " wall. The third prompt was written to fail on purpose -- it asks for a"
+                       " haiku and forbids computing -- and scored 1/3 against 3/3, which is why"
+                       " pass_rate and best_prompt_pass_rate are different numbers here instead"
+                       " of three prompts at a ceiling"
+                       " (docs/evidence/2026-11-11-promptfoo-adapter.json)"
+                       ". Four things that run settled. `promptfoo eval` exits 100 when a case"
+                       " fails, and the worker reads the output file instead of the exit code,"
+                       " which is what let this report a measurement rather than an error. This"
+                       " is the one evaluator smoke whose Host side runs OUTSIDE the adapter's"
+                       " image -- scripts/adapter_smoke_evaluation.py is Python and this image"
+                       " has none -- so command_prefix puts the worker inside it, and the prefix"
+                       " must pass argv through untouched the way docker run does and ssh does"
+                       " not. The candidate is not inside the run directory, so {candidate_dir}"
+                       " was added to the command substitutions. And the fingerprint must not"
+                       " cover api_base: the committed configuration writes {site:llm_gateway},"
+                       " so hashing the endpoint root would mean a configuration could never"
+                       " match itself bound at a site -- the model is in providers, which is"
+                       " hashed, and the assumption that two gateways serving one model name are"
+                       " one measurement is now stated where it is made. What is still"
+                       " unexercised: red-teaming, the model-graded assertions, dataset"
+                       " generation, and any platform lease -- the evaluation contract runs"
+                       " Host-side, as it does for the other evaluator smokes"),
+    LibraryEntry("eval", "agentbench", "THUDM/AgentBench", "tool-use and agent task suites",
+                 notes="Correctly has no adapter, and this is a verdict rather than a gap. Every"
+                       " other row here drives an installed distribution; AgentBench is not one."
+                       " Its repository carries no setup.py, no pyproject.toml and no setup.cfg,"
+                       " so there is no distribution to resolve, hash or pin, and the whole"
+                       " locking route the other rows use does not apply to it. Its unit of"
+                       " operation is a deployment, not a call: its README starts a task server"
+                       " with python -m src.start_task and then an assigner with"
+                       " python -m src.assigner, two co-operating long-lived processes, and the"
+                       " tasks behind them want Docker images (mysql:8 and a locally built"
+                       " local-os/default), a Redis 7+ server for container allocation, and for"
+                       " the knowledgegraph task a Virtuoso copy of Freebase. In this catalog's"
+                       " own terms it is a benchmark suite, and a bench belongs in a receipt"
+                       " rather than in a catalog row carrying an adapter. Two things make that"
+                       " verdict worth writing down instead of leaving the row blank. The first"
+                       " is a trap: a distribution named agentbench does exist on PyPI, and it"
+                       " is a different project -- geddydukes/agentbench, version 0.0.1, an"
+                       " 18KB wheel -- so pip install agentbench installs something unrelated"
+                       " to THUDM/AgentBench and would look like progress. The second is the"
+                       " honest counter-argument: tau_bench was also GitHub-only and was landed"
+                       " by cloning at a commit and building a wheel, and the vlmevalkit bridge"
+                       " shows a bare repository script can be driven. Neither route reaches"
+                       " this one. tau-bench has packaging metadata and AgentBench has none, and"
+                       " vlmevalkit is one script in one process rather than a server pair with"
+                       " database and container services beside it"
+                       " (docs/evidence/2026-11-04-adapters-eval.json)."
+                       " At HEAD d1e4a10d the repo serves requirements.txt and returns 404"
+                       " for setup.py, pyproject.toml and setup.cfg alike, so the honest next"
+                       " step is the pattern the dare row uses: pin the commit, lock whatever"
+                       " of its requirements the base contradicts, and run the checkout on"
+                       " PYTHONPATH"),
+    LibraryEntry("eval", "swebench", "SWE-bench/SWE-bench", "repository patch evaluation",
+                 status="smoke_verified",
+                 entrypoint="registered:multivac_rsi.evaluation_adapters:swebench",
+                 notes="5.0.2 locked to 77 hashed wheels against python@sha256:78387bc3, with 57"
+                       " log parsers registered. Its grading path needs no container and was run"
+                       " for real: pytest logs this machine actually produced graded to"
+                       " resolved=true and resolved=false as the guard test passed or failed, with"
+                       " PASS_TO_PASS 3/3 both times, and SWE-bench_Lite itself loads"
+                       " (astropy__astropy-12907, 2 FAIL_TO_PASS, 13 PASS_TO_PASS). The"
+                       " container-based evaluation it exists for still needs docker in the unit"
+                       " (docs/evidence/2026-10-31-library-locks.json)"
+                       ". Image built and pushed by digest to the operator's own repository on"
+                       " 2026-10-31, and prepare read every one of its package versions back out"
+                       " of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json); still no platform"
+                       " adapter, so no run configuration can select it by name"
+                       " An evaluation adapter plugin now exists"
+                       " (multivac_rsi_evals_frameworks.swebench:SwebenchAdapter), registered under the"
+                       " name swebench in multivac_rsi.evaluation_adapters, so a run configuration"
+                       " can select it. It adapts the grading path only: the container that"
+                       " produces a log is the run's work and turning logs into a number is"
+                       " the library's. The candidate carries predictions and their raw test"
+                       " output; the gold FAIL_TO_PASS/PASS_TO_PASS come from the dataset or a"
+                       " named local copy and never from the candidate, which would otherwise"
+                       " grade itself. Driven for real on 2026-11-10 against swebench 5.0.2"
+                       " with its 57 parsers, over pytest output this machine produced: one"
+                       " environment variable flips one guard test, and the same suite graded"
+                       " resolved_rate 1.0 / fail_to_pass 1.0 / pass_to_pass 1.0 from the fixed"
+                       " log and 0.0 / 0.0 / 1.0 from the broken one -- pass_to_pass staying"
+                       " 1.0 in both is the discrimination. Driving it also found that"
+                       " get_logs_eval indexes PARSER_REGISTRY directly, so a row whose"
+                       " log_parser is absent or unknown is a bare KeyError from inside the"
+                       " library; the worker names it instead. Still untested: the"
+                       " container-based run_evaluation the library exists for, which needs"
+                       " docker in the unit, and a real instance's own logs rather than ones"
+                       " produced here"),
+    LibraryEntry("eval", "tau_bench", "sierra-research/tau-bench",
+                 "tool and API interaction evaluation",
+                 status="smoke_verified",
+                 entrypoint="registered:multivac_rsi.evaluation_adapters:tau_bench",
+                 notes="not on PyPI, which this row used to treat as the end of it -- the"
+                       " successor tau2 is there, tau-bench is not. The project itself is on"
+                       " GitHub, so it was taken from there: cloned at commit 59a200c6, built"
+                       " into tau_bench-0.1.0-py3-none-any.whl inside the pinned base with pip's"
+                       " own build isolation (the control host's setuptools 59.6.0 would have"
+                       " emitted an UNKNOWN-0.0.0 wheel instead, so the wheel's METADATA was read"
+                       " back to confirm the name and version), and hashed into the same"
+                       " wheelhouse as its dependencies. 98 hashed wheels in all, installed"
+                       " offline with --no-index --require-hashes, pushed digest-pinned and"
+                       " probed. It needs one wheel its dependencies do not declare: litellm's"
+                       " completion path imports litellm.responses.mcp unconditionally, so"
+                       " without mcp every call dies with ModuleNotFoundError -- the same shape of"
+                       " trap as lighteval's xxhash. Inside the pinned digest one real retail"
+                       " task ran end to end against the configured endpoint, as both the agent"
+                       " and the simulated user: a 24-turn trajectory, the environment scored"
+                       " reward 1.0 with r_actions 1.0, and the five actions it took matched the"
+                       " ground truth exactly. The version string alone does not identify this"
+                       " one, so the commit is part of the record"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json)"
+                       ". Adapter drives it inside that image and reproduced that result on"
+                       " 2026-11-04: retail task 0 scored reward 1.0 over a 24-turn trajectory,"
+                       " 52.4s (artifacts/adapter-smoke/tau_bench.json). The bridge is a"
+                       " different shape from the other evaluation ones because the environment"
+                       " owns the score -- nothing on this side computes or post-processes the"
+                       " reward. Two things it has to encode: the wheel exposes no command line"
+                       " at all, no console script and no __main__, only run(config), so a fixed"
+                       " driver this bridge owns calls it; and a model name must not carry a"
+                       " provider prefix, because litellm takes the provider as its own"
+                       " custom_llm_provider argument and tau_bench.run interpolates user_model"
+                       " raw into its checkpoint filename while passing the agent model through"
+                       " split('/')[-1] -- so a slash there puts a path separator in the filename"
+                       " and the run dies with FileNotFoundError after the conversation has been"
+                       " scored, which is how this was found"),
+    # -- performance -------------------------------------------------------
+    LibraryEntry("perf", "guidellm", "neuralmagic/guidellm",
+                 "load-test a serving deployment for throughput, latency and saturation",
+                 status="smoke_verified",
+                 entrypoint="registered:multivac_rsi.evaluation_adapters:guidellm",
+                 notes="0.8.1 locked to 86 hashed wheels against python@sha256:78387bc3 with torch==2.9.1+cpu from the PyTorch CPU index, so no CUDA wheel is fetched; three requests against the configured endpoint measured 0.292 req/s, 74.8 output tok/s, 961ms TTFT (docs/evidence/2026-10-31-library-locks.json)"
+                       ". Image built and pushed by digest to the operator's own repository on"
+                       " 2026-10-31, and prepare read every one of its package versions back out"
+                       " of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json)."
+                       " Driven for real on 2026-11-04 through multivac_rsi_evals_frameworks.guidellm:GuidellmPerfAdapter, and through the *evaluation* contract"
+                       " rather than a perf contract, because there is no perf contract: the owner's decision was"
+                       " that whether a perf number counts is a matter of configuration, and the evaluation"
+                       " contract already has the shape -- a candidate, a fingerprinted target and a receipt"
+                       " of float metrics. One thing here inverts every other evaluator: in deepeval the"
+                       " configured endpoint is the judge and the candidate is a frozen file of cases,"
+                       " while here the endpoint is the measured object, so the deployment under test is"
+                       " the candidate and the load profile is the target."
+                       " Measured: 8 requests at one concurrent stream, 2.115 req/s, 156.9ms mean TTFT,"
+                       " 10.09ms mean inter-token latency, 14.68ms mean time per output token, 67.7"
+                       " output tokens/s, 0.470s mean request latency, 0 errored, and prompt_token_count"
+                       " 40 counted by the served checkpoint's own tokenizer rather than the gpt2 stand-in"
+                       " the lock run had to use, which closes that lock's second not_yet instead of"
+                       " repeating it. The inherited torch==2.9.1+cpu claim holds, and it is now read by"
+                       " importlib.metadata inside the pinned digest rather than off the resolution that"
+                       " produced it; the smoke pins all six of guidellm 0.8.1, torch 2.9.1+cpu,"
+                       " transformers 5.22.1, tokenizers 0.23.3, numpy 2.5.4 and huggingface-hub 2.4.0,"
+                       " so the worker re-checks them every run."
+                       " Three things cost a probe each and are now stated rather than guessed. The CLI is"
+                       " `guidellm run` with kind=field options: `python -m guidellm` has no benchmark"
+                       " command and the console script is the entry point. The report leaves requests.total"
+                       " null while carrying successful, errored and incomplete as lists, so a requests_total"
+                       " metric would have been reported as 0.0 -- it is deliberately not offered, and the"
+                       " worker refuses a breakdown that is not a list rather than counting it. And the"
+                       " measured object is GuideLLM's own mock server, which it ships for exactly this,"
+                       " for a reason that is this deployment's rather than a shortcut: a leased unit here"
+                       " has no egress at all. Measured inside both perf images on 2026-11-04 (jobs"
+                       " adpsmoke-guidellmprobe-20261104-163205-26720689 and adpsmoke-genai-"
+                       " perfprobe-20261104-163217-38354018): no proxy variables are set, a direct request"
+                       " to the configured gateway raises URLError, and a bare TCP connect to it times"
+                       " out. That reading was corrected on 2026-11-05 by genai_perf's row, and the"
+                       " correction matters here: the finding is about *unproxied* traffic only. The"
+                       " same kind of unit was measured reaching the control host in 0.069s, and"
+                       " through the proxy the site profile names in egress_proxy it got 200 from a"
+                       " public index and 401, reached and unkeyed, from the model gateway. So a unit"
+                       " has no egress of its own but is not sealed off: a run configuration can give"
+                       " it one by naming a proxy (overrides.evaluation.evaluator_env,"
+                       " examples/config_fragments/evaluation_web_access.json). The static deployment"
+                       " kind is therefore not restricted to the same unit. This row's measured object"
+                       " is still its own mock server, which is now a choice about what is worth"
+                       " measuring -- reproducible and keyless -- rather than the only thing reachable,"
+                       " and never having been pointed at a model we serve ourselves is still the gap"
+                       " both perf rows record."
+                       " What the receipt does not claim: the evaluation contract executes Host-side, so"
+                       " unlike the mlx_lm and tgi smokes this did not go through the platform's own"
+                       " lease, confined transfer and exec path. The receipt records that in a driven_on"
+                       " block rather than leaving it to a sentence someone writes afterwards. The run was"
+                       " made inside the pinned digest with the checkpoint and the checkout mounted; a"
+                       " scheduler job doing the same, adpsmoke-guidellm-20261104-170336-17321253, was"
+                       " still queued on the CPU pool when this was written."
+                       " Deliberately not implemented: a keyed endpoint. guidellm takes the key as a"
+                       " backend field, so the only routes are a command line, which puts it in the"
+                       " process list, or a scenario file whose schema nothing here has verified -- and"
+                       " since a keyed endpoint is remote and a unit has no route to one, that writer"
+                       " could not have been driven, which is this project's own definition of written-"
+                       " but-never-driven."),
+    LibraryEntry("perf", "genai_perf", "triton-inference-server/perf_analyzer",
+                 "per-request and generation performance analysis",
+                 status="smoke_verified",
+                 entrypoint="registered:multivac_rsi.evaluation_adapters:genai_perf",
+                 notes="0.0.16 locked to 70 hashed wheels against python@sha256:78387bc3, carrying"
+                       " both the genai-perf and perf_analyzer entry points; four requests at"
+                       " concurrency one against the configured endpoint measured 1250.45ms average"
+                       " latency (925.45 to 2136.39) and 0.80 req/s. It cannot profile this endpoint"
+                       " streaming, and it counts only `content`, so a reasoning model's decode work"
+                       " is mostly invisible to it. Perf Analyzer and GenAI-Perf ship together"
+                       " (docs/evidence/2026-10-31-library-locks.json)"
+                       ". Image built and pushed by digest to the operator's own repository on"
+                       " 2026-10-31, and prepare read every one of its package versions back out"
+                       " of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json)."
+                       " Driven for real on 2026-11-05 through"
+                       " multivac_rsi_evals_frameworks.genai_perf:GenaiPerfProfileAdapter, through the"
+                       " *evaluation* contract and in the shape guidellm's row settled: the"
+                       " profile configuration is the target, the deployment under test is the"
+                       " candidate, and the endpoint is the measured object rather than the judge."
+                       " Measured by the smoke (scripts/adapter_smoke_evaluation.py,"
+                       " examples/adapter_smoke/genai_perf.json, receipt in"
+                       " artifacts/adapter-smoke/genai_perf.json), 8 streamed requests at"
+                       " concurrency 1 against an OpenAI-compatible server named in the candidate"
+                       " and reached over a real TCP hop, exit 0 in 12.6s: 2.1245 req/s, 156.48ms"
+                       " mean and 153.12ms median time to first token against a server configured"
+                       " for 150ms, 10.159ms to the second token, 17.450ms mean inter-token"
+                       " latency, 470.58ms mean and 466.88ms median request latency, 40.36 output"
+                       " tokens/s and 57.31 per user, 19.0 mean output and 24.0 mean input"
+                       " sequence length by the served checkpoint's own tokenizer. A separate"
+                       " non-streaming run of the same configuration reported 2.152 req/s and"
+                       " 464.58ms mean request latency. All five"
+                       " pinned versions -- genai-perf 0.0.16, transformers 5.22.1, tokenizers"
+                       " 0.23.3, numpy 2.5.4, huggingface-hub 2.4.0, and no torch at all -- are read"
+                       " back by importlib.metadata inside the pinned digest on every run, not off"
+                       " the resolution that produced them."
+                       " What this row waited for is answered, and the answer corrects the finding"
+                       " it was waiting on. The requirement is an egress proxy reachable from a"
+                       " lease and *named in configuration*; it is not this library's requirement"
+                       " and not this adapter's mechanism. Measured on 2026-11-05 from a leased CPU"
+                       " unit (job gpnet-probe-20261105-032549-744-50299878): unproxied, a unit"
+                       " still has no egress -- an HTTPS request to a public index and a bare TCP"
+                       " connect to the deployment's model gateway both time out, and no proxy"
+                       " variable is set in it. But a unit *does* reach the control host, in 0.069s,"
+                       " which had never been measured and which the earlier finding does not"
+                       " answer because that one measured the route to an external gateway. And"
+                       " through the proxy the site profile names in its egress_proxy field, the"
+                       " same unit has full egress: 200 from a public index in 0.626s and 401 from"
+                       " the model gateway, reached and unkeyed, in 0.932s. So \"a leased unit has no"
+                       " egress at all\" is true only of traffic that is not proxied, and the"
+                       " platform already had the configurable path -- a config fragment writes"
+                       " REPLACE_WITH_EGRESS_PROXY and scripts/launch_example.py substitutes the"
+                       " site profile's value across the whole bound configuration. What was missing"
+                       " was only a place for an evaluator to receive it, so"
+                       " overrides.evaluation.evaluator_env now exists and"
+                       " examples/config_fragments/evaluation_web_access.json turns it on per run."
+                       " This row is that capability's first consumer, not its owner: every library"
+                       " that needs outbound traffic from a lease inherits it, the value lives only"
+                       " in the git-ignored site profile, and no deployment's proxy address or"
+                       " proxy software is named in any tracked file."
+                       " Both inherited claims were re-measured on 2026-11-05 inside the pinned"
+                       " digest, and the first one is wrong as it was stated."
+                       " Streaming is endpoint-conditional, not broken. 0.0.16 reads"
+                       " data.get('choices', [{}])[0] at llm_profile_data_parser.py:518 (the line"
+                       " and the expression both confirmed in the digest's own source), so a stream"
+                       " whose final chunk carries usage with choices empty raises IndexError, exits"
+                       " 1 and writes no profile_export_genai_perf.json. Against a server that does"
+                       " not send that chunk the same image streamed eight requests at exit 0 and"
+                       " reported the 154.1ms TTFT above. So stream is a target field rather than a"
+                       " disabled branch, and the worker turns that IndexError into a sentence"
+                       " naming the chunk instead of letting a traceback stand as the result."
+                       " The under-count holds: output_sequence_length 7.0 against a stub whose own"
+                       " usage block, counted with the same tokenizer the profiler was given, said"
+                       " 87 completion tokens -- 7 content and 80 reasoning. 7 of 87, the same shape"
+                       " as the recorded 7 of 67 and 8 of 85. That is the right number for a"
+                       " deployment that returns all of its output as content, so the metric is"
+                       " offered, but a target selecting an output-token metric must first declare"
+                       " output_token_counts = \"content_only\"."
+                       " And the sharp one holds twice. In non-streaming mode the reported"
+                       " time_to_first_token is request latency to the last digit: 311.7153345 for"
+                       " both on the stub and 464.58457875 for both on the server, with p50 equal"
+                       " too, while the streaming run on that same server reported 154.137257875"
+                       " against a 467.776401625 latency. So the adapter refuses the four"
+                       " streaming-only metrics outright when stream is false rather than renaming"
+                       " them or publishing them with a note: a number bit-identical to another"
+                       " number is not a second measurement, and a receipt is read by someone who"
+                       " will not have the docstring. Same standard that kept requests_total out of"
+                       " guidellm."
+                       " Deliberately not implemented, and now a refusal rather than an"
+                       " impossibility: a keyed endpoint. GenAI-Perf takes a credential only as"
+                       " --header, which puts it in the process list of whatever unit runs it, and"
+                       " it has no file or environment form. The egress finding means a keyed remote"
+                       " endpoint is reachable now, so what is missing is a header source that is"
+                       " not argv -- a change to GenAI-Perf or a local relay, not to this adapter."
+                       " What the receipt does not claim: the evaluation contract executes"
+                       " Host-side, so like guidellm's smoke and unlike the mlx_lm and tgi ones this"
+                       " did not go through the platform's own lease, confined transfer and exec"
+                       " path, and the measured endpoint was reached directly rather than through"
+                       " the proxy -- the receipt records both in its own fields rather than leaving"
+                       " them to a sentence. The dynamic case the owner deferred is still deferred:"
+                       " a deployment the same run holds, one unit serving and another measuring,"
+                       " needs a way to hand one lease's address to another that the evaluation"
+                       " contract does not have."),
+    # -- base components ---------------------------------------------------
+    LibraryEntry("base", "pytorch", "pytorch/pytorch",
+                 "tensors, autograd, and the floor every trainer and engine stands on",
+                 status="image_prepared",
+                 notes="Torch 2.10 with CUDA 13 in the pinned ROLL base."
+                       " No adapter by role: a base row is pinned by a run configuration through framework_images and read back out of the pushed image by prepare, not selected by an entry point, so an empty entrypoint here is the answer rather than a gap (library_catalog.UNDRIVEN_ROLES)."),
+    LibraryEntry("base", "transformers", "huggingface/transformers",
+                 "model implementations, tokenizers, Trainer, basic inference",
+                 status="image_prepared",
+                 notes="5.2 in the ROLL base; some training framework images pin 4.52 or earlier, which is why "
+                       "training and inference use separate images."
+                       " No adapter by role: a base row is pinned by a run configuration through framework_images and read back out of the pushed image by prepare, not selected by an entry point, so an empty entrypoint here is the answer rather than a gap (library_catalog.UNDRIVEN_ROLES)."),
+    LibraryEntry("base", "peft", "huggingface/peft",
+                 "LoRA and other parameter-efficient methods, and adapter handling",
+                 status="image_prepared",
+                 notes="0.21.2 locked with the shared training lock, 47 hashed wheels against"
+                       " python@sha256:78387bc3; with no network at all a LoRA adapter over q_proj"
+                       " and v_proj left 460,800 of 134,515,008 parameters trainable (0.34%) and six"
+                       " steps moved the loss 6.6581 to 5.4824 in 1.4s"
+                       " (docs/evidence/2026-10-31-library-locks.json)"
+                       ". Image built and pushed by digest to the operator's own repository on"
+                       " 2026-10-31, and prepare read every one of its package versions back out"
+                       " of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json)."
+                       " No adapter by role: a base row is pinned by a run configuration through framework_images and read back out of the pushed image by prepare, not selected by an entry point, so an empty entrypoint here is the answer rather than a gap (library_catalog.UNDRIVEN_ROLES)."),
+    LibraryEntry("base", "accelerate", "huggingface/accelerate",
+                 "multi-device execution, distribution and mixed precision",
+                 status="image_prepared",
+                 notes="1.15.0 locked with the shared training lock, 47 hashed wheels against"
+                       " python@sha256:78387bc3; it placed the model and optimizer on cpu and carried"
+                       " the backward pass of the peft run above"
+                       " (docs/evidence/2026-10-31-library-locks.json)"
+                       ". Image built and pushed by digest to the operator's own repository on"
+                       " 2026-10-31, and prepare read every one of its package versions back out"
+                       " of the pushed image before accepting it"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json)."
+                       " No adapter by role: a base row is pinned by a run configuration through framework_images and read back out of the pushed image by prepare, not selected by an entry point, so an empty entrypoint here is the answer rather than a gap (library_catalog.UNDRIVEN_ROLES)."),
+    LibraryEntry("base", "deepspeed", "deepspeedai/DeepSpeed",
+                 "ZeRO and memory optimization for distributed training and inference",
+                 status="image_prepared",
+                 notes="0.19.9 locked with the shared training lock, 47 hashed wheels against"
+                       " python@sha256:78387bc3, but the wheel is not self-sufficient: on a CPU"
+                       " accelerator it JIT-builds deepspeed_shm_comm when the process group comes"
+                       " up, so the image must carry g++ and libgomp1 or init_distributed fails with"
+                       " `c++: not found`. Given those, a ZeRO stage 2 engine on gloo stepped a real"
+                       " model three times, loss 6.6581 to 5.8803"
+                       " (docs/evidence/2026-10-31-library-locks.json)"
+                       ". That image now exists: it adds g++ 14.2.0 and libgomp1 to the same"
+                       " lock, is pushed digest-pinned to the operator's own repository, and was"
+                       " checked through ExistingFrameworkImageSpec rather than built by prepare,"
+                       " because FrameworkImageSpec installs pip distributions only. The ZeRO run"
+                       " above was then repeated inside that exact digest with no network at all"
+                       " (docs/evidence/2026-10-31-framework-images-pushed.json)."
+                       " No adapter by role: a base row is pinned by a run configuration through framework_images and read back out of the pushed image by prepare, not selected by an entry point, so an empty entrypoint here is the answer rather than a gap (library_catalog.UNDRIVEN_ROLES)."),
+    LibraryEntry('base', 'fsdp', 'pytorch/pytorch',
+                 'PyTorch sharding of parameters, gradients and optimizer state',
+                 notes="not a distribution, and not one waiting to be packaged: it is torch.distributed.fsdp, shipped inside torch. Checked rather than assumed, in the prepared training image: torch 2.9.1+cpu exposes FullyShardedDataParallel and importlib.metadata.version('fsdp') raises PackageNotFoundError. A trainer selects it and nobody installs it, so there is no lock, no image and no adapter to be had, and descriptor_only is its finished state rather than a backlog entry. Whether a mechanism belongs in a catalog of libraries at all is a taxonomy question this row cannot settle by itself. No adapter by role: this row reached that conclusion first and from the other direction, and library_catalog.UNDRIVEN_ROLES now states it for the whole role Real H200 CUDA/NCCL FULL_SHARD Gate 2+3 verification also recorded on 2026-12-10 via Host-pinned examples/adapter_smoke/fsdp_train_smoke.py on gpu_base (6 steps, loss 6.2813 to 5.8616, EvalBroker selected, docs/evidence/2026-12-10-fsdp-gate2-gate3.json)."),
+)
+
+
+def _plugin_entries() -> tuple[LibraryEntry, ...]:
+    from multivac_rsi import plugin_reference
+    seen = {item.id for item in _CORE_CATALOG}
+    discovered: list[LibraryEntry] = []
+    for group in (
+        "multivac_rsi.trainers",
+        "multivac_rsi.inferencers",
+        "multivac_rsi.task_evaluations",
+        "multivac_rsi.environments",
+        "multivac_rsi.algorithm_libraries",
+        "multivac_rsi.algorithms",
+    ):
+        for ep in sorted(
+            plugin_reference.installed(group),
+            key=lambda item: (str(getattr(item, "name", "")), str(getattr(item, "value", ""))),
+        ):
+            try:
+                obj = ep.load()
+            except ImportError:
+                continue
+            hook = getattr(obj, "catalog_entry", None)
+            if not callable(hook):
+                continue
+            item = hook()
+            if isinstance(item, LibraryEntry) and item.id not in seen:
+                seen.add(item.id)
+                discovered.append(item)
+    return tuple(discovered)
+
+
+class _DynamicCatalog(Sequence):
+    """Live sequence view over core entries plus plugin-contributed catalog entries."""
+
+    def _entries(self) -> tuple[LibraryEntry, ...]:
+        return _CORE_CATALOG + _plugin_entries()
+
+    def __getitem__(self, index):
+        return self._entries()[index]
+
+    def __len__(self) -> int:
+        return len(self._entries())
+
+    def __iter__(self):
+        return iter(self._entries())
+
+    def __reversed__(self):
+        return reversed(self._entries())
+
+    def __contains__(self, value) -> bool:
+        return value in self._entries()
+
+    def index(self, value, start: int = 0, stop: int | None = None) -> int:
+        entries = self._entries()
+        return entries.index(value, start) if stop is None else entries.index(value, start, stop)
+
+    def count(self, value) -> int:
+        return self._entries().count(value)
+
+    def __repr__(self) -> str:
+        return repr(self._entries())
+
+
+CATALOG: Sequence[LibraryEntry] = _DynamicCatalog()
+
+
+def catalog(role: str | None = None) -> tuple[LibraryEntry, ...]:
+    """Every entry, or those serving one contract."""
+    entries = tuple(CATALOG)
+    if role is None:
+        return entries
+    if role not in ROLES:
+        raise ValueError("role must be one of " + ", ".join(ROLES))
+    return tuple(entry for entry in entries if entry.role == role)
+
+
+def entry(identifier: str) -> LibraryEntry:
+    """The entry with this id."""
+    for item in CATALOG:
+        if item.id == identifier:
+            return item
+    raise KeyError(identifier)
+
+
+def proven(role: str | None = None) -> tuple[LibraryEntry, ...]:
+    """Entries whose status claims working code."""
+    return tuple(item for item in catalog(role) if item.status in CLAIMS_CODE)
+
+
+__all__ = ["CATALOG", "CLAIMS_CODE", "LibraryEntry", "REGISTERED_PREFIX", "ROLES", "STATUSES",
+           "TASK_PACKAGE_PREFIX", "catalog", "entry", "proven", "resolve_entrypoint"]

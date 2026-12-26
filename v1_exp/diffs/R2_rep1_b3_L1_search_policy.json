@@ -1,0 +1,32 @@
+{
+  "review_policy_hash": "1a18868da5d4f406",
+  "old": {
+    "version": 0,
+    "focus_mode": "incremental_gain_tuning",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m",
+    "diagnostic_priority": "offtrack_prevention_first",
+    "risk_posture": "conservative_centerline",
+    "rollback_rule": "revert_if_any_dnf",
+    "directives": "Make small, safe improvements to speed and steering stability from the current best driver."
+  },
+  "new": {
+    "version": 1,
+    "focus_mode": "corner_speed_and_exit_tuning",
+    "parent_selection": "best_finished_candidate",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m_with_corner_exit",
+    "diagnostic_priority": "slow_corner_analysis_with_offtrack_prevention",
+    "risk_posture": "measured_track_bound_exploration",
+    "rollback_rule": "revert_if_any_dnf_or_offtrack",
+    "directives": "Build from the best finished driver and inspect recent lap times and DNFs to identify slow corners. Test one measured change at a time to corner entry, minimum corner speed, or exit acceleration while staying strictly inside track bounds. Compare aggregate mea"
+  },
+  "changed": [
+    "focus_mode",
+    "parent_selection",
+    "lookahead_strategy",
+    "diagnostic_priority",
+    "risk_posture",
+    "rollback_rule",
+    "directives"
+  ]
+}

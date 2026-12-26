@@ -1,0 +1,10 @@
+{
+  "mode": "fixed",
+  "fixed_ids": [
+    "aisle-color-001-openloop"
+  ],
+  "target_model": "solver-program",
+  "harness_model": "platform-owned",
+  "target_locked": true,
+  "NOTE": "Disjoint target colours per split, all predicted by AISLE's frozen PSI-Bench LightGBM RGBW-to-Lab model. dev holds upstream's four published targets (test_74, test_156, test_215, test_235) plus drawn ones; validation and test hold only simulator colours drawn by one rule under a secret seed, so the held-out number measures transfer to unseen colours. The colours themselves are Host-private; see development_records/07_MULTITARGET.md."
+}

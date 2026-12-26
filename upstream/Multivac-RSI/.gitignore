@@ -1,0 +1,56 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+runs/
+*.log
+.DS_Store
+
+docker/agent-runner/vendor/
+.secrets/
+
+# Site profiles are local to a deployment; only the template is committed.
+# Every site profile is local, whatever it is called. The pattern used to be
+# *.json alone, which left a backup named `<profile>.json.pre-<fix>-<date>`
+# untracked **and unignored** -- a file full of site values sitting in the
+# repository, where `git add -A` would take it and where the leak check,
+# which reads tracked files, would never look.
+/examples/sites/*
+!/examples/sites/example.json
+!/examples/sites/example.json
+
+# Resolved wheelhouses are build inputs, not sources.
+/examples/framework_images/resolved/
+
+# macOS AppleDouble files from archive transfers.
+._*
+
+# The harness-availability probe writes its own output here; it is run output,
+# not evidence -- the generator only cites tracked paths.
+/artifacts/harness-availability/
+
+# Archives for tasr26's optional offline build;
+# one machine's apt state, never part of the recipe.
+docker/cpu_tasks/offline-packages/*
+!docker/cpu_tasks/offline-packages/README.md
+
+# Archives for the tools layer's optional offline build;
+# one machine's apt state, never part of the recipe.
+docker/agent-runner/offline-packages/*
+!docker/agent-runner/offline-packages/README.md
+
+# Staged by docker/wildclaw_openclaw/prepare_offline_context.sh so that the
+# WildClaw task image can be built with --network none: one machine's wheels
+# and Playwright browser builds, never part of the recipe. The requirement
+# list they are derived from is tracked.
+docker/wildclaw_openclaw/wheels/
+docker/wildclaw_openclaw/ms-playwright/
+docker/wildclaw_openclaw/wheels.log
+docker/wildclaw_openclaw/browsers.log
+docker/wildclaw_openclaw/.pwvenv/
+
+# Local acceptance/verification receipts are not tracked in the public repository.
+/docs/evidence/

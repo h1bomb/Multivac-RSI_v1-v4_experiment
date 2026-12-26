@@ -1,0 +1,50 @@
+{
+  "version": "v2",
+  "created_utc8": "2026-12-26",
+  "simulator": "/tmp/ep5_part2_video/exp/sim_v2.mjs",
+  "baseline_driver": "/tmp/ep5_part2_video/exp_v2/baseline_driver.rs",
+  "model_cli": "codex exec --skip-git-repo-check -",
+  "train_tracks": [
+    "A_oval",
+    "B_hairpin",
+    "C_scurves"
+  ],
+  "train_seeds": [
+    1,
+    2
+  ],
+  "holdout_primary_tracks": [
+    "E_chicane",
+    "F_varhairpin"
+  ],
+  "holdout_primary_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "holdout_secondary_tracks": [
+    "D_complex"
+  ],
+  "holdout_secondary_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "rounds_per_run": 24,
+  "arms": {
+    "R0": "Frozen baseline_driver.rs",
+    "R1": "Single-layer L0 only (fixed initial harness, 24 rounds)",
+    "R2": "Two-layer L1->L0 (event-driven L1 mutates untruncated L0 harness + executable loop_config, 24 rounds)",
+    "R3": "Three-layer L2->L1->L0 (event-driven L2 supervises & mutates L1 meta-harness + layer revert, 24 rounds)"
+  },
+  "fairness_invariants": [
+    "Identical baseline_driver.rs, sim_v2.mjs, train_tracks, and initial L0 harness across R1/R2/R3",
+    "Identical initial L1 harness across R2/R3",
+    "Zero physics formula or holdout leakage in any initial prompt or telemetry",
+    "Strict holdout isolation: E_chicane, F_varhairpin, D_complex never evaluated during optimization"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "stagnation_window": 2,
+  "min_gain_threshold_s": 0.8,
+  "auto_revert_enabled": false,
+  "auto_revert_window": 3,
+  "require_radical_on_plateau": true
+}

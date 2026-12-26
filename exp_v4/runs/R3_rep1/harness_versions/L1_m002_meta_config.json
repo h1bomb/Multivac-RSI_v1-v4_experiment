@@ -1,0 +1,11 @@
+{
+  "stagnation_window": 4,
+  "min_gain_threshold_s": 0.25,
+  "min_safe_stress_margin_m": 0.35,
+  "max_stress_rejects_window": 2,
+  "auto_revert_enabled": true,
+  "auto_revert_window": 3,
+  "require_radical_on_plateau": true,
+  "max_sweep_budget": 16,
+  "phase": "structural_breakthrough"
+}

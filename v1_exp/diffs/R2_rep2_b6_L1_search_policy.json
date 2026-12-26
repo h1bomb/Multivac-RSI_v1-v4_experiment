@@ -1,0 +1,29 @@
+{
+  "review_policy_hash": "1a18868da5d4f406",
+  "old": {
+    "version": 1,
+    "focus_mode": "corner_speed_and_exit_tuning",
+    "parent_selection": "best_finished_candidate_with_bounded_exploration",
+    "lookahead_strategy": "near_mid_curvature_with_corner_entry_and_exit",
+    "diagnostic_priority": "slow_corners_and_track_bounds",
+    "risk_posture": "bounded_measured_exploration",
+    "rollback_rule": "revert_if_any_dnf_or_offtrack",
+    "directives": "The last two hypotheses both raised the maximum target speed; avoid repeating that adjustment. Starting from the best finished driver, test small, distinct changes to corner-entry braking, curvature-based target speed, and exit acceleration. Compare aggregate "
+  },
+  "new": {
+    "version": 2,
+    "focus_mode": "slow_corner_entry_apex_and_exit_tuning",
+    "parent_selection": "best_finished_candidate_with_bounded_exploration",
+    "lookahead_strategy": "near_mid_curvature_with_corner_entry_apex_and_exit",
+    "diagnostic_priority": "slow_corners_lap_times_and_track_bounds",
+    "risk_posture": "bounded_measured_exploration",
+    "rollback_rule": "revert_if_any_dnf_or_offtrack",
+    "directives": "The last two hypotheses adjusted different parameters, but aggregate mean penalty improvements have diminished to 0.03s and the search has plateaued. Start from the best finished candidate, c6. Test small, distinct changes to corner-entry braking timing, curva"
+  },
+  "changed": [
+    "focus_mode",
+    "lookahead_strategy",
+    "diagnostic_priority",
+    "directives"
+  ]
+}

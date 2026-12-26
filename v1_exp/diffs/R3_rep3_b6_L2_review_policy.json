@@ -1,0 +1,25 @@
+{
+  "old": {
+    "version": 1,
+    "diagnosis_lens": "Inspect recent lap times, finish rates, track-bound violations, and available per-corner or sector evidence; compare hypotheses and changes across attempts.",
+    "anti_repetition_rule": "Flag materially similar hypotheses across the last 3 attempts, even when wording differs; require a distinct mechanism or evidence-based justification before repeating one.",
+    "evidence_focus": "Evaluate aggregate mean penalty alongside per-lap variability, finish rate, track-bound violations, and available corner or sector evidence.",
+    "exploration_bias": "Continue evidence-supported gains while allocating exploration to distinct, bounded changes that address measured slow sections.",
+    "meta_directives": "Keep adjustments focused on eliminating slow corners while staying strictly inside track bounds. Avoid inferring corner-specific causes from aggregate results alone; use available localized evidence and compare changes against the parent."
+  },
+  "new": {
+    "version": 2,
+    "diagnosis_lens": "Compare each attempt with its actual parent using lap times, finish rates, track-bound violations, per-lap variability, and any available corner or sector evidence. Examine whether successive changes target the same mechanism and whether their measured gains j",
+    "anti_repetition_rule": "Flag materially similar mechanisms across the last three attempts, even when their conditions or wording differ. After repeated marginal gains or a plateau, require a distinct bounded mechanism or localized evidence that justifies another refinement.",
+    "evidence_focus": "Evaluate mean penalty together with per-lap variability, finish rate, track-bound violations, and available corner or sector evidence. Distinguish small changes from reliable gains and avoid attributing aggregate results to a particular corner without localize",
+    "exploration_bias": "When progress plateaus, prioritize a distinct, bounded change aimed at a measured source of lost time. Continue refining an existing mechanism only when parent-relative or localized evidence supports it; consider other driving mechanisms when the available evi",
+    "meta_directives": "Keep changes focused and preserve strict track bounds. Compare each proposal and result against its parent, state the evidence and uncertainty behind the hypothesis, and avoid inferring corner-specific causes from aggregate results alone. Treat the recent prev"
+  },
+  "changed": [
+    "diagnosis_lens",
+    "anti_repetition_rule",
+    "evidence_focus",
+    "exploration_bias",
+    "meta_directives"
+  ]
+}

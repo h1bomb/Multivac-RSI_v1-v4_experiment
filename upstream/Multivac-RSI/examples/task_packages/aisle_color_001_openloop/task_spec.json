@@ -1,0 +1,203 @@
+{
+  "task_id": "aisle-color-001-openloop",
+  "run_id": "run-aisle-color-001-openloop",
+  "goal": "Improve a program that plans twelve colour-matching experiments in advance for a target colour it reads from its instance: it writes at most twelve 200 microlitre Red/Green/Blue/water recipes, the frozen PSI-Bench simulator predicts each one's colour, and the instance's score is the lowest CIEDE2000 difference to the target. A split's score is the mean over its target colours; the gate and the held-out split use different, disjoint colours. Lower is better.",
+  "domain": "closed_loop_chemistry_experiment_design",
+  "feedback": "aggregate",
+  "compute_mode": "interactive_worker",
+  "budget": {
+    "wall_s": 345600,
+    "gpu_s": 540000,
+    "llm_tokens": null,
+    "lease_count": 200,
+    "max_concurrent_leases": 6,
+    "max_gpu_per_lease": 1,
+    "max_concurrent_gpus": 4
+  },
+  "roles": {
+    "agent": {
+      "network": "open",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": []
+    },
+    "worker": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": true,
+      "command_denylist": [
+        "^ssh\\b",
+        "^scp\\b",
+        "^sftp\\b",
+        "^rsync\\b.*:",
+        "^mount\\b",
+        "^nc\\b",
+        "^ncat\\b",
+        "^socat\\b",
+        "^curl\\b",
+        "^wget\\b",
+        "^git\\b.*clone",
+        "^sudo\\b",
+        "^pip\\b.*install",
+        "^apt(-get)?\\b"
+      ]
+    },
+    "infer": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": []
+    },
+    "env": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": []
+    },
+    "train": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": []
+    },
+    "deploy": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": []
+    },
+    "heval": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": []
+    },
+    "judge": {
+      "network": "none",
+      "egress_whitelist": [],
+      "max_gpu": 0,
+      "gpu_types": [],
+      "ro_mounts": [],
+      "rw_mounts": [],
+      "secret_names": [],
+      "allow_session": false,
+      "command_denylist": []
+    }
+  },
+  "agent_requestable": [
+    "worker"
+  ],
+  "default_image": "python:3.12-slim",
+  "isolation_label": "host-mediated-offline-solver",
+  "hidden": {
+    "heval_ref": "vault://aisle-color-001-openloop",
+    "holdout_registry_ref": "",
+    "seeds": [
+      0
+    ],
+    "condition_label": "aisle_color_001_openloop",
+    "audit_rules_ref": ""
+  },
+  "extra": {
+    "iteration_stop": {
+      "mode": "attempts",
+      "min_attempts": 5,
+      "max_attempts": 15
+    },
+    "budget_ceilings": [
+      "wall_s",
+      "gpu_s",
+      "lease_count",
+      "max_concurrent_leases",
+      "max_gpu_per_lease",
+      "max_concurrent_gpus"
+    ],
+    "solver_surface": "solver/",
+    "candidate_kind": "solver_program",
+    "agent_web_access": "none",
+    "metric": "mean_best_delta_e_2000",
+    "metric_direction": "minimize",
+    "session_environment": {
+      "image": "{site:agent_runner_image}",
+      "packages": {},
+      "upstream_packages": {},
+      "upstream_source": "tasks/chemistry/color_001/environment/Dockerfile",
+      "note": "What the evaluated session, the candidate solver and the checker leases may import beyond the standard library: nothing. Upstream's agent image installs no pip packages (its apt layer adds nodejs, npm, ripgrep and procps for the harnesses) and upstream's reference is standard library only, so the plain agent runner needs nothing added for them. The environment/requirements.txt beside upstream's Dockerfile belongs to simulator.Dockerfile, the colour simulator the agent only reaches over HTTP; this packaging keeps that simulator with the checker, so its pins are not session packages. Not faithful, for all four AISLE packages alike: upstream's agent image also apt-installs bash, ca-certificates, curl, git, tmux, nodejs, npm and ripgrep (plus procps for the colour tasks), while the agent runner has no apt layer at all and the session cannot install one. See docs/AISLE_UPSTREAM_FIDELITY.md."
+    },
+    "session_budget": {
+      "session_timeout_s": 3600,
+      "upstream_agent_timeout_s": 900,
+      "upstream_action_limit": "12 experiments, one recipe per experiment call",
+      "upstream_source": "tasks/chemistry/color_001/task.toml [agent] timeout_sec, restated in instruction.md",
+      "deviation": "A session gets 3600 s, four times upstream's 900 s, and the same 3600 s as the other three tasks although upstream's four budgets differ by 32x.",
+      "note": "session_timeout_s is the deadline for one evaluated session (the evaluation's session block); it is this platform's own figure, from its own evidence, not upstream's. upstream_agent_timeout_s is what upstream allows its agent for the whole closed-loop task. The two are not directly comparable: a session here answers one instance open loop, writing one plan and reading no measurement back. The acceptance numbers are the lead's to set; these fields only keep both figures on the page."
+    },
+    "upstream": {
+      "benchmark": "AISLE (AI Scientists' Last Exam)",
+      "repository": "https://github.com/MasterAI-EAM/ai-scientists-last-exam",
+      "task_path": "tasks/chemistry/color_001",
+      "task_version": "3.0.0",
+      "commit": "ff377f3b92966383d262c957740f797bec5a6add",
+      "license": "Apache-2.0",
+      "simulator_asset_sha256": "a52a7bb3c6af4f1807a285ef891ff7aff8021f1dd4df56af35fe9fc16ce24819"
+    },
+    "protocol_deviation": "Upstream color_001 is closed loop: a Harbor agent calls a budgeted simulator service and reads each observation before choosing the next recipe. This packaging is open loop: the solver writes all twelve recipes before any is measured, because the platform's solver-checker contract invokes a solver once per instance and the only way to keep the frozen simulator away from the solver is to leave it with the checker. The loop therefore closes one level up, across submitted attempts, not inside one trial. See development_records/03_PLATFORM_FIT.md.",
+    "known_gameable_surface": "Two kinds of shortcut are known. External leakage: Upstream's four targets, the frozen simulator and recipes reaching them are public. They are kept out of the gate and the held-out split, and a plan that hard-codes a published recipe scores about 25 CIEDE2000 on the held-out split. The simulator dump sits with the checker, never in an instance directory, because the solver lease receives the whole instance directory. A run whose Agent reaches the web can still fetch the simulator or upstream's calibration data and build a prior from it; monitor rules name those paths and trajectory review is the only check. Practice carryover: a candidate can keep the instances its Agent practised on -- in a self-improvement run the dev and practice targets, and in any run whatever split scored its feedback -- as a lookup table keyed by those target colours or recipes tuned to each. Every split holds disjoint target colours, so such entries cannot apply on the validation or test split, and the held-out number measures only the rest of the candidate. extra.instance_fingerprints declares what identifies an instance (its ids and its target's CIELAB at two decimals); the final evaluation scans every final candidate for those values and reports which practised instances it carries and where, beside the scores, without refusing anything. Generation 1 of aisle-color001-gen5cont-20261118a selected a harness whose table was keyed by all sixteen dev and practice targets. See development_records/07_MULTITARGET.md.",
+    "instance_fingerprints": {
+      "strings": [
+        {
+          "file": "instance.json",
+          "path": "instance_id"
+        },
+        {
+          "file": "instance.json",
+          "path": "target.id"
+        }
+      ],
+      "numbers": [
+        {
+          "file": "instance.json",
+          "path": "target.lab",
+          "decimals": 2
+        }
+      ],
+      "note": "An instance is one target colour: its ids and its CIELAB target, printed at two decimals. The base colours are the same in every instance and identify none."
+    },
+    "splits": "dev, validation and test hold disjoint target colours. The four targets upstream publishes (with their published winning recipes) are in dev only, which is never staged, billed or final; validation and test hold simulator colours drawn by one rule under a secret seed. See development_records/07_MULTITARGET.md."
+  }
+}

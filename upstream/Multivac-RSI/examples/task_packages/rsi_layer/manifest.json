@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "package_id": "rsi-layer",
+  "package_kind": "control",
+  "task_spec": "task_spec.json",
+  "opening_brief": "opening_brief.md",
+  "monitor_rules": "monitor_rules.json",
+  "harness_model": "platform-owned",
+  "evaluation_config": {
+    "schema_version": "multivac_rsi.evaluation_config.v1",
+    "config_id": "rsi-layer",
+    "benchmark": "the base task rounds of a layer stack",
+    "ownership": "agent_owned",
+    "baseline": {},
+    "targets": [
+      {
+        "id": "layer",
+        "adapter": "layer",
+        "backend_api_version": "multivac_rsi.evaluation_backend.v1",
+        "execution_mode": "async",
+        "required_capabilities": [
+          "asynchronous"
+        ],
+        "modality": "agent",
+        "suite": "layer",
+        "candidate_kind": "layer_harness",
+        "feedback": "none",
+        "metrics": [
+          {
+            "id": "base_score",
+            "direction": "maximize",
+            "minimum_delta": 0.0
+          }
+        ],
+        "stop": {
+          "mode": "agent_decides",
+          "min_attempts": 1
+        }
+      }
+    ]
+  }
+}

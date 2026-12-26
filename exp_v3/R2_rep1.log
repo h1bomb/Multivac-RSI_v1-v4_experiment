@@ -1,0 +1,30 @@
+[R2_rep1] Initialized baseline train_pen=101.05s (6/6), stress=4/4 off=0s margin=1.572m
+[R2_rep1] R1/24 (v000) train=6/6/100.1194s stress=PASS(4/4,off=0s,m=1.571m) best=100.1194s (+gain=0.9306s) sweep=0 tok=930 t=20.04s
+[R2_rep1] R2/24 (v000) train=6/6/98.7611s stress=PASS(4/4,off=0s,m=1.622m) best=98.7611s (+gain=1.3583s) sweep=0 tok=4634 t=16.63s
+[R2_rep1] R3/24 (v000) train=6/6/97.2167s stress=PASS(4/4,off=0s,m=1.628m) best=97.2167s (+gain=1.5444s) sweep=0 tok=4718 t=38.02s
+[R2_rep1] R4/24 (v000) train=6/6/95.7222s stress=PASS(4/4,off=0s,m=1.585m) best=95.7222s (+gain=1.4945s) sweep=0 tok=4783 t=16.86s
+[R2_rep1] R5/24 (v000) train=6/6/94.2528s stress=PASS(4/4,off=0s,m=1.598m) best=94.2528s (+gain=1.4694s) sweep=0 tok=4848 t=42.34s
+[R2_rep1] R6/24 (v000) train=6/6/92.8056s stress=PASS(4/4,off=0s,m=1.568m) best=92.8056s (+gain=1.4472s) sweep=0 tok=4960 t=19.63s
+[R2_rep1] R6 L1 COMMIT -> v001 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | All six rounds used unswept parameter tuning and raised the speed floor incrementally. The current c
+[R2_rep1] R7/24 (v001) train=6/6/65.3944s stress=PASS(4/4,off=0s,m=1.563m) best=65.3944s (+gain=27.4112s) sweep=16 tok=7968 t=64.17s
+[R2_rep1] R8/24 (v001) train=6/6/56.9334s stress=PASS(4/4,off=0s,m=1.608m) best=56.9334s (+gain=8.461s) sweep=16 tok=6497 t=34.94s
+[R2_rep1] R9/24 (v001) train=6/6/49.5306s stress=PASS(4/4,off=0s,m=0.824m) best=49.5306s (+gain=7.4028s) sweep=16 tok=6895 t=50.43s
+[R2_rep1] R10/24 (v001) train=6/6/47.8472s stress=PASS(4/4,off=0s,m=0.476m) best=47.8472s (+gain=1.6834s) sweep=16 tok=7018 t=43.09s
+[R2_rep1] R11/24 (v001) train=6/6/47.5445s stress=PASS(4/4,off=0s,m=1.214m) best=47.5445s (+gain=0.3027s) sweep=16 tok=6979 t=38.52s
+[R2_rep1] R12/24 (v001) train=6/6/44.9611s stress=PASS(4/4,off=0s,m=0.245m) best=44.9611s (+gain=2.5834s) sweep=16 tok=7082 t=54.23s
+[R2_rep1] R12 L1 COMMIT -> v002 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":16,"mutation_mode":"ablation_guided","include_full_history":true,"max_history_rows":24} | v001 produced substantial gains and has no stress-gate rejections, so reverting it is not justified.
+[R2_rep1] R13/24 (v002) train=6/6/44.55s stress=PASS(4/4,off=0s,m=1.485m) best=44.55s (+gain=0.4111s) sweep=16 tok=7655 t=55.83s
+[R2_rep1] R14/24 (v002) train=6/6/42.0639s stress=PASS(4/4,off=0s,m=0.867m) best=42.0639s (+gain=2.4861s) sweep=16 tok=7236 t=29.16s
+[R2_rep1] R15/24 (v002) train=6/6/40.9917s stress=PASS(4/4,off=0s,m=0.468m) best=40.9917s (+gain=1.0722s) sweep=16 tok=7569 t=35.06s
+[R2_rep1] R16/24 (v002) train=6/6/40.65s stress=PASS(4/4,off=0s,m=2.139m) best=40.65s (+gain=0.3417s) sweep=16 tok=7424 t=30.47s
+[R2_rep1] R17/24 (v002) train=6/6/38.6361s stress=PASS(4/4,off=0s,m=1.391m) best=38.6361s (+gain=2.0139s) sweep=16 tok=7617 t=33.4s
+[R2_rep1] R18/24 (v002) train=6/6/36.8972s stress=PASS(4/4,off=0s,m=0.279m) best=36.8972s (+gain=1.7389s) sweep=16 tok=7787 t=34.91s
+[R2_rep1] R18 L1 COMMIT -> v003 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":16,"mutation_mode":"ablation_guided","include_full_history":true,"max_history_rows":24} | v002 delivered strong gains with no stress-gate rejections, so reverting is not justified. However, 
+[R2_rep1] R19/24 (v003) train=6/6/36.5166s stress=PASS(4/4,off=0s,m=2.313m) best=36.5166s (+gain=0.3806s) sweep=16 tok=7511 t=28.85s
+[R2_rep1] R20/24 (v003) train=6/6/33.5278s stress=PASS(4/4,off=0s,m=2.313m) best=33.5278s (+gain=2.9888s) sweep=16 tok=7630 t=30.64s
+[R2_rep1] R21/24 (v003) train=6/6/31.3722s stress=PASS(4/4,off=0s,m=1.292m) best=31.3722s (+gain=2.1556s) sweep=16 tok=7708 t=28.17s
+[R2_rep1] R22/24 (v003) train=6/6/30.15s stress=PASS(4/4,off=0s,m=0.262m) best=30.15s (+gain=1.2222s) sweep=16 tok=7761 t=27.75s
+[R2_rep1] R23/24 (v003) train=6/6/29.7889s stress=PASS(4/4,off=0s,m=1.576m) best=29.7889s (+gain=0.3611s) sweep=16 tok=7862 t=31.05s
+[R2_rep1] R24/24 (v003) train=6/6/29.1778s stress=PASS(4/4,off=0s,m=0.871m) best=29.1778s (+gain=0.6111s) sweep=16 tok=7945 t=29.18s
+[R2_rep1] Evaluating best accepted candidate (c24, train=29.1778s, stress_margin=0.871m) on BLIND HOLDOUTS...
+[R2_rep1] DONE! best=c24 | train=29.1778s | stress_margin=0.871m | HOLDOUT_PRIMARY(E+F): fin=10/10, mean_pen=43.3083s | HOLDOUT_SEC(D): fin=5/5, mean_pen=43.92s | stress_rejects=0 tokens=183544 wall=989.04s

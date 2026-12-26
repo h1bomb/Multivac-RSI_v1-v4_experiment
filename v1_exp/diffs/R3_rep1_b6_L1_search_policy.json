@@ -1,0 +1,32 @@
+{
+  "review_policy_hash": "dca157614e0183c0",
+  "old": {
+    "version": 1,
+    "focus_mode": "targeted_bottleneck_exploration",
+    "parent_selection": "strict_best_valid_so_far",
+    "lookahead_strategy": "evaluate_corner_exit_and_lookahead_sensitivity",
+    "diagnostic_priority": "compare_lap_penalties_finish_rate_and_offtrack_time",
+    "risk_posture": "controlled_exploration_within_track_bounds",
+    "rollback_rule": "retain_best_valid_baseline_and_revert_unsafe_or_slower_changes",
+    "directives": "Treat attempt 2 as a compilation failure, not simulator evidence; diagnose its cause before any retry. Attempts 1 and 3 finished all laps with zero off-track time but showed no gain, and attempt 3 repeated attempt 2's hypothesis. Stop making near-identical cur"
+  },
+  "new": {
+    "version": 2,
+    "focus_mode": "controlled_bottleneck_exploration",
+    "parent_selection": "best_validated_measured_performance",
+    "lookahead_strategy": "pause_repeated_low_speed_discount_changes_and_revisit_only_with_new_evidence",
+    "diagnostic_priority": "compare_valid_runs_by_per_lap_penalties_finish_rate_offtrack_time_and_parameter_sensitivity",
+    "risk_posture": "controlled_single_factor_exploration_strictly_within_track_bounds",
+    "rollback_rule": "retain_best_validated_driver_and_revert_slower_or_unsafe_changes",
+    "directives": "Treat attempt 2 as a compilation failure, not simulator evidence, and diagnose its cause before retrying. Attempts 4 through 6 finished all laps with zero off-track time and reduced total penalties from 95.70 to 94.18 to 93.58 seconds, with the latest gain dim"
+  },
+  "changed": [
+    "focus_mode",
+    "parent_selection",
+    "lookahead_strategy",
+    "diagnostic_priority",
+    "risk_posture",
+    "rollback_rule",
+    "directives"
+  ]
+}

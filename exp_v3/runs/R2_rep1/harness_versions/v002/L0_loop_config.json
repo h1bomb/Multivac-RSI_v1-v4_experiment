@@ -1,0 +1,7 @@
+{
+  "parent_selection_mode": "best",
+  "leased_sandbox_sweeps": 16,
+  "mutation_mode": "ablation_guided",
+  "include_full_history": true,
+  "max_history_rows": 24
+}

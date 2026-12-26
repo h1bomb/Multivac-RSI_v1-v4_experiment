@@ -1,0 +1,126 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# The product is Multivac-RSI and this development release is AC002; the Python
+# package stays "multivac_rsi". "version" below is the PEP 440 distribution version
+# a wheel reports and tooling resolves against -- the release name is
+# multivac_rsi.RELEASE_NAME in src/multivac_rsi/__init__.py, and is not a PEP 440 version.
+name = "multivac-rsi"
+version = "0.1.0"
+description = "Multivac-RSI: enabling general recursive self-improvement with a programmable Unified Loop and mediated Agent Gate across heterogeneous compute, multimodal environments, and evaluators."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "biuboomc" }]
+dependencies = ["tzdata; sys_platform == 'win32'"]
+
+[project.scripts]
+multivac-rsi = "multivac_rsi.agent_cli:main"
+rsiconnect = "multivac_rsi.agent_cli:rsiconnect_main"
+multivac-rsi-run = "multivac_rsi.run_config:main"
+multivac-rsi-runs = "multivac_rsi.runs:main"
+multivac-rsi-images = "multivac_rsi.framework_images:main"
+multivac-rsi-monitor = "multivac_rsi.monitoring.server:main"
+multivac-rsi-reclaim-leases = "multivac_rsi.lease_reclaim:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+# The agent harness engines, by the name a run configuration selects with
+# ``agent.harness``, are NOT declared here.  multivac_rsi.harness_engine holds the
+# platform's only declaration of which engines it ships, and every other
+# reader -- ENGINE_CLASSES, KNOWN_ENGINES, HARNESS_REGISTRY, the set whose
+# surfaces get the platform skills, the set that reads a harness profile --
+# reads it from there instead of restating the names.
+#
+# No [project.entry-points."multivac_rsi.harness_engines"] section: the engines
+# this distribution ships are declared in multivac_rsi.harness_engine.BUILTIN_ENGINES,
+# because the platform resolves agent.harness from source trees that carry no
+# distribution metadata (a git-archive snapshot has no src/multivac_rsi.egg-info,
+# and the protected runtime bundle cannot carry one).  The group is still read,
+# additively, for an engine installed from another distribution -- and a name a
+# built-in already uses is refused, so declaring the built-ins here as well
+# would make multivac_rsi refuse its own metadata.
+
+# The algorithm objects this distribution registers. The group is meant to
+# stay empty -- the platform provides the pipeline, not the methods -- and
+# the one entry is the thing that was not a method of the platform and had
+# been written as one: layering. See multivac_rsi/loop_operations/__init__.py.
+[project.entry-points."multivac_rsi.loop_operations"]
+layer = "multivac_rsi.loop_operations.layer:layer"
+
+[project.entry-points."multivac_rsi.task_setups"]
+workspace-evaluation = "multivac_rsi.task_setups.workspace_evaluation:WorkspaceEvaluationTaskSetup"
+configured = "multivac_rsi.task_setups.configured:ConfiguredTaskSetup"
+
+# The evaluation group. The platform registers no evaluation: every evaluation
+# -- GPQA, AIME, Harbor, AAR, solver-checker, the lm-eval group, the rest --
+# is a plugin in its own distribution, declared in that distribution's own
+# `pyproject.toml` (this repository carries them as source under
+# `plugins/<dist>/`; a third party's is found exactly the same way), and the
+# platform finds them only through this entry-point group in every installed
+# distribution (`multivac_rsi.plugin_reference.installed`). See
+# docs/EVALUATION_PLUGIN_GROUPS.md and docs/REGISTRATIONS.md.
+#
+# The one entry here is not an evaluation. A role is an entry-point extra,
+# `name = "module:Attr [role]"`; `importlib.metadata` parses the brackets into
+# `EntryPoint.extras` and setuptools writes them through to the installed
+# metadata, so a reader of any distribution's `entry_points.txt` can tell what
+# a name is without opening the module behind it. The vocabulary is
+# `multivac_rsi.task_evaluation.ROLES`, and `load_task_evaluation` refuses a role
+# that disagrees with the plugin the entry actually loads:
+#
+#   [scorer]     it scores a candidate. Every plugin's entry.
+#   [selection]  it scores nothing. One entry carries it, `layer`, below, and
+#                it stays with the platform deliberately: it is the name every
+#                layered configuration has always written as
+#                `evaluation.plugin = "layer"`, and it holds no layering logic
+#                -- it hands the stack's declaration to the registered
+#                algorithm object (`multivac_rsi.loop_operations.layer`) and
+#                registers an evaluation target that refuses every request,
+#                because the base task's rounds are the stack's only
+#                evaluation.
+#
+# A role is not a feedback declaration. Which feedback modes an evaluation
+# supports (`eval_broker.FEEDBACK_MODES`) depends on the options it was
+# constructed with, so it is negotiated at bind time through
+# `evaluation_backend.EvaluationCapabilities.feedback_modes` and cannot be a
+# static fact about a name.
+#
+# No [project.entry-points."multivac_rsi.evaluation_adapters"] section either: the
+# platform's two evaluation mechanisms, `command` and `evaluation_group`, are
+# registered in code (`evaluation_runtime.default_evaluation_registry`), and
+# every framework adapter is a plugin's.
+[project.entry-points."multivac_rsi.task_evaluations"]
+layer = "multivac_rsi.task_evaluations.layer:LayerEvaluation [selection]"
+
+[project.entry-points."multivac_rsi.monitor_reviews"]
+declared-change-substance = "multivac_rsi.monitor_judges:declared_change_substance"
+
+[project.entry-points."multivac_rsi.driver_bounds"]
+declared-api-limits = "multivac_rsi.declared_driver_bounds:create"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"multivac_rsi.monitoring" = ["static/*.html", "static/*.css", "static/*.js"]
+"multivac_rsi.runner" = ["skills_data/*.md", "*.mjs"]
+"multivac_rsi" = ["eval_profiles/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Only the core's source root: the plugin distributions this checkout carries
+# under plugins/ are put on sys.path by `import multivac_rsi` itself
+# (multivac_rsi.plugin_trees), the same way a snapshot's are, so the suite finds
+# them the way a launch does and no list of them is kept here.
+pythonpath = ["src"]
+# No -q here. A -q in addopts and a -q on the command line make -qq, and at -qq
+# pytest prints no final summary line at all: every test count this project has
+# reported was reconstructed by counting progress characters, and two separate
+# agents read the missing line as the process dying before it could flush. The
+# default run is quiet enough; whoever wants less passes -q themselves and still
+# gets the summary.
+addopts = ""

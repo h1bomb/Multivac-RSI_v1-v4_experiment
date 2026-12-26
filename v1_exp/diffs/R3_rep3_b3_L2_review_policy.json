@@ -1,0 +1,25 @@
+{
+  "old": {
+    "version": 0,
+    "diagnosis_lens": "inspect_recent_lap_times_and_dnfs",
+    "anti_repetition_rule": "warn_if_last_2_hypotheses_similar",
+    "evidence_focus": "aggregate_mean_penalty_s",
+    "exploration_bias": "balanced_exploit_explore",
+    "meta_directives": "Keep search policy adjustments focused on eliminating slow corners while staying strictly inside track bounds."
+  },
+  "new": {
+    "version": 1,
+    "diagnosis_lens": "Inspect recent lap times, finish rates, track-bound violations, and available per-corner or sector evidence; compare hypotheses and changes across attempts.",
+    "anti_repetition_rule": "Flag materially similar hypotheses across the last 3 attempts, even when wording differs; require a distinct mechanism or evidence-based justification before repeating one.",
+    "evidence_focus": "Evaluate aggregate mean penalty alongside per-lap variability, finish rate, track-bound violations, and available corner or sector evidence.",
+    "exploration_bias": "Continue evidence-supported gains while allocating exploration to distinct, bounded changes that address measured slow sections.",
+    "meta_directives": "Keep adjustments focused on eliminating slow corners while staying strictly inside track bounds. Avoid inferring corner-specific causes from aggregate results alone; use available localized evidence and compare changes against the parent."
+  },
+  "changed": [
+    "diagnosis_lens",
+    "anti_repetition_rule",
+    "evidence_focus",
+    "exploration_bias",
+    "meta_directives"
+  ]
+}

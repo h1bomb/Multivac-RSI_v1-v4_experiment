@@ -1,0 +1,18 @@
+{
+  "task_setup": {
+    "options": {
+      "overrides": {
+        "stop": {
+          "mode": "attempts",
+          "min_attempts": 5,
+          "max_attempts": 20
+        },
+        "budget": {
+          "wall_s": 1209600,
+          "gpu_s": 345600,
+          "lease_count": 300
+        }
+      }
+    }
+  }
+}

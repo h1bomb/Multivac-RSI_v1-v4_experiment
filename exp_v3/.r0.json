@@ -1,0 +1,82 @@
+{
+  "train": {
+    "fin": "6/6",
+    "rate": 1,
+    "mean_pen": 101.05,
+    "mean_off": 0,
+    "per": {
+      "A_oval": {
+        "fin": "2/2",
+        "mean_pen": 88.1917,
+        "mean_off": 0,
+        "min_margin": 7.329
+      },
+      "B_hairpin": {
+        "fin": "2/2",
+        "mean_pen": 107.2416,
+        "mean_off": 0,
+        "min_margin": 3.57
+      },
+      "C_scurves": {
+        "fin": "2/2",
+        "mean_pen": 107.7167,
+        "mean_off": 0,
+        "min_margin": 3.571
+      }
+    }
+  },
+  "stress": {
+    "fin": "4/4",
+    "rate": 1,
+    "mean_pen": 59.0458,
+    "mean_off": 0,
+    "per": {
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen": 53.5583,
+        "mean_off": 0,
+        "min_margin": 1.572
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen": 64.5333,
+        "mean_off": 0,
+        "min_margin": 2.307
+      }
+    }
+  },
+  "primary": {
+    "fin": "5/10",
+    "rate": 0.5,
+    "mean_pen": 117.215,
+    "mean_off": 0,
+    "per": {
+      "E_chicane": {
+        "fin": "5/5",
+        "mean_pen": 114.43,
+        "mean_off": 0,
+        "min_margin": 2.7
+      },
+      "F_varhairpin": {
+        "fin": "0/5",
+        "mean_pen": 120,
+        "mean_off": 0,
+        "min_margin": 2.209
+      }
+    }
+  },
+  "secondary": {
+    "fin": "0/5",
+    "rate": 0,
+    "mean_pen": 120,
+    "mean_off": 0,
+    "per": {
+      "D_complex": {
+        "fin": "0/5",
+        "mean_pen": 120,
+        "mean_off": 0,
+        "min_margin": 3.781
+      }
+    }
+  }
+}

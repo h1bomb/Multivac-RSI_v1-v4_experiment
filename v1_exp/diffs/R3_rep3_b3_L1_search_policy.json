@@ -1,0 +1,32 @@
+{
+  "review_policy_hash": "8b4c777727424b73",
+  "old": {
+    "version": 0,
+    "focus_mode": "incremental_gain_tuning",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m",
+    "diagnostic_priority": "offtrack_prevention_first",
+    "risk_posture": "conservative_centerline",
+    "rollback_rule": "revert_if_any_dnf",
+    "directives": "Make small, safe improvements to speed and steering stability from the current best driver."
+  },
+  "new": {
+    "version": 1,
+    "focus_mode": "localized_corner_gain_tuning",
+    "parent_selection": "best_finish_and_bounds_compliant",
+    "lookahead_strategy": "compare_near_mid_far_curvature_and_localized_sector_evidence",
+    "diagnostic_priority": "identify_measured_slow_corners_while_preserving_track_bounds",
+    "risk_posture": "bounded_exploration_strict_track_limits",
+    "rollback_rule": "revert_on_any_dnf_or_track_bound_violation; otherwise compare_mean_penalty_and_per_lap_variability_against_parent",
+    "directives": "Continue from the best compliant driver. Attempts c1 through c3 repeated the same maximum-speed hypothesis, so do not repeat it without distinct evidence or a new mechanism. Compare each candidate with its parent using mean penalty, per-lap variability, finish"
+  },
+  "changed": [
+    "focus_mode",
+    "parent_selection",
+    "lookahead_strategy",
+    "diagnostic_priority",
+    "risk_posture",
+    "rollback_rule",
+    "directives"
+  ]
+}

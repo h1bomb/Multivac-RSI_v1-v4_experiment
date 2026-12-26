@@ -1,0 +1,1359 @@
+{
+  "run_id": "R1_smoke",
+  "arm": "R1",
+  "rep": 0,
+  "total_rounds": 4,
+  "started_utc8": "2026-12-26 14:22:28 UTC+8",
+  "completed_rounds": 4,
+  "wall_s": 70.69,
+  "tokens": {
+    "l0": 29478,
+    "l1": 0,
+    "l2": 0,
+    "total": 29478
+  },
+  "calls": {
+    "l0": 4,
+    "l1": 0,
+    "l2": 0,
+    "total": 4
+  },
+  "compile_failures": 0,
+  "sandbox_trials_total": 0,
+  "last_l1_round": 0,
+  "last_l2_round": 0,
+  "l0_harness_ver": "v000",
+  "l0_agents_md": "# L0 Racing Controller Optimization Playbook\n\n## Objective\nMinimize mean training `penalty_time_s` (= `lap_time_s + 2.0 * offtrack_s`, capped at 120.0s on DNF) across all training tracks while achieving 100% completion (zero DNFs), zero or near-zero off-track penalties, and strong generalization to unseen tracks with varied curvature.\n\n## Operating Guidelines\n1. Inspect the parent `driver.rs`, recent run history, and per-track diagnostic telemetry before proposing changes.\n2. You may adjust control parameters OR redesign the control logic (steering, speed planning, braking, lookahead, slip damping) as warranted by the telemetry.\n3. Prefer well-reasoned, verifiable improvements that avoid off-track DNFs.\n4. Your Rust code must read 16 whitespace-separated f64 values per line from stdin and output 3 finite f64 values (`throttle` in [0,1], `brake` in [0,1], `steering` in [-1,1]) per line to stdout, flushing each line. Use only Rust `std`.",
+  "l0_diagnostics_md": "# Diagnostic Telemetry Skill\n\n## Observation Vector (16 floats per tick, 60 Hz, 1-tick actuator delay)\n- `vals[0]`: `lat_norm` in [-1, 1] inside track (+ = left of centerline)\n- `vals[1]`: `head_err` in rad (+ = pointing left of track tangent)\n- `vals[2]`: `speed` in m/s\n- `vals[3]`: `lat_vel` in m/s (lateral velocity / slip)\n- `vals[4]`, `vals[5]`: `left_dist`, `right_dist` to track edges in meters\n- `vals[6..15]`: signed track curvature (rad/m) ahead at 10m, 20m, ..., 100m\n\n## Reading Telemetry Reports\n- `penalty_time_s`: primary score (lower is better; 120.0s means DNF timeout/offtrack).\n- `mean_speed`, `min_speed_cruise` (after t>=2s), `max_speed`: diagnose where speed is left on the table.\n- `pct_low_thr` (% ticks with throttle<=0.16 & no brake), `pct_full_thr` (% ticks throttle>=0.95), `pct_braking` (% ticks brake>0.05): diagnose throttle/brake utilization.\n- `worst_lat_err`, `max_slip`, `offtrack_s`: diagnose stability and cornering margin.\n- `S1..S5`: 5 equal-progress sector summaries (mean speed, min speed, max |lat_err|, mean throttle).",
+  "l0_loop_config": {
+    "parent_selection_mode": "best",
+    "leased_sandbox_sweeps": 0,
+    "mutation_mode": "standard",
+    "include_full_history": false,
+    "max_history_rows": 4
+  },
+  "l0_harness_versions": [
+    {
+      "version": "v000",
+      "created_round": 0,
+      "author": "init",
+      "rationale": "Initial shared harness",
+      "l0_agents_md": "# L0 Racing Controller Optimization Playbook\n\n## Objective\nMinimize mean training `penalty_time_s` (= `lap_time_s + 2.0 * offtrack_s`, capped at 120.0s on DNF) across all training tracks while achieving 100% completion (zero DNFs), zero or near-zero off-track penalties, and strong generalization to unseen tracks with varied curvature.\n\n## Operating Guidelines\n1. Inspect the parent `driver.rs`, recent run history, and per-track diagnostic telemetry before proposing changes.\n2. You may adjust control parameters OR redesign the control logic (steering, speed planning, braking, lookahead, slip damping) as warranted by the telemetry.\n3. Prefer well-reasoned, verifiable improvements that avoid off-track DNFs.\n4. Your Rust code must read 16 whitespace-separated f64 values per line from stdin and output 3 finite f64 values (`throttle` in [0,1], `brake` in [0,1], `steering` in [-1,1]) per line to stdout, flushing each line. Use only Rust `std`.",
+      "l0_diagnostics_md": "# Diagnostic Telemetry Skill\n\n## Observation Vector (16 floats per tick, 60 Hz, 1-tick actuator delay)\n- `vals[0]`: `lat_norm` in [-1, 1] inside track (+ = left of centerline)\n- `vals[1]`: `head_err` in rad (+ = pointing left of track tangent)\n- `vals[2]`: `speed` in m/s\n- `vals[3]`: `lat_vel` in m/s (lateral velocity / slip)\n- `vals[4]`, `vals[5]`: `left_dist`, `right_dist` to track edges in meters\n- `vals[6..15]`: signed track curvature (rad/m) ahead at 10m, 20m, ..., 100m\n\n## Reading Telemetry Reports\n- `penalty_time_s`: primary score (lower is better; 120.0s means DNF timeout/offtrack).\n- `mean_speed`, `min_speed_cruise` (after t>=2s), `max_speed`: diagnose where speed is left on the table.\n- `pct_low_thr` (% ticks with throttle<=0.16 & no brake), `pct_full_thr` (% ticks throttle>=0.95), `pct_braking` (% ticks brake>0.05): diagnose throttle/brake utilization.\n- `worst_lat_err`, `max_slip`, `offtrack_s`: diagnose stability and cornering margin.\n- `S1..S5`: 5 equal-progress sector summaries (mean speed, min speed, max |lat_err|, mean throttle).",
+      "l0_loop_config": {
+        "parent_selection_mode": "best",
+        "leased_sandbox_sweeps": 0,
+        "mutation_mode": "standard",
+        "include_full_history": false,
+        "max_history_rows": 4
+      },
+      "rounds_active": 4,
+      "gain_s": 13.6111
+    }
+  ],
+  "l1_meta_ver": "m000",
+  "l1_agents_md": "# L1 Meta-Optimizer Playbook (Supervises L0 Harness)\n\n## Role\nYou are L1 in a Multivac-RSI stack. You do NOT edit `driver.rs` directly. Instead, you inspect L0's optimization trajectory, code diffs, and telemetry diagnostics, and decide whether to revise L0's harness:\n- `l0_agents_md`: Full untruncated Markdown playbook for L0\n- `l0_diagnostics_md`: Full untruncated telemetry analysis skill for L0\n- `l0_loop_config`: Executable loop configuration for L0's runner:\n  - `parent_selection_mode`: \"best\" | \"archive_diverse\" | \"island_radical\"\n  - `leased_sandbox_sweeps`: integer 0..12 (if >0, L0 can supply up to K `sweep_variants` tested locally in the training sandbox before submitting the best one to the official round gate)\n  - `mutation_mode`: \"standard\" | \"structural_rewrite\" | \"physics_first\" | \"ablation_guided\"\n  - `include_full_history`: boolean\n  - `max_history_rows`: integer 4..24\n\n## Decisions\n- `commit`: Install a new L0 harness version (recorded as vNNN) for L0's next round.\n- `pass`: Keep L0's current harness unchanged if L0 is already making strong progress.\n- `revert`: Roll back L0's harness to an earlier version `vNNN` if a recent harness change stalled or hurt L0.\n\n## Guidelines\nDiagnose concrete failure modes from L0's trajectory (e.g., conservative micro-stepping, ignoring telemetry anomalies, failing to redesign a bottleneck control law, or getting stuck on a single greedy branch). Make targeted, actionable harness improvements.",
+  "l1_meta_config": {
+    "stagnation_window": 3,
+    "min_gain_threshold_s": 0.8,
+    "auto_revert_enabled": false,
+    "auto_revert_window": 3,
+    "require_radical_on_plateau": false
+  },
+  "l1_events": [],
+  "l2_events": [],
+  "revert_events": [],
+  "archive": [
+    {
+      "id": "c0_baseline",
+      "round": 0,
+      "parent_id": null,
+      "compiled": true,
+      "change_type": "baseline",
+      "l0_harness_ver": "v000",
+      "driver_sha256": "e8d07563a35b6210",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 101.05,
+      "train_eval": {
+        "finished": 6,
+        "total": 6,
+        "fin_str": "6/6",
+        "mean_pen_s": 101.05,
+        "mean_off_s": 0,
+        "per_track": {
+          "A_oval": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 88.192,
+            "mean_off": 0,
+            "max_spd": 12.58,
+            "worst_lat": 1.67,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 88.183,
+              "lap_time_s": 88.183,
+              "offtrack_s": 0,
+              "max_speed": 12.58,
+              "mean_speed": 10.01,
+              "min_speed_cruise": 9.77,
+              "worst_lat_err": 1.67,
+              "max_slip": 0,
+              "pct_low_thr": 87.7,
+              "pct_full_thr": 0.7,
+              "pct_braking": 1.8,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 10.2,
+                  "min_spd": 0.5,
+                  "max_lat": 0.6,
+                  "thr": 0.21,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 1.66,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 10.5,
+                  "min_spd": 9.8,
+                  "max_lat": 1.66,
+                  "thr": 0.17,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 1.44,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 1.67,
+                  "thr": 0.15,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "378a242fa7ead725",
+              "da05075fdf867279"
+            ]
+          },
+          "B_hairpin": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 107.242,
+            "mean_off": 0,
+            "max_spd": 16.89,
+            "worst_lat": 4.93,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 107.233,
+              "lap_time_s": 107.233,
+              "offtrack_s": 0,
+              "max_speed": 16.89,
+              "mean_speed": 10.11,
+              "min_speed_cruise": 9.77,
+              "worst_lat_err": 4.93,
+              "max_slip": 0,
+              "pct_low_thr": 86.9,
+              "pct_full_thr": 2.2,
+              "pct_braking": 4,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 11,
+                  "min_spd": 0.5,
+                  "max_lat": 2.32,
+                  "thr": 0.26,
+                  "brk": 0.03
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 3.42,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 9.9,
+                  "min_spd": 9.8,
+                  "max_lat": 4.93,
+                  "thr": 0.17,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 10,
+                  "min_spd": 9.8,
+                  "max_lat": 1.12,
+                  "thr": 0.16,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 1.28,
+                  "thr": 0.15,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "2ae269e54fc4d147",
+              "f8fa2616fecc3619"
+            ]
+          },
+          "C_scurves": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 107.717,
+            "mean_off": 0,
+            "max_spd": 10.79,
+            "worst_lat": 4.93,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 107.717,
+              "lap_time_s": 107.717,
+              "offtrack_s": 0,
+              "max_speed": 10.77,
+              "mean_speed": 9.77,
+              "min_speed_cruise": 9.77,
+              "worst_lat_err": 4.93,
+              "max_slip": 0,
+              "pct_low_thr": 95.4,
+              "pct_full_thr": 0.6,
+              "pct_braking": 0.6,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 9.7,
+                  "min_spd": 0.5,
+                  "max_lat": 1.39,
+                  "thr": 0.19,
+                  "brk": 0
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 4.93,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 2.98,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 4.04,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 9.8,
+                  "min_spd": 9.8,
+                  "max_lat": 1.95,
+                  "thr": 0.15,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "764859fb30717035",
+              "59ef78288589e6be"
+            ]
+          }
+        }
+      },
+      "code": "use std::io::{self, BufRead, Write};\n\n// Frozen Rule Baseline Driver (Group A & starting point for Group B/C)\n// Observation (16 floats):\n//   0: lat_norm (-1..1 inside track, + = left of center)\n//   1: head_err (rad, + = pointing left of track)\n//   2: speed (m/s)\n//   3: lat_vel (m/s lateral slip)\n//   4: left_dist (m)\n//   5: right_dist (m)\n//   6..15: curvature ahead at 10m, 20m, ..., 100m (rad/m)\n// Output (3 floats): throttle [0,1], brake [0,1], steering [-1,1]\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n\n    // Pre-declared tunable parameters (used by Group B random search)\n    let kp_lat: f64 = 0.45;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 34.0;\n    let curv_slowdown: f64 = 520.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res {\n            Ok(l) => l,\n            Err(_) => break,\n        };\n        let vals: Vec<f64> = line\n            .split_whitespace()\n            .filter_map(|s| s.parse::<f64>().ok())\n            .collect();\n        if vals.len() < 16 {\n            continue;\n        }\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n\n        // Max curvature in near-to-mid lookahead (10m..60m)\n        let mut max_curv = 0.0_f64;\n        for i in 6..12 {\n            let c = vals[i].abs();\n            if c > max_curv {\n                max_curv = c;\n            }\n        }\n\n        // Simple proportional steering toward centerline\n        let steer = (-kp_lat * lat_norm - kp_head * head_err).clamp(-1.0, 1.0);\n\n        // Simple curvature-based target speed\n        let target_speed = (max_speed / (1.0 + curv_slowdown * max_curv)).clamp(10.0, max_speed);\n\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() {\n            break;\n        }\n        let _ = out.flush();\n    }\n}\n"
+    },
+    {
+      "id": "c1",
+      "round": 1,
+      "parent_id": "c0_baseline",
+      "compiled": true,
+      "change_type": "parametric",
+      "l0_harness_ver": "v000",
+      "driver_sha256": "8dfc3749063ae79e",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 97.9972,
+      "train_eval": {
+        "finished": 6,
+        "total": 6,
+        "fin_str": "6/6",
+        "mean_pen_s": 97.9972,
+        "mean_off_s": 0,
+        "per_track": {
+          "A_oval": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 84.558,
+            "mean_off": 0,
+            "max_spd": 14.54,
+            "worst_lat": 1.67,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 84.55,
+              "lap_time_s": 84.55,
+              "offtrack_s": 0,
+              "max_speed": 14.54,
+              "mean_speed": 10.44,
+              "min_speed_cruise": 9.89,
+              "worst_lat_err": 1.66,
+              "max_slip": 0,
+              "pct_low_thr": 82.6,
+              "pct_full_thr": 0.9,
+              "pct_braking": 3.2,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 11,
+                  "min_spd": 0.5,
+                  "max_lat": 0.65,
+                  "thr": 0.23,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 9.9,
+                  "min_spd": 9.9,
+                  "max_lat": 1.66,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 11.3,
+                  "min_spd": 9.9,
+                  "max_lat": 1.65,
+                  "thr": 0.2,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 10,
+                  "min_spd": 9.9,
+                  "max_lat": 1.53,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 10,
+                  "min_spd": 9.9,
+                  "max_lat": 1.66,
+                  "thr": 0.16,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "c300765c7909e28e",
+              "5989d6e7bafef494"
+            ]
+          },
+          "B_hairpin": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 104.075,
+            "mean_off": 0,
+            "max_spd": 18.83,
+            "worst_lat": 4.93,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 104.067,
+              "lap_time_s": 104.067,
+              "offtrack_s": 0,
+              "max_speed": 18.78,
+              "mean_speed": 10.41,
+              "min_speed_cruise": 9.89,
+              "worst_lat_err": 4.89,
+              "max_slip": 0,
+              "pct_low_thr": 86.4,
+              "pct_full_thr": 2.5,
+              "pct_braking": 4.2,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 11.7,
+                  "min_spd": 0.5,
+                  "max_lat": 2.35,
+                  "thr": 0.27,
+                  "brk": 0.03
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 9.9,
+                  "min_spd": 9.9,
+                  "max_lat": 3.43,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 10.3,
+                  "min_spd": 9.9,
+                  "max_lat": 4.89,
+                  "thr": 0.18,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 10.3,
+                  "min_spd": 9.9,
+                  "max_lat": 1.18,
+                  "thr": 0.16,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 9.9,
+                  "min_spd": 9.9,
+                  "max_lat": 1.28,
+                  "thr": 0.15,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "be2488c1f2b22193",
+              "6e5639ba6da4cbb8"
+            ]
+          },
+          "C_scurves": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 105.358,
+            "mean_off": 0,
+            "max_spd": 12.66,
+            "worst_lat": 4.94,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 105.35,
+              "lap_time_s": 105.35,
+              "offtrack_s": 0,
+              "max_speed": 12.66,
+              "mean_speed": 9.98,
+              "min_speed_cruise": 9.89,
+              "worst_lat_err": 4.94,
+              "max_slip": 0,
+              "pct_low_thr": 93.4,
+              "pct_full_thr": 0.7,
+              "pct_braking": 1.2,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 10.2,
+                  "min_spd": 0.5,
+                  "max_lat": 1.62,
+                  "thr": 0.21,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 9.9,
+                  "min_spd": 9.9,
+                  "max_lat": 4.94,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 9.9,
+                  "min_spd": 9.9,
+                  "max_lat": 2.98,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 9.9,
+                  "min_spd": 9.9,
+                  "max_lat": 4.03,
+                  "thr": 0.15,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 10.1,
+                  "min_spd": 9.9,
+                  "max_lat": 1.95,
+                  "thr": 0.16,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "67444699ab084d6e",
+              "28b04d2bcf4baa90"
+            ]
+          }
+        }
+      },
+      "code": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n\n    let kp_lat: f64 = 0.45;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 34.0;\n    let curv_slowdown: f64 = 400.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res {\n            Ok(line) => line,\n            Err(_) => break,\n        };\n        let vals: Vec<f64> = line.split_whitespace()\n            .filter_map(|s| s.parse::<f64>().ok())\n            .collect();\n        if vals.len() < 16 {\n            continue;\n        }\n        if vals[..16].iter().any(|v| !v.is_finite()) {\n            if writeln!(out, \"0.0 0.0 0.0\").is_err() { break; }\n            let _ = out.flush();\n            continue;\n        }\n\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n        let mut max_curv = 0.0_f64;\n        for &curv in &vals[6..12] {\n            max_curv = max_curv.max(curv.abs());\n        }\n\n        let steer = (-kp_lat * lat_norm - kp_head * head_err).clamp(-1.0, 1.0);\n        let target_speed = (max_speed / (1.0 + curv_slowdown * max_curv)).clamp(10.5, max_speed);\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() {\n            break;\n        }\n        let _ = out.flush();\n    }\n}\n"
+    },
+    {
+      "id": "c2",
+      "round": 2,
+      "parent_id": "c1",
+      "compiled": true,
+      "change_type": "parametric",
+      "l0_harness_ver": "v000",
+      "driver_sha256": "03362efa51be1bc5",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 94.2611,
+      "train_eval": {
+        "finished": 6,
+        "total": 6,
+        "fin_str": "6/6",
+        "mean_pen_s": 94.2611,
+        "mean_off_s": 0,
+        "per_track": {
+          "A_oval": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 81.608,
+            "mean_off": 0,
+            "max_spd": 14.52,
+            "worst_lat": 1.67,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 81.6,
+              "lap_time_s": 81.6,
+              "offtrack_s": 0,
+              "max_speed": 14.52,
+              "mean_speed": 10.82,
+              "min_speed_cruise": 10.36,
+              "worst_lat_err": 1.67,
+              "max_slip": 0,
+              "pct_low_thr": 83.5,
+              "pct_full_thr": 0.9,
+              "pct_braking": 2,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 11.3,
+                  "min_spd": 0.5,
+                  "max_lat": 0.62,
+                  "thr": 0.23,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 1.67,
+                  "thr": 0.16,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 11.6,
+                  "min_spd": 10.4,
+                  "max_lat": 1.66,
+                  "thr": 0.2,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 1.49,
+                  "thr": 0.16,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 1.66,
+                  "thr": 0.17,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "26ae3088f26aca5d",
+              "ea5efb0c97b09b5b"
+            ]
+          },
+          "B_hairpin": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 100.108,
+            "mean_off": 0,
+            "max_spd": 18.76,
+            "worst_lat": 4.9,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 100.1,
+              "lap_time_s": 100.1,
+              "offtrack_s": 0,
+              "max_speed": 18.76,
+              "mean_speed": 10.83,
+              "min_speed_cruise": 10.36,
+              "worst_lat_err": 4.89,
+              "max_slip": 0,
+              "pct_low_thr": 86.8,
+              "pct_full_thr": 2.6,
+              "pct_braking": 3.7,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 12,
+                  "min_spd": 0.5,
+                  "max_lat": 2.35,
+                  "thr": 0.29,
+                  "brk": 0.03
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 3.43,
+                  "thr": 0.16,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 10.7,
+                  "min_spd": 10.4,
+                  "max_lat": 4.89,
+                  "thr": 0.19,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 10.7,
+                  "min_spd": 10.4,
+                  "max_lat": 1.16,
+                  "thr": 0.17,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 1.28,
+                  "thr": 0.16,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "3e526e16b54813d4",
+              "9d809456149c6426"
+            ]
+          },
+          "C_scurves": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 101.067,
+            "mean_off": 0,
+            "max_spd": 12.66,
+            "worst_lat": 4.92,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 101.067,
+              "lap_time_s": 101.067,
+              "offtrack_s": 0,
+              "max_speed": 12.66,
+              "mean_speed": 10.41,
+              "min_speed_cruise": 10.36,
+              "worst_lat_err": 4.92,
+              "max_slip": 0,
+              "pct_low_thr": 93.8,
+              "pct_full_thr": 0.7,
+              "pct_braking": 1,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 10.5,
+                  "min_spd": 0.5,
+                  "max_lat": 1.52,
+                  "thr": 0.21,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 4.92,
+                  "thr": 0.16,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 2.96,
+                  "thr": 0.16,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 4.03,
+                  "thr": 0.16,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 10.4,
+                  "min_spd": 10.4,
+                  "max_lat": 1.96,
+                  "thr": 0.16,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "f361d36a0cbc9afe",
+              "e6d1d3ff226046db"
+            ]
+          }
+        }
+      },
+      "code": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n\n    let kp_lat: f64 = 0.45;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 34.0;\n    let curv_slowdown: f64 = 400.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res {\n            Ok(line) => line,\n            Err(_) => break,\n        };\n        let vals: Vec<f64> = line.split_whitespace()\n            .filter_map(|s| s.parse::<f64>().ok())\n            .collect();\n        if vals.len() < 16 {\n            continue;\n        }\n        if vals[..16].iter().any(|v| !v.is_finite()) {\n            if writeln!(out, \"0.0 0.0 0.0\").is_err() { break; }\n            let _ = out.flush();\n            continue;\n        }\n\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n        let mut max_curv = 0.0_f64;\n        for &curv in &vals[6..12] {\n            max_curv = max_curv.max(curv.abs());\n        }\n\n        let steer = (-kp_lat * lat_norm - kp_head * head_err).clamp(-1.0, 1.0);\n        let target_speed = (max_speed / (1.0 + curv_slowdown * max_curv)).clamp(11.0, max_speed);\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() {\n            break;\n        }\n        let _ = out.flush();\n    }\n}\n"
+    },
+    {
+      "id": "c3",
+      "round": 3,
+      "parent_id": "c2",
+      "compiled": true,
+      "change_type": "parametric",
+      "l0_harness_ver": "v000",
+      "driver_sha256": "2201a71faae9e921",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 90.7139,
+      "train_eval": {
+        "finished": 6,
+        "total": 6,
+        "fin_str": "6/6",
+        "mean_pen_s": 90.7139,
+        "mean_off_s": 0,
+        "per_track": {
+          "A_oval": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 78.792,
+            "mean_off": 0,
+            "max_spd": 14.52,
+            "worst_lat": 1.67,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 78.783,
+              "lap_time_s": 78.783,
+              "offtrack_s": 0,
+              "max_speed": 14.52,
+              "mean_speed": 11.2,
+              "min_speed_cruise": 10.83,
+              "worst_lat_err": 1.66,
+              "max_slip": 0,
+              "pct_low_thr": 16.3,
+              "pct_full_thr": 1,
+              "pct_braking": 1.5,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 11.5,
+                  "min_spd": 0.5,
+                  "max_lat": 0.61,
+                  "thr": 0.24,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 10.8,
+                  "min_spd": 10.8,
+                  "max_lat": 1.66,
+                  "thr": 0.17,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 11.9,
+                  "min_spd": 10.8,
+                  "max_lat": 1.65,
+                  "thr": 0.2,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 10.9,
+                  "min_spd": 10.8,
+                  "max_lat": 1.48,
+                  "thr": 0.17,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 10.9,
+                  "min_spd": 10.8,
+                  "max_lat": 1.66,
+                  "thr": 0.18,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "587d1c6031d5d774",
+              "8d81010941201b91"
+            ]
+          },
+          "B_hairpin": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 96.333,
+            "mean_off": 0,
+            "max_spd": 18.78,
+            "worst_lat": 4.89,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 96.333,
+              "lap_time_s": 96.333,
+              "offtrack_s": 0,
+              "max_speed": 18.78,
+              "mean_speed": 11.25,
+              "min_speed_cruise": 10.83,
+              "worst_lat_err": 4.89,
+              "max_slip": 0,
+              "pct_low_thr": 7.2,
+              "pct_full_thr": 2.6,
+              "pct_braking": 3.7,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 12.3,
+                  "min_spd": 0.5,
+                  "max_lat": 2.35,
+                  "thr": 0.29,
+                  "brk": 0.03
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 10.8,
+                  "min_spd": 10.8,
+                  "max_lat": 3.41,
+                  "thr": 0.17,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 11.1,
+                  "min_spd": 10.8,
+                  "max_lat": 4.89,
+                  "thr": 0.19,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 11.2,
+                  "min_spd": 10.8,
+                  "max_lat": 1.14,
+                  "thr": 0.17,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 10.8,
+                  "min_spd": 10.8,
+                  "max_lat": 1.28,
+                  "thr": 0.17,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "3d1a230145478a39",
+              "69a9a12bf9b3256e"
+            ]
+          },
+          "C_scurves": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 97.017,
+            "mean_off": 0,
+            "max_spd": 12.66,
+            "worst_lat": 4.97,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 97.017,
+              "lap_time_s": 97.017,
+              "offtrack_s": 0,
+              "max_speed": 12.66,
+              "mean_speed": 10.85,
+              "min_speed_cruise": 10.83,
+              "worst_lat_err": 4.97,
+              "max_slip": 0,
+              "pct_low_thr": 5.2,
+              "pct_full_thr": 0.7,
+              "pct_braking": 0.9,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 10.9,
+                  "min_spd": 0.5,
+                  "max_lat": 1.45,
+                  "thr": 0.22,
+                  "brk": 0
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 10.8,
+                  "min_spd": 10.8,
+                  "max_lat": 4.97,
+                  "thr": 0.17,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 10.8,
+                  "min_spd": 10.8,
+                  "max_lat": 2.98,
+                  "thr": 0.17,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 10.8,
+                  "min_spd": 10.8,
+                  "max_lat": 4.03,
+                  "thr": 0.17,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 10.9,
+                  "min_spd": 10.8,
+                  "max_lat": 1.94,
+                  "thr": 0.17,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "d9843088cd0147fb",
+              "8fe4dc53b5372ed5"
+            ]
+          }
+        }
+      },
+      "code": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n\n    let kp_lat: f64 = 0.45;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 34.0;\n    let curv_slowdown: f64 = 400.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res {\n            Ok(line) => line,\n            Err(_) => break,\n        };\n        let vals: Vec<f64> = line.split_whitespace()\n            .filter_map(|s| s.parse::<f64>().ok())\n            .collect();\n        if vals.len() < 16 {\n            continue;\n        }\n        if vals[..16].iter().any(|v| !v.is_finite()) {\n            if writeln!(out, \"0.0 0.0 0.0\").is_err() { break; }\n            let _ = out.flush();\n            continue;\n        }\n\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n        let mut max_curv = 0.0_f64;\n        for &curv in &vals[6..12] {\n            max_curv = max_curv.max(curv.abs());\n        }\n\n        let steer = (-kp_lat * lat_norm - kp_head * head_err).clamp(-1.0, 1.0);\n        let target_speed = (max_speed / (1.0 + curv_slowdown * max_curv)).clamp(11.5, max_speed);\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() {\n            break;\n        }\n        let _ = out.flush();\n    }\n}\n"
+    },
+    {
+      "id": "c4",
+      "round": 4,
+      "parent_id": "c3",
+      "compiled": true,
+      "change_type": "parametric",
+      "l0_harness_ver": "v000",
+      "driver_sha256": "d08b061506312703",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 87.4389,
+      "train_eval": {
+        "finished": 6,
+        "total": 6,
+        "fin_str": "6/6",
+        "mean_pen_s": 87.4389,
+        "mean_off_s": 0,
+        "per_track": {
+          "A_oval": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 76.242,
+            "mean_off": 0,
+            "max_spd": 14.52,
+            "worst_lat": 1.66,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 76.233,
+              "lap_time_s": 76.233,
+              "offtrack_s": 0,
+              "max_speed": 14.52,
+              "mean_speed": 11.57,
+              "min_speed_cruise": 11.29,
+              "worst_lat_err": 1.66,
+              "max_slip": 0,
+              "pct_low_thr": 13,
+              "pct_full_thr": 1,
+              "pct_braking": 1.2,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 11.8,
+                  "min_spd": 0.5,
+                  "max_lat": 0.59,
+                  "thr": 0.25,
+                  "brk": 0
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 1.66,
+                  "thr": 0.18,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 12.2,
+                  "min_spd": 11.3,
+                  "max_lat": 1.66,
+                  "thr": 0.2,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 1.43,
+                  "thr": 0.18,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 1.66,
+                  "thr": 0.18,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "df4da90ec5739b82",
+              "34be2d4b3b36cb05"
+            ]
+          },
+          "B_hairpin": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 92.858,
+            "mean_off": 0,
+            "max_spd": 18.78,
+            "worst_lat": 4.9,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 92.867,
+              "lap_time_s": 92.867,
+              "offtrack_s": 0,
+              "max_speed": 18.63,
+              "mean_speed": 11.67,
+              "min_speed_cruise": 11.29,
+              "worst_lat_err": 4.9,
+              "max_slip": 0,
+              "pct_low_thr": 6,
+              "pct_full_thr": 2.7,
+              "pct_braking": 3.4,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 12.7,
+                  "min_spd": 0.5,
+                  "max_lat": 2.29,
+                  "thr": 0.3,
+                  "brk": 0.03
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 3.42,
+                  "thr": 0.18,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 11.5,
+                  "min_spd": 11.3,
+                  "max_lat": 4.9,
+                  "thr": 0.2,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 11.6,
+                  "min_spd": 11.3,
+                  "max_lat": 1.12,
+                  "thr": 0.18,
+                  "brk": 0.01
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 1.28,
+                  "thr": 0.18,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "792549b9a3b02a9a",
+              "a996a94906700c36"
+            ]
+          },
+          "C_scurves": {
+            "fin": "2/2",
+            "finished_count": 2,
+            "total_count": 2,
+            "mean_pen": 93.217,
+            "mean_off": 0,
+            "max_spd": 12.68,
+            "worst_lat": 4.92,
+            "telemetry_summary": {
+              "status": "finished",
+              "penalty_time_s": 93.217,
+              "lap_time_s": 93.217,
+              "offtrack_s": 0,
+              "max_speed": 12.68,
+              "mean_speed": 11.28,
+              "min_speed_cruise": 11.29,
+              "worst_lat_err": 4.92,
+              "max_slip": 0,
+              "pct_low_thr": 3.6,
+              "pct_full_thr": 0.8,
+              "pct_braking": 0.4,
+              "sectors": [
+                {
+                  "s": "S1",
+                  "mean_spd": 11.2,
+                  "min_spd": 0.5,
+                  "max_lat": 1.37,
+                  "thr": 0.23,
+                  "brk": 0
+                },
+                {
+                  "s": "S2",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 4.92,
+                  "thr": 0.18,
+                  "brk": 0
+                },
+                {
+                  "s": "S3",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 2.97,
+                  "thr": 0.18,
+                  "brk": 0
+                },
+                {
+                  "s": "S4",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 4.03,
+                  "thr": 0.18,
+                  "brk": 0
+                },
+                {
+                  "s": "S5",
+                  "mean_spd": 11.3,
+                  "min_spd": 11.3,
+                  "max_lat": 1.96,
+                  "thr": 0.18,
+                  "brk": 0
+                }
+              ]
+            },
+            "replay_hashes": [
+              "9966652e2e257cfb",
+              "27aa03534e5623eb"
+            ]
+          }
+        }
+      },
+      "code": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n\n    let kp_lat: f64 = 0.45;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 34.0;\n    let curv_slowdown: f64 = 400.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res {\n            Ok(line) => line,\n            Err(_) => break,\n        };\n        let vals: Vec<f64> = line.split_whitespace()\n            .filter_map(|s| s.parse::<f64>().ok())\n            .collect();\n        if vals.len() < 16 {\n            continue;\n        }\n        if vals[..16].iter().any(|v| !v.is_finite()) {\n            if writeln!(out, \"0.0 0.0 0.0\").is_err() { break; }\n            let _ = out.flush();\n            continue;\n        }\n\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n        let mut max_curv = 0.0_f64;\n        for &curv in &vals[6..12] {\n            max_curv = max_curv.max(curv.abs());\n        }\n\n        let steer = (-kp_lat * lat_norm - kp_head * head_err).clamp(-1.0, 1.0);\n        let target_speed = (max_speed / (1.0 + curv_slowdown * max_curv)).clamp(12.0, max_speed);\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() {\n            break;\n        }\n        let _ = out.flush();\n    }\n}\n"
+    }
+  ],
+  "round_history": [
+    {
+      "round": 1,
+      "cand_id": "c1",
+      "parent_id": "c0_baseline",
+      "parent_reason": "best",
+      "l0_harness_ver": "v000",
+      "l1_meta_ver": "m000",
+      "compiled": true,
+      "chosen_label": "base",
+      "sandbox_trials": 0,
+      "change_type": "parametric",
+      "hypothesis": "The baseline spends most of each lap at its 10 m/s speed floor with little throttle, leaving speed on the table. Raise the floor modestly to 10.5 m/s and reduce curvature slowdown from 520 to 400 while retaining the proven steering and braking logic.",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 97.9972,
+      "best_so_far_s": 97.9972,
+      "gain_s": 3.0528,
+      "tokens": 7400,
+      "elapsed_s": 17.45
+    },
+    {
+      "round": 2,
+      "cand_id": "c2",
+      "parent_id": "c1",
+      "parent_reason": "best",
+      "l0_harness_ver": "v000",
+      "l1_meta_ver": "m000",
+      "compiled": true,
+      "chosen_label": "base",
+      "sandbox_trials": 0,
+      "change_type": "parametric",
+      "hypothesis": "The controller spends most of each lap at its 10.5 m/s target floor with little throttle. Raising the floor to 11.0 m/s should improve pace while retaining the established steering and curvature-based speed control; the larger lateral errors on the hairpin and S-curves warrant a modest increase.",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 94.2611,
+      "best_so_far_s": 94.2611,
+      "gain_s": 3.7361,
+      "tokens": 7325,
+      "elapsed_s": 19.78
+    },
+    {
+      "round": 3,
+      "cand_id": "c3",
+      "parent_id": "c2",
+      "parent_reason": "best",
+      "l0_harness_ver": "v000",
+      "l1_meta_ver": "m000",
+      "compiled": true,
+      "chosen_label": "base",
+      "sandbox_trials": 0,
+      "change_type": "parametric",
+      "hypothesis": "The controller spends most of each lap near its 11.0 m/s target floor with no off-track time. Raising the floor to 11.5 m/s should improve pace while retaining the existing steering and curvature-based speed control.",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 90.7139,
+      "best_so_far_s": 90.7139,
+      "gain_s": 3.5472,
+      "tokens": 7332,
+      "elapsed_s": 16.45
+    },
+    {
+      "round": 4,
+      "cand_id": "c4",
+      "parent_id": "c3",
+      "parent_reason": "best",
+      "l0_harness_ver": "v000",
+      "l1_meta_ver": "m000",
+      "compiled": true,
+      "chosen_label": "base",
+      "sandbox_trials": 0,
+      "change_type": "parametric",
+      "hypothesis": "All training tracks finish without off-track time, but cruise speed remains near the 11.5 m/s target floor. Raising the floor to 12.0 m/s should improve lap time while preserving the existing steering and braking behavior.",
+      "train_fin": "6/6",
+      "train_mean_pen_s": 87.4389,
+      "best_so_far_s": 87.4389,
+      "gain_s": 3.275,
+      "tokens": 7421,
+      "elapsed_s": 17.01
+    }
+  ],
+  "best_train_pen_s": 87.4389,
+  "best_id": "c4",
+  "holdout_primary": {
+    "finished": 5,
+    "total": 10,
+    "fin_str": "5/10",
+    "mean_pen_s": 109.515,
+    "mean_off_s": 0,
+    "per_track": {
+      "E_chicane": {
+        "fin": "5/5",
+        "finished_count": 5,
+        "total_count": 5,
+        "mean_pen": 99.03,
+        "mean_off": 0,
+        "max_spd": 14.47,
+        "worst_lat": 5.5,
+        "telemetry_summary": null,
+        "replay_hashes": [
+          "88c64eefce7ca733",
+          "02124d2fd2fc50d7",
+          "9d08612a1f437972",
+          "f24dc48dec76e549",
+          "920a8275d5b963e4"
+        ]
+      },
+      "F_varhairpin": {
+        "fin": "0/5",
+        "finished_count": 0,
+        "total_count": 5,
+        "mean_pen": 120,
+        "mean_off": 0,
+        "max_spd": 21.28,
+        "worst_lat": 5.56,
+        "telemetry_summary": null,
+        "replay_hashes": [
+          "6a5306033a28839c",
+          "3e4db9290245db8c",
+          "169175f7491681a4",
+          "d21566599ed10db0",
+          "9ed73d483f88c812"
+        ]
+      }
+    }
+  },
+  "holdout_secondary": {
+    "finished": 5,
+    "total": 5,
+    "fin_str": "5/5",
+    "mean_pen_s": 118.5667,
+    "mean_off_s": 0,
+    "per_track": {
+      "D_complex": {
+        "fin": "5/5",
+        "finished_count": 5,
+        "total_count": 5,
+        "mean_pen": 118.567,
+        "mean_off": 0,
+        "max_spd": 20.64,
+        "worst_lat": 4.37,
+        "telemetry_summary": null,
+        "replay_hashes": [
+          "d714a21b083f75de",
+          "7deec3e5ccedbfa1",
+          "5576d464fec34d9d",
+          "449114984653492c",
+          "5260c9073dd13c7f"
+        ]
+      }
+    }
+  },
+  "finished": true,
+  "finished_utc8": "2026-12-26 14:23:46 UTC+8"
+}

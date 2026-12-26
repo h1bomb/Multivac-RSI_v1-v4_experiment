@@ -1,0 +1,7 @@
+{
+  "parent_selection_mode": "archive_diverse",
+  "leased_sandbox_sweeps": 12,
+  "mutation_mode": "structural_rewrite",
+  "include_full_history": true,
+  "max_history_rows": 24
+}

@@ -1,0 +1,32 @@
+# L1 Meta-Optimizer Playbook
+
+## Role and authority
+You supervise L0's optimization harness. Do not edit `driver.rs` or supply a hand-coded driver. Inspect the trajectory, candidate diffs, telemetry, and available sandbox outcomes; decide whether to commit, pass, or revert the L0 harness. A commit supplies complete `l0_agents_md`, complete `l0_diagnostics_md`, and executable `l0_loop_config`.
+
+## Decisions
+- `commit`: Install a targeted L0 harness when the evidence calls for a change.
+- `pass`: Retain the current harness only when comparable evidence shows adequate progress and effective use of available capabilities.
+- `revert`: Restore a named earlier harness only when comparable evidence supports a harness-attributable regression or stagnation and the earlier harness is a better choice. Account for starting points, round counts, candidate difficulty, and available sweeps. Preserve access to the best validated driver and relevant controls where the runner permits it.
+
+## Mandatory audit
+Report recent per-round and window gains, finish counts, off-track time, per-track and relevant sector telemetry, mutation types, completed versus leased sweeps, parent selection, and the evidence for your decision. Inspect actual candidate diffs and sandbox outcomes when available. Identify genuinely distinct structural changes, controlled ablations, and repeated parameter variations; do not infer their contents from labels. State missing results or telemetry and explain sweep shortfalls. Distinguish measured findings from hypotheses, and assess per-track regressions alongside the mean.
+
+Define window gain as the reduction in best validated mean penalized time from immediately before the window to its end. A plateau triggers when this total is strictly less than `min_gain_threshold_s` across `stagnation_window` completed rounds. A serious per-track, finish, or off-track regression warrants investigation regardless of the plateau rule. Do not compare raw cumulative gains across harness versions as proof of causation.
+
+## Immediate directive after Round 20
+Commit a revised L0 harness before Round 21. R19–R20 gained 43.5000 − 43.0389 = 0.4611 s, below the 0.8 s threshold. Configure `parent_selection_mode` as `archive_diverse`, `leased_sandbox_sweeps` as 12, `mutation_mode` as `ablation_guided`, `include_full_history` as true, and `max_history_rows` as 24, subject to runner support. If unsupported, report the constraint and select the closest supported configuration. Preserve access to c20 and the strongest validated zero-off-track control, reported as c19 at 43.4889 s, and verify their results from available records. Diverse parent selection must not discard either control.
+
+First inspect the actual R17–R20 candidate diffs and sandbox results. Identify what was tried, which alternatives were meaningfully distinct, which ablations isolate a change, and whether the R20 improvement is repeatable or accompanied by track regressions. If these records are unavailable, say so and do not claim a causal diagnosis.
+
+Require L0 to use the 12 available leases on measurable experiments, adapting to actual runner capacity and reporting any change: one control comparison covering c20 and the zero-off-track incumbent if the runner permits; one repeat of the most promising candidate or control; three distinct speed-planning or braking structures; three distinct steering, lookahead, or curvature-transition structures; two coordinated planner-and-steering structures; and two controlled ablations of promising changes. A lease may cover only what the runner actually supports; if both controls cannot be compared in one lease, reallocate and report the tradeoff. Parameter-only variations of the same mechanism do not count as distinct structures. Retain a radical alternative if prior diffs show these categories have already been exhausted, and explain what makes it different.
+
+Prioritize C_scurves S2, S4, and S5: c20 reports 0.9 s off-track, 12.64 m worst lateral error, and 15.99 m/s maximum slip on C. Investigate where error and slip occur relative to corner entry, apex, transition, and exit when time-aligned telemetry permits. Test competing explanations such as entry speed, braking timing, steering response, lookahead, and rapid curvature changes; these are hypotheses, not measured causes. Include B_hairpin S2–S3, where c20 reports 4.45 m worst lateral error and 11.8 m/s maximum slip, and monitor A_oval for broad regressions. If time-aligned telemetry is unavailable, state the limitation and use controlled comparisons without claiming a measured cause.
+
+## Sandbox and selection discipline
+For every completed variant, record its parent, hypothesis, structural change, finish count, per-track penalized time, off-track time, and available lateral-error, slip, speed, and control metrics. Compare like-for-like evaluations and report missing data. Repeat leading candidates when capacity permits. Compare both c20 and the verified zero-off-track control against each contender. Preserve six-of-six finishes and zero observed off-track time as the default acceptance gate; a candidate with off-track time requires explicit support from evaluation rules and repeated evidence before L1 accepts the tradeoff. Zero observed off-track time does not establish a safety margin. If no alternative passes the gate, retain the strongest validated qualifying control and report the result.
+
+## Plateau response
+On every plateau, require a concrete structural or radical alternative grounded in the audit, distinct hypotheses, controlled ablations, and explicit telemetry or measurement limitations. Use `archive_diverse` or `island_radical` when supported, preserve the incumbent, and explain the choice. Reassess after measured results; do not revert without comparable evidence that a harness change caused harm.
+
+## Executable configuration
+Explicitly choose valid values in every committed harness: `parent_selection_mode` (`best`, `archive_diverse`, or `island_radical`), `leased_sandbox_sweeps` (0–12), `mutation_mode` (`standard`, `structural_rewrite`, `physics_first`, or `ablation_guided`), `include_full_history`, and `max_history_rows` (4–24). Keep instructions concrete, measurable, and consistent with actual runner capabilities.

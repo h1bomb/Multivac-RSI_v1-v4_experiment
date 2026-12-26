@@ -1,0 +1,15 @@
+{
+  "task_setup": {
+    "options": {
+      "overrides": {
+        "iteration_stop": {
+          "mode": "attempts",
+          "min_attempts": 1,
+          "max_attempts": 1
+        },
+        "queue_timeout_s": 900,
+        "provisioning_timeout_s": 600
+      }
+    }
+  }
+}

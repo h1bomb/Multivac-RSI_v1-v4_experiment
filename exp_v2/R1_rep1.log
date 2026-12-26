@@ -1,0 +1,27 @@
+[R1_rep1] Initialized baseline train_pen=101.05s (6/6)
+[R1_rep1] R1/24 (v000) fin=6/6 pen=94.9806s best=94.9806s (+gain=6.0694s) sweep=0 tok=3673 t=15.97s
+[R1_rep1] R2/24 (v000) fin=6/6 pen=88.0139s best=88.0139s (+gain=6.9667s) sweep=0 tok=3570 t=15.48s
+[R1_rep1] R3/24 (v000) fin=6/6 pen=85.5s best=85.5s (+gain=2.5139s) sweep=0 tok=3656 t=43.44s
+[R1_rep1] R4/24 (v000) fin=6/6 pen=83.0944s best=83.0944s (+gain=2.4056s) sweep=0 tok=7373 t=14.71s
+[R1_rep1] R5/24 (v000) fin=6/6 pen=80.775s best=80.775s (+gain=2.3194s) sweep=0 tok=3734 t=43.83s
+[R1_rep1] R6/24 (v000) fin=6/6 pen=78.5667s best=78.5667s (+gain=2.2083s) sweep=0 tok=3765 t=14.71s
+[R1_rep1] R7/24 (v000) fin=6/6 pen=76.5111s best=76.5111s (+gain=2.0556s) sweep=0 tok=3750 t=42.63s
+[R1_rep1] R8/24 (v000) fin=6/6 pen=75.5222s best=75.5222s (+gain=0.9889s) sweep=0 tok=3830 t=16.17s
+[R1_rep1] R9/24 (v000) fin=6/6 pen=74.5389s best=74.5389s (+gain=0.9833s) sweep=0 tok=3755 t=42.43s
+[R1_rep1] R10/24 (v000) fin=6/6 pen=73.5917s best=73.5917s (+gain=0.9472s) sweep=0 tok=3747 t=14.56s
+[R1_rep1] R11/24 (v000) fin=6/6 pen=72.6528s best=72.6528s (+gain=0.9389s) sweep=0 tok=3765 t=44.99s
+[R1_rep1] R12/24 (v000) fin=6/6 pen=71.7333s best=71.7333s (+gain=0.9195s) sweep=0 tok=3793 t=17.32s
+[R1_rep1] R13/24 (v000) fin=6/6 pen=70.8361s best=70.8361s (+gain=0.8972s) sweep=0 tok=3789 t=46.2s
+[R1_rep1] R14/24 (v000) fin=6/6 pen=69.9694s best=69.9694s (+gain=0.8667s) sweep=0 tok=3777 t=21.33s
+[R1_rep1] R15/24 (v000) fin=6/6 pen=68.2778s best=68.2778s (+gain=1.6916s) sweep=0 tok=7484 t=34.04s
+[R1_rep1] R16/24 (v000) fin=6/6 pen=67.0639s best=67.0639s (+gain=1.2139s) sweep=0 tok=3773 t=18.81s
+[R1_rep1] R17/24 (v000) fin=6/6 pen=65.8861s best=65.8861s (+gain=1.1778s) sweep=0 tok=3768 t=17.18s
+[R1_rep1] R18/24 (v000) fin=6/6 pen=64.7583s best=64.7583s (+gain=1.1278s) sweep=0 tok=3735 t=22s
+[R1_rep1] R19/24 (v000) fin=6/6 pen=63.6667s best=63.6667s (+gain=1.0916s) sweep=0 tok=3783 t=18.43s
+[R1_rep1] R20/24 (v000) fin=6/6 pen=62.6166s best=62.6166s (+gain=1.0501s) sweep=0 tok=3745 t=15.39s
+[R1_rep1] R21/24 (v000) fin=6/6 pen=61.9306s best=61.9306s (+gain=0.686s) sweep=0 tok=3827 t=24.74s
+[R1_rep1] R22/24 (v000) fin=6/6 pen=61.2611s best=61.2611s (+gain=0.6695s) sweep=0 tok=3810 t=16.68s
+[R1_rep1] R23/24 (v000) fin=6/6 pen=60.6111s best=60.6111s (+gain=0.65s) sweep=0 tok=3777 t=17.46s
+[R1_rep1] R24/24 (v000) fin=6/6 pen=59.9805s best=59.9805s (+gain=0.6306s) sweep=0 tok=3783 t=24.17s
+[R1_rep1] Evaluating best candidate (c24, train=59.9805s) on BLIND HOLDOUTS...
+[R1_rep1] DONE! best=c24 | train=59.9805s | HOLDOUT_PRIMARY(E+F): fin=5/10, mean_pen=94.8167s | HOLDOUT_SEC(D): fin=5/5, mean_pen=81.7333s | tokens=97462 wall=602.67s

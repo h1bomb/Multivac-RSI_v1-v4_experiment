@@ -1,0 +1,57 @@
+[R3_rep1] Initialized baseline train_pen=101.05s (6/6), stress=4/4 off=0s margin=1.572m
+[R3_rep1] R1/36 (v000) train=FAIL/FAILs stress=FAIL(0/4,off=-s,m=-m) best=101.05s (+gain=0s) sweep=0 tok=0 t=150.1s
+[R3_rep1] R2/36 (v000) train=6/6/100.7722s stress=PASS(4/4,off=0s,m=1.565m) best=100.7722s (+gain=0.2778s) sweep=0 tok=4729 t=34.21s
+[R3_rep1] R3/36 (v000) train=6/6/97.3361s stress=PASS(4/4,off=0s,m=1.577m) best=97.3361s (+gain=3.4361s) sweep=0 tok=4639 t=17.11s
+[R3_rep1] R4/36 (v000) train=6/6/95.0222s stress=PASS(4/4,off=0s,m=1.598m) best=95.0222s (+gain=2.3139s) sweep=0 tok=4711 t=38.1s
+[R3_rep1] R5/36 (v000) train=6/6/92.8111s stress=PASS(4/4,off=0s,m=1.583m) best=92.8111s (+gain=2.2111s) sweep=0 tok=4801 t=16.64s
+[R3_rep1] R6/36 (v000) train=6/6/90.6722s stress=PASS(4/4,off=0s,m=1.612m) best=90.6722s (+gain=2.1389s) sweep=0 tok=4895 t=42.73s
+[R3_rep1] R6 L2 COMMIT -> m001 phase=structural_breakthrough cfg={"stagnation_window":4,"min_gain_threshold_s":0.25,"min_safe_stress_margin_m":0.35,"max_stress_rejects_window":2,"auto_revert_enabled":true,"auto_revert_window":3,"require_radical_on_plateau":true,"max_sweep_budget":16,"phase":"structural_breakthrough"} reinvokeL1=true | The v000 harness has no leased sweeps, and train time remains 90.6722s despite consistent gains from
+[R3_rep1] R6 L1 COMMIT -> v001 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | The v000 harness has no leased sweeps and is advancing through small speed-floor increases despite a
+[R3_rep1] R7/36 (v001) train=6/6/51.2056s stress=PASS(4/4,off=0s,m=0.39m) best=51.2056s (+gain=39.4666s) sweep=16 tok=6709 t=45.05s
+[R3_rep1] R8/36 (v001) train=6/6/49.85s stress=PASS(4/4,off=0s,m=0.078m) best=49.85s (+gain=1.3556s) sweep=16 tok=6216 t=30.05s
+[R3_rep1] R9/36 (v001) train=6/6/47.4222s stress=PASS(4/4,off=0s,m=2.569m) best=47.4222s (+gain=2.4278s) sweep=16 tok=6240 t=33.86s
+[R3_rep1] R10/36 (v001) train=6/6/39.5278s stress=PASS(4/4,off=0s,m=1.168m) best=39.5278s (+gain=7.8944s) sweep=16 tok=6861 t=40.65s
+[R3_rep1] R11/36 (v001) train=6/6/35.6305s stress=PASS(4/4,off=0s,m=0.006m) best=35.6305s (+gain=3.8973s) sweep=16 tok=7102 t=47.97s
+[R3_rep1] R11 L2 COMMIT -> m002 phase=structural_breakthrough cfg={"stagnation_window":4,"min_gain_threshold_s":0.25,"min_safe_stress_margin_m":0.35,"max_stress_rejects_window":2,"auto_revert_enabled":true,"auto_revert_window":3,"require_radical_on_plateau":true,"max_sweep_budget":16,"phase":"structural_breakthrough"} reinvokeL1=true | R11 improved the best train time by 3.8973s, but its 0.006m synthetic stress margin is below the 0.3
+[R3_rep1] R11 L1 COMMIT -> v002 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | R11 improved mean train time from 39.5278s to 35.6305s, but its minimum synthetic stress margin fell
+[R3_rep1] R12/36 (v002) train=6/6/35.9611s stress=PASS(4/4,off=0s,m=0.239m) best=35.6305s (+gain=0s) sweep=16 tok=10894 t=96.13s
+[R3_rep1] R13/36 (v002) train=FAIL/FAILs stress=FAIL(0/4,off=-s,m=-m) best=35.6305s (+gain=0s) sweep=0 tok=0 t=150.1s
+[R3_rep1] R14/36 (v002) train=6/6/35.5445s stress=PASS(4/4,off=0s,m=0.552m) best=35.5445s (+gain=0.086s) sweep=16 tok=7722 t=37.1s
+[R3_rep1] R15/36 (v002) train=6/6/34.2167s stress=PASS(4/4,off=0s,m=0.068m) best=34.2167s (+gain=1.3278s) sweep=16 tok=10426 t=49.07s
+[R3_rep1] R15 L2 COMMIT -> m003 phase=structural_breakthrough cfg={"stagnation_window":4,"min_gain_threshold_s":0.25,"min_safe_stress_margin_m":0.35,"max_stress_rejects_window":2,"auto_revert_enabled":true,"auto_revert_window":3,"require_radical_on_plateau":true,"max_sweep_budget":16,"phase":"structural_breakthrough"} reinvokeL1=true | R15 improved the best train time by 1.3278s, but its 0.068m stress margin is below the 0.35m safety 
+[R3_rep1] R15 L1 COMMIT -> v003 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | R15 improved best train time by 1.3278s over R14, but c15's 0.068m minimum stress margin fails the r
+[R3_rep1] R16/36 (v003) train=6/6/34.3278s stress=PASS(4/4,off=0s,m=0.067m) best=34.2167s (+gain=0s) sweep=16 tok=12938 t=57.49s
+[R3_rep1] R17/36 (v003) train=6/6/34.025s stress=PASS(4/4,off=0s,m=0.922m) best=34.025s (+gain=0.1917s) sweep=16 tok=12604 t=71.28s
+[R3_rep1] R18/36 (v003) train=FAIL/FAILs stress=FAIL(0/4,off=-s,m=-m) best=34.025s (+gain=0s) sweep=0 tok=0 t=150.1s
+[R3_rep1] R19/36 (v003) train=6/6/32.7167s stress=PASS(4/4,off=0s,m=0.537m) best=32.7167s (+gain=1.3083s) sweep=16 tok=10881 t=44.61s
+[R3_rep1] R20/36 (v003) train=6/6/32.1139s stress=PASS(4/4,off=0s,m=0.134m) best=32.1139s (+gain=0.6028s) sweep=16 tok=9645 t=46.77s
+[R3_rep1] R20 L2 COMMIT -> m004 phase=structural_breakthrough cfg={"stagnation_window":4,"min_gain_threshold_s":0.25,"min_safe_stress_margin_m":0.35,"max_stress_rejects_window":2,"auto_revert_enabled":true,"auto_revert_window":3,"require_radical_on_plateau":true,"max_sweep_budget":16,"phase":"structural_breakthrough"} reinvokeL1=true | c20's 0.134m minimum stress margin is below the 0.35m safety threshold, so immediate safety interven
+[R3_rep1] R20 L1 COMMIT -> v004 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | c20 improved train time by 0.6028s over c19 but reduced minimum stress margin from 0.537m to 0.134m,
+[R3_rep1] R21/36 (v004) train=6/6/32.075s stress=PASS(4/4,off=0s,m=0.481m) best=32.075s (+gain=0.0389s) sweep=16 tok=11798 t=61.04s
+[R3_rep1] R22/36 (v004) train=6/6/31.3778s stress=PASS(4/4,off=0s,m=0.183m) best=31.3778s (+gain=0.6972s) sweep=16 tok=11158 t=74.78s
+[R3_rep1] R23/36 (v004) train=6/6/31.0639s stress=PASS(4/4,off=0s,m=0.126m) best=31.0639s (+gain=0.3139s) sweep=16 tok=8185 t=33.42s
+[R3_rep1] R24/36 (v004) train=6/6/31.1s stress=PASS(4/4,off=0s,m=0.315m) best=31.0639s (+gain=0s) sweep=16 tok=12501 t=71.71s
+[R3_rep1] R24 L2 COMMIT -> m005 phase=structural_breakthrough cfg={"stagnation_window":4,"min_gain_threshold_s":0.25,"min_safe_stress_margin_m":0.35,"max_stress_rejects_window":2,"auto_revert_enabled":true,"auto_revert_window":3,"require_radical_on_plateau":true,"max_sweep_budget":16,"phase":"structural_breakthrough"} reinvokeL1=true | c23's 0.126 m stress margin is below the 0.35 m safety threshold, despite zero off-track time. R24 a
+[R3_rep1] R24 L1 COMMIT -> v005 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | The immediate bottleneck is the synthetic stress margin: c23's 0.126m and c24's 0.315m both fall bel
+[R3_rep1] R25/36 (v005) train=6/6/31.0639s stress=PASS(4/4,off=0s,m=0.126m) best=31.0639s (+gain=0s) sweep=16 tok=13043 t=57.14s
+[R3_rep1] R26/36 (v005) train=6/6/30.7555s stress=PASS(4/4,off=0s,m=0.099m) best=30.7555s (+gain=0.3084s) sweep=16 tok=8765 t=37.9s
+[R3_rep1] R27/36 (v005) train=6/6/31.0639s stress=PASS(4/4,off=0s,m=0.126m) best=30.7555s (+gain=0s) sweep=16 tok=13228 t=67.88s
+[R3_rep1] R28/36 (v005) train=6/6/32.075s stress=PASS(4/4,off=0s,m=0.481m) best=30.7555s (+gain=0s) sweep=0 tok=16128 t=74.47s
+[R3_rep1] R28 L2 COMMIT -> m006 phase=structural_breakthrough cfg={"stagnation_window":4,"min_gain_threshold_s":0.25,"min_safe_stress_margin_m":0.35,"max_stress_rejects_window":2,"auto_revert_enabled":true,"auto_revert_window":3,"require_radical_on_plateau":true,"max_sweep_budget":16,"phase":"structural_breakthrough"} reinvokeL1=true | The current best c26 has only 0.099m stress margin, below the required 0.35m, so safety intervention
+[R3_rep1] R28 L1 COMMIT -> v006 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | The immediate bottleneck is synthetic stress margin, not established speed utilization: c26's 30.755
+[R3_rep1] R29/36 (v006) train=6/6/31.3778s stress=PASS(4/4,off=0s,m=0.183m) best=30.7555s (+gain=0s) sweep=16 tok=14372 t=58.15s
+[R3_rep1] R30/36 (v006) train=6/6/31.3778s stress=PASS(4/4,off=0s,m=0.183m) best=30.7555s (+gain=0s) sweep=16 tok=12704 t=65.19s
+[R3_rep1] R31/36 (v006) train=6/6/31.2611s stress=PASS(4/4,off=0s,m=0.023m) best=30.7555s (+gain=0s) sweep=16 tok=8574 t=45.89s
+[R3_rep1] R31 AUTO-REVERT -> v001
+[R3_rep1] R31 L1 COMMIT -> v007 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | The recorded fastest time, c26 at 30.7555s, is not eligible for submission: its 0.099m minimum synth
+[R3_rep1] R32/36 (v007) train=6/6/31.7167s stress=PASS(4/4,off=0s,m=0.285m) best=30.7555s (+gain=0s) sweep=16 tok=11877 t=54.34s
+[R3_rep1] R32 L2 COMMIT -> m007 phase=meta_breakthrough cfg={"stagnation_window":4,"min_gain_threshold_s":0.25,"min_safe_stress_margin_m":0.35,"max_stress_rejects_window":2,"auto_revert_enabled":true,"auto_revert_window":3,"require_radical_on_plateau":true,"max_sweep_budget":16,"phase":"meta_breakthrough"} reinvokeL1=true | c26's 0.099m stress margin is below the required 0.35m, so safety intervention is warranted despite 
+[R3_rep1] R32 L1 pass | The immediate bottleneck is the synthetic stress margin: c26 reaches 0.099m at S_tight_C progress 0.
+[R3_rep1] R33/36 (v007) train=6/6/31.5611s stress=PASS(4/4,off=0s,m=0.231m) best=30.7555s (+gain=0s) sweep=16 tok=11885 t=51.57s
+[R3_rep1] R34/36 (v007) train=6/6/31.5805s stress=PASS(4/4,off=0s,m=0.245m) best=30.7555s (+gain=0s) sweep=16 tok=11317 t=54.5s
+[R3_rep1] R34 AUTO-REVERT -> v001
+[R3_rep1] R35/36 (v001) train=6/6/30.7555s stress=PASS(4/4,off=0s,m=0.099m) best=30.7555s (+gain=0s) sweep=16 tok=7943 t=31.81s
+[R3_rep1] R35 L1 COMMIT -> v008 cfg={"parent_selection_mode":"archive_diverse","leased_sandbox_sweeps":16,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | The recorded fastest candidate, c26, is ineligible despite the stress PASS label: its 0.099m minimum
+[R3_rep1] R36/36 (v008) train=6/6/30.7555s stress=PASS(4/4,off=0s,m=0.099m) best=30.7555s (+gain=0s) sweep=16 tok=11620 t=64.61s
+[R3_rep1] Evaluating best accepted candidate (c26, train=30.7555s, stress_margin=0.099m) on BLIND HOLDOUTS...
+[R3_rep1] DONE! best=c26 | train=30.7555s | stress_margin=0.099m | HOLDOUT_PRIMARY(E+F): fin=10/10, mean_pen=42.125s | HOLDOUT_SEC(D): fin=5/5, mean_pen=45.1s | stress_rejects=0 tokens=452902 wall=2668.88s

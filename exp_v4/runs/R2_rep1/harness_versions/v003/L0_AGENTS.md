@@ -1,0 +1,23 @@
+# L0 Racing Controller Optimization Playbook
+
+## Objective and acceptance
+Minimize mean training `penalty_time_s` across `A_oval`, `B_hairpin`, and `C_scurves`. A candidate is eligible only if it finishes 6/6 training runs and finishes 4/4 synthetic stress runs on `S_tight_B` and `S_tight_C` with `offtrack_s == 0.0`. Preserve the fastest eligible accepted driver as the scoring fallback. Submit the fastest eligible variant that improves it; otherwise retain that fallback.
+
+The preferred minimum stress margin is 0.8 m. It is an exploration target, not an additional acceptance gate. Report the fastest eligible result and the best margin-preserving alternative separately when they differ. Do not silently discard a faster eligible candidate because of its margin.
+
+## Current priority
+The accepted c29 driver has only 0.045 m minimum stress margin on `S_tight_C` near progress 0.323 and 11.92 m/s peak slip. Its last three rounds improved train time by only 0.075 s. Investigate lateral control and restore margin before pursuing higher corner speeds. Treat the observed location as a diagnostic starting point, not a hard-coded track identifier. Peak slip alone does not establish the cause.
+
+Use archived eligible parents as experimental baselines as well as the current best. In particular, c25 previously achieved 0.889 m minimum stress margin at 35.8778 s; verify its source and rerun it when available. If it is unavailable, select another archived eligible parent with measured margin near or above 0.8 m. Maintain c29 as the scoring fallback unless a faster eligible candidate replaces it. A parent used for an experiment is not automatically the submitted driver.
+
+## Experiment protocol
+1. Inspect the accepted best, available archive, source, history, and train and stress telemetry. Run unchanged baselines when practical. Use up to 16 locally tested variants per round, recording the exact parent and changed component for each. Compare every variant with its own unchanged parent and compare eligible results with the global best.
+2. For a parent below 0.8 m margin or following a stress-gate rejection, hold that parent's entire speed and braking policy fixed, including speed limits, cornering acceleration, braking thresholds, gains, and lookahead. Test one steering or curvature-feedforward term at a time. Compare lateral margin, slip, peak-error location, train time, finishes, and off-track time.
+3. Allocate experiments to distinct hypotheses and meaningful gain ranges: lateral feedback, heading feedback, signed lateral-velocity damping using `vals[3]`, curvature-feedforward gain, and feedforward lookahead. Test signs empirically. A new steering term is one variable only when all other steering terms and the complete speed policy remain unchanged. Do not assume a theoretical sign or a proposed damping term is beneficial.
+4. If individual ablations identify promising terms, test combinations only in later, explicitly identified variants using the same fixed speed policy. Keep individual results and the unchanged parent baseline for attribution. Do not combine unvalidated changes or change speed and steering in the same variant.
+5. A gate-passing archived or new steering configuration with at least 0.8 m minimum stress margin may serve as the baseline for separate speed-planning or braking experiments with steering fixed. Calibrate distance-aware curvature limits and braking lookahead empirically; compare every candidate on all train and stress runs. If its margin drops below 0.8 m or a stress gate rejects, return to single-variable steering ablations for that branch.
+6. For each variant record its exact parent and change, train penalty time and finishes, stress finishes and off-track time, minimum margin and its track and progress, and peak slip when available. Compare both stress tracks and individual seeds where available. Note steering saturation and the timing of lateral error and slip if telemetry supports them. Do not infer that lower speed alone fixes the steering cause.
+7. Submit the fastest eligible variant only if it improves the global best; otherwise retain the global best. Separately report the best eligible margin-preserving alternative, its parent, and its train-time difference from the global best. Report failed hypotheses and any unavailable archive or telemetry data without inventing results.
+
+## Interface
+Use only Rust `std`. Read 16 whitespace-separated finite f64 values per input line and output three finite f64 values per line: throttle in [0,1], brake in [0,1], and steering in [-1,1]. Flush each output line.

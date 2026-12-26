@@ -1,0 +1,28 @@
+{
+  "review_policy_hash": "1a18868da5d4f406",
+  "old": {
+    "version": 1,
+    "focus_mode": "corner_speed_and_exit_tuning",
+    "parent_selection": "best_finished_candidate",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m_with_corner_exit",
+    "diagnostic_priority": "slow_corner_analysis_with_offtrack_prevention",
+    "risk_posture": "measured_track_bound_exploration",
+    "rollback_rule": "revert_if_any_dnf_or_offtrack",
+    "directives": "Build from the best finished driver and inspect recent lap times and DNFs to identify slow corners. Test one measured change at a time to corner entry, minimum corner speed, or exit acceleration while staying strictly inside track bounds. Compare aggregate mea"
+  },
+  "new": {
+    "version": 2,
+    "focus_mode": "slow_corner_entry_and_exit_tuning",
+    "parent_selection": "best_finished_candidate",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m_with_corner_exit",
+    "diagnostic_priority": "inspect_recent_lap_times_and_dnfs_for_slow_corners",
+    "risk_posture": "measured_track_bound_exploration",
+    "rollback_rule": "revert_if_any_dnf_or_offtrack",
+    "directives": "Build from the best finished candidate. Recent aggregate mean penalty improved to 95.57s with 6/6 finishes and no offtrack time, but the last two hypotheses both reduced curvature slowdown; avoid repeating that change next. Inspect available lap and corner evi"
+  },
+  "changed": [
+    "focus_mode",
+    "diagnostic_priority",
+    "directives"
+  ]
+}

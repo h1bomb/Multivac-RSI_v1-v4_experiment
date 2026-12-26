@@ -1,0 +1,169 @@
+"""Phase 6 Iteration 8: logical cycle → physical ExecutionPlan compilation."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from multivac_rsi.compute.backend import NetworkMode
+from multivac_rsi.compute.backends.docker import DockerSiblingBackend
+from multivac_rsi.compute.backends.local import LocalProcessBackend
+from multivac_rsi.host import Host
+from multivac_rsi.plan_compile import (
+    ExecutionMedium,
+    LogicalCycleIntent,
+    MediumUnsupportedError,
+    PlanStepKind,
+    backend_supports,
+    compile_cycle_plan,
+    normalize_medium,
+)
+from multivac_rsi.runner import HarnessExecutor
+
+from backend_doubles import declared_only
+from conftest import make_task
+
+
+def _local(tmp_path: Path) -> LocalProcessBackend:
+    return LocalProcessBackend(tmp_path / "units")
+
+
+def test_normalize_medium_aliases():
+    assert normalize_medium("docker") == ExecutionMedium.DOCKER.value
+    assert normalize_medium("rjob") == "rjob-rlaunch"
+    assert normalize_medium("local") == ExecutionMedium.LOCAL.value
+    with pytest.raises(MediumUnsupportedError):
+        normalize_medium("quantum-cluster")
+
+
+def test_declared_only_backends_refuse_lifecycle():
+    """A backend that only declares Capabilities cannot provision/exec."""
+    for backend in (declared_only("rjob-rlaunch"), declared_only("apptainer-slurm"), declared_only("k8s")):
+        assert backend.capabilities().name
+        assert backend_supports(backend, "capabilities") is True
+        assert backend_supports(backend, "lifecycle") is False
+        assert backend.supports("provision") is False
+
+
+def test_local_and_docker_support_lifecycle(tmp_path: Path):
+    local = _local(tmp_path)
+    assert local.supports("lifecycle") is True
+    # detect=False avoids probing the host docker binary in unit tests.
+    docker = DockerSiblingBackend(detect=False, docker_bin=["docker"])
+    assert docker.supports("lifecycle") is True
+
+
+def test_local_plan_compiles(tmp_path: Path):
+    plan = compile_cycle_plan(
+        LogicalCycleIntent(preferred_medium="local"),
+        [_local(tmp_path)],
+    )
+    assert plan.backend_id == "local-process"
+    assert plan.medium == ExecutionMedium.LOCAL.value
+    assert plan.kinds() == [
+        "open_work",
+        "execute_harness",
+        "observe_checks",
+        "reflect_improve",
+        "persist_cycle",
+    ]
+    # Same-medium fusion markers on consecutive compute steps.
+    assert plan.steps[0].fused_with_previous is False
+    assert plan.steps[1].fused_with_previous is True
+    assert plan.steps[2].fused_with_previous is True
+    # Persist is host workplace, not the lease backend.
+    assert plan.steps[-1].kind == PlanStepKind.PERSIST_CYCLE
+    assert plan.steps[-1].medium == ExecutionMedium.HOST.value
+    assert plan.steps[-1].artifact_ref == "workplace://.rsi/cycles.jsonl"
+    assert all(s.backend_id == "local-process" for s in plan.steps if s.kind != PlanStepKind.PERSIST_CYCLE)
+
+
+def test_docker_plan_when_docker_sibling(tmp_path: Path):
+    docker = DockerSiblingBackend(detect=False, docker_bin=["docker"])
+    plan = compile_cycle_plan(
+        LogicalCycleIntent(preferred_medium="docker", image="multivac-rsi-agent-runner:full"),
+        [docker],
+    )
+    assert plan.backend_id == "docker-sibling"
+    assert plan.medium == ExecutionMedium.DOCKER.value
+    assert "open_work" in plan.kinds()
+    assert plan.steps[0].meta.get("image") == "multivac-rsi-agent-runner:full"
+
+
+def test_refuse_rjob_when_backend_cannot_run(tmp_path: Path):
+    with pytest.raises(MediumUnsupportedError) as ei:
+        compile_cycle_plan(
+            LogicalCycleIntent(preferred_medium="rjob"),
+            [declared_only("rjob-rlaunch"), _local(tmp_path)],
+        )
+    err = ei.value
+    assert err.requested == "rjob-rlaunch"
+    assert "lifecycle" in err.reason
+    # Must not have silently chosen local.
+    assert "local-process" not in str(err).split("unsupported:")[0]
+
+
+def test_no_silent_downgrade_docker_to_local(tmp_path: Path):
+    """Preferred docker with only local available → refuse, not swap."""
+    with pytest.raises(MediumUnsupportedError) as ei:
+        compile_cycle_plan(
+            LogicalCycleIntent(preferred_medium="docker"),
+            [_local(tmp_path)],
+        )
+    assert ei.value.requested == ExecutionMedium.DOCKER.value
+    assert "not among available" in ei.value.reason
+
+
+def test_opt_in_fallback_allows_substitution(tmp_path: Path):
+    plan = compile_cycle_plan(
+        LogicalCycleIntent(preferred_medium="rjob"),
+        [declared_only("rjob-rlaunch"), _local(tmp_path)],
+        allow_fallback=True,
+    )
+    assert plan.backend_id == "local-process"
+
+
+def test_network_requirement_refused(tmp_path: Path):
+    """Local only offers OPEN; NONE must refuse clearly."""
+    with pytest.raises(MediumUnsupportedError) as ei:
+        compile_cycle_plan(
+            LogicalCycleIntent(preferred_medium="local", network=NetworkMode.NONE),
+            [_local(tmp_path)],
+        )
+    assert "network" in " ".join(ei.value.details)
+
+
+def test_cross_medium_observe_inserts_transfer(tmp_path: Path):
+    local = _local(tmp_path)
+    docker = DockerSiblingBackend(detect=False, docker_bin=["docker"])
+    plan = compile_cycle_plan(
+        LogicalCycleIntent(preferred_medium="local", observe_medium="docker"),
+        [local, docker],
+    )
+    kinds = plan.kinds()
+    assert "transfer" in kinds
+    transfer = next(s for s in plan.steps if s.kind == PlanStepKind.TRANSFER)
+    assert transfer.artifact_ref == "artifact://cycle/last_execution"
+    assert transfer.medium == ExecutionMedium.DOCKER.value
+
+
+def test_human_confirm_step(tmp_path: Path):
+    plan = compile_cycle_plan(
+        LogicalCycleIntent(preferred_medium="local", human_confirm=True),
+        [_local(tmp_path)],
+    )
+    assert plan.steps[0].kind == PlanStepKind.HUMAN_CONFIRM
+    assert plan.steps[0].medium == ExecutionMedium.HUMAN.value
+
+
+
+
+def test_refuse_declared_only_slurm_and_k8s(tmp_path: Path):
+    for medium, backend in (
+        ("apptainer-slurm", declared_only("apptainer-slurm")),
+        ("k8s", declared_only("k8s")),
+    ):
+        with pytest.raises(MediumUnsupportedError) as ei:
+            compile_cycle_plan(LogicalCycleIntent(preferred_medium=medium), [backend, _local(tmp_path)])
+        assert "lifecycle" in ei.value.reason

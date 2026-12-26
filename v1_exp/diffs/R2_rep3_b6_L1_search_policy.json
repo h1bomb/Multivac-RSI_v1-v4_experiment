@@ -1,0 +1,32 @@
+{
+  "review_policy_hash": "1a18868da5d4f406",
+  "old": {
+    "version": 1,
+    "focus_mode": "corner_exit_and_apex_speed_tuning",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m",
+    "diagnostic_priority": "slow_corner_analysis_and_offtrack_prevention",
+    "risk_posture": "measured_with_strict_track_bounds",
+    "rollback_rule": "revert_if_any_dnf_or_offtrack",
+    "directives": "The last two hypotheses repeat the same maximum-speed adjustment. Test a distinct, small change to curvature-based speed reduction or corner-exit acceleration from the current best driver. Compare aggregate mean penalty, retain changes only when it improves, a"
+  },
+  "new": {
+    "version": 2,
+    "focus_mode": "slow_corner_apex_and_exit_speed",
+    "parent_selection": "strict_best_so_far_by_aggregate_mean_penalty",
+    "lookahead_strategy": "compare_near_and_mid_curvature_10m_60m_for_slow_corners",
+    "diagnostic_priority": "inspect_recent_lap_times_dnfs_and_slowest_corners",
+    "risk_posture": "measured_exploration_with_strict_track_bounds",
+    "rollback_rule": "revert_if_any_dnf_or_offtrack_or_aggregate_mean_penalty_does_not_improve",
+    "directives": "Recent attempts all finished without off-track time, while aggregate mean penalty improved gradually to 96.22s and the latest attempt reached a plateau. Compare recent lap times and identify the slowest corners. From the best eligible driver, test one distinct"
+  },
+  "changed": [
+    "focus_mode",
+    "parent_selection",
+    "lookahead_strategy",
+    "diagnostic_priority",
+    "risk_posture",
+    "rollback_rule",
+    "directives"
+  ]
+}

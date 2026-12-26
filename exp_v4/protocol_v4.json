@@ -1,0 +1,76 @@
+{
+  "version": "v4",
+  "created_utc8": "2026-12-26",
+  "simulator": "/tmp/ep5_part2_video/exp_v4/sim_v3.mjs",
+  "baseline_driver": "/tmp/ep5_part2_video/exp_v4/baseline_driver.rs",
+  "model_cli": "codex exec --skip-git-repo-check -",
+  "train_tracks": [
+    "A_oval",
+    "B_hairpin",
+    "C_scurves"
+  ],
+  "train_seeds": [
+    1,
+    2
+  ],
+  "synthetic_stress_tracks": [
+    "S_tight_B",
+    "S_tight_C"
+  ],
+  "synthetic_stress_seeds": [
+    1,
+    2
+  ],
+  "synthetic_stress_derivation": {
+    "S_tight_B": "B_hairpin control points uniformly scaled by 0.46x, halfWidth=8.0m (maxCurv=0.1653 rad/m)",
+    "S_tight_C": "C_scurves control points uniformly scaled by 0.58x, halfWidth=7.8m (maxCurv=0.1704 rad/m)",
+    "holdout_contact": "ZERO contact with D_complex, E_chicane, or F_varhairpin"
+  },
+  "acceptance_gate": {
+    "train_finish_required": "6/6",
+    "stress_finish_required": "4/4",
+    "stress_offtrack_max_s": 0,
+    "improvement_criterion": "strictly lower train_mean_pen_s (or higher min_stress_margin_m on tie)"
+  },
+  "holdout_primary_tracks": [
+    "E_chicane",
+    "F_varhairpin"
+  ],
+  "holdout_primary_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "holdout_secondary_tracks": [
+    "D_complex"
+  ],
+  "holdout_secondary_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "rounds_per_run": 36,
+  "v4_targeted_fixes": [
+    "Extended horizon from 24 to 36 rounds across all arms so L2 has genuine post-plateau headroom",
+    "Relaxed L2 stress-margin safety trigger from 1.0m to 0.35m (margin >= 0.35m with 0 off-track is SAFE; only intervene for safety if stress_margin < 0.35m or >= 2 stress rejects in last 3 rounds)",
+    "Strict non-interruption of healthy gains: L2 MUST pass if best-train gain >= 0.30s over last 3 rounds (or >= 0.15s in latest round when train < 45s) and stress_margin >= 0.35m",
+    "True meta-breakthrough on L1 plateau: after round 12, 4 consecutive rounds with < 0.25s total gain triggers ONE L2 meta-breakthrough (16 sweeps, archive_diverse/physics_first, never downgrading to precision_finetune while train > 26s), with >= 6 round cooldown",
+    "Enabled L2 harness rollback when a recent L1 commit underperforms prior harness over 3 rounds"
+  ],
+  "arms": {
+    "R0": "Frozen baseline_driver.rs",
+    "R1": "Single-layer L0 only (fixed initial harness + synthetic stress gate & telemetry, 36 rounds)",
+    "R2": "Two-layer L1->L0 (identical to v3 L1->L0 except 36 rounds)",
+    "R3": "Three-layer L2->L1->L0 (v4 relaxed-threshold non-interrupting L2 with post-plateau meta-breakthrough & rollback, 36 rounds)"
+  },
+  "fairness_invariants": [
+    "Identical baseline_driver.rs, sim_v3.mjs, train_tracks, synthetic_stress_tracks, acceptance gate, stress-margin telemetry, and initial L0 harness across R1/R2/R3",
+    "Identical initial L1 harness and initial L1 meta config across R2/R3",
+    "Zero physics formula or holdout leakage in any initial prompt or telemetry",
+    "Strict holdout isolation: E_chicane, F_varhairpin, D_complex never evaluated during optimization"
+  ]
+}

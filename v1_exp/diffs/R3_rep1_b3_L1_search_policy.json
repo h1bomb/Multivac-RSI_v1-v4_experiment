@@ -1,0 +1,32 @@
+{
+  "review_policy_hash": "075128b7ac967653",
+  "old": {
+    "version": 0,
+    "focus_mode": "incremental_gain_tuning",
+    "parent_selection": "strict_best_so_far",
+    "lookahead_strategy": "near_mid_max_curvature_10m_60m",
+    "diagnostic_priority": "offtrack_prevention_first",
+    "risk_posture": "conservative_centerline",
+    "rollback_rule": "revert_if_any_dnf",
+    "directives": "Make small, safe improvements to speed and steering stability from the current best driver."
+  },
+  "new": {
+    "version": 1,
+    "focus_mode": "targeted_bottleneck_exploration",
+    "parent_selection": "strict_best_valid_so_far",
+    "lookahead_strategy": "evaluate_corner_exit_and_lookahead_sensitivity",
+    "diagnostic_priority": "compare_lap_penalties_finish_rate_and_offtrack_time",
+    "risk_posture": "controlled_exploration_within_track_bounds",
+    "rollback_rule": "retain_best_valid_baseline_and_revert_unsafe_or_slower_changes",
+    "directives": "Treat attempt 2 as a compilation failure, not simulator evidence; diagnose its cause before any retry. Attempts 1 and 3 finished all laps with zero off-track time but showed no gain, and attempt 3 repeated attempt 2's hypothesis. Stop making near-identical cur"
+  },
+  "changed": [
+    "focus_mode",
+    "parent_selection",
+    "lookahead_strategy",
+    "diagnostic_priority",
+    "risk_posture",
+    "rollback_rule",
+    "directives"
+  ]
+}

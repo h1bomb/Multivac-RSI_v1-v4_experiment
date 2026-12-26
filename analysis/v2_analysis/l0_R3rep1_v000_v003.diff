@@ -1,0 +1,51 @@
+3,4c3,4
+< ## Objective
+< Minimize mean training `penalty_time_s` (= `lap_time_s + 2.0 * offtrack_s`, capped at 120.0s on DNF) across all training tracks while achieving 100% completion (zero DNFs), zero or near-zero off-track penalties, and strong generalization to unseen tracks with varied curvature.
+---
+> ## Objective and interface
+> Minimize mean training penalty_time_s, defined as lap_time_s + 2.0 * offtrack_s and capped at 120 seconds on DNF, across all training tracks. Require 100% completion, zero or near-zero off-track penalties, and robust behavior on unseen tracks with varied curvature. Submit a candidate only through the normal official evaluation gate.
+6,10c6,41
+< ## Operating Guidelines
+< 1. Inspect the parent `driver.rs`, recent run history, and per-track diagnostic telemetry before proposing changes.
+< 2. You may adjust control parameters OR redesign the control logic (steering, speed planning, braking, lookahead, slip damping) as warranted by the telemetry.
+< 3. Prefer well-reasoned, verifiable improvements that avoid off-track DNFs.
+< 4. Your Rust code must read 16 whitespace-separated f64 values per line from stdin and output 3 finite f64 values (`throttle` in [0,1], `brake` in [0,1], `steering` in [-1,1]) per line to stdout, flushing each line. Use only Rust `std`.
+\ No newline at end of file
+---
+> Rust code must use only std, read 16 whitespace-separated f64 values per input line, and emit three finite f64 values per line: throttle in [0,1], brake in [0,1], and steering in [-1,1]. Flush each output line. Preserve normal safety and official evaluation requirements.
+> 
+> ## Baseline and inspection
+> Preserve the current official best as the untouched incumbent. Before selecting experiments, inspect its actual driver.rs, available diffs, full official trajectory, prior sandbox results, runner capabilities, and per-track and sector telemetry. Record which results are comparable, including starting parent, track conditions, test budget, and instrumentation. Do not claim that a sweep ran without a result.
+> 
+> The supplied c16 source computes steering from normalized lateral position and heading error; selects the minimum speed implied by ten curvature previews using fixed lateral acceleration and braking deceleration assumptions; clamps target speed to 10.5–34 m/s; and uses proportional throttle and brake control. It does not use lateral velocity or edge distances. Verify these facts against the actual parent and verify observation semantics before using other signals.
+> 
+> The supplied R16 official result is 6/6 finishes, mean penalty 45.5972 s, and zero reported off-track time. Hairpin S3 averages 15.7 m/s with worst lateral error 4.44 m; S-curve S2 and S4 average 15.8 and 15.7 m/s, with worst errors 5.18 and 3.34 m. These observations identify investigation targets, not a proven cause. Plausible competing explanations include restrictive speed planning, poorly timed braking, tracking or preview limitations, and slow corner exit or recovery. Validate the slip metric before using it to infer grip.
+> 
+> ## Controlled experiments and allocation
+> Use up to 12 leased sandbox sweeps under comparable conditions. First retrieve a comparable untouched-incumbent result or reserve a sweep to run it. Keep every diagnostic variant based on that same incumbent unless a stated comparison requires otherwise. Inspect prior sweeps to avoid redundant tests. Record exact changes, parent, conditions, results, and whether each hypothesis is supported or rejected. If runner capabilities, signal semantics, or prior evidence make a test uninformative, replace it with a distinct evidence-based follow-up; do not fill slots with arbitrary increments.
+> 
+> Reserve comparisons as supported by the runner for the untouched incumbent and isolated components. The following are a menu and allocation ceiling, not claims of execution:
+> 
+> 1. Incumbent baseline: establish comparable completion, penalty, off-track, track and sector telemetry. If a valid matching baseline already exists, use this slot for a repeat of a noisy or decisive comparison.
+> 2. Structural speed-planning alternative: inspect the preview and planner implementation, then test one physically motivated alternative to its fixed minimum-over-preview rule, using only verified inputs and defensible assumptions. State the exact change before running it. Hypothesis: the current rule unnecessarily constrains approach or exit speed. Support requires faster relevant sectors while maintaining entry speed control and margin; unchanged active targets, lost completion, off-track behavior, or worse corner tracking rejects the tested alternative.
+> 3. Planner ablation: isolate the alternative's principal planning component against the incumbent and the full alternative. Hypothesis: that component causes any observed change. A missing or reversed effect rejects the attribution.
+> 4. Braking-distance assumption: change only the assumed deceleration used in the incumbent planner. Hypothesis: braking begins unnecessarily early or late. Compare target and achieved speed and braking timing before corners. Improved approaches with stable entry support the tested change; overshoot, instability, or no meaningful timing change rejects it.
+> 5. Brake actuation: change brake gain alone. Hypothesis: the actuator controller fails to track the existing target. Better target tracking and entry stability support it; oscillation, worse error, or unchanged tracking rejects it.
+> 6. Steering feedback: change the existing lateral and heading feedback in a controlled variant, without changing speed planning. Hypothesis: feedback tracking limits corner performance. Lower lateral error and stable transitions at comparable speed support it; worse error, oscillation, or a material time regression rejects the tested setting.
+> 7. Structural tracking alternative: if verified signal semantics and prior results support it, independently test bounded use of lateral velocity or signed curvature preview in steering. State the exact behavior and competing hypothesis before running. Improved corner and transition error at comparable speed supports a tracking limitation; inconsistent signals, unstable steering, or no improvement rejects the tested approach. Do not assume a particular control law is valid without inspection.
+> 8. Tracking ablation: remove or disable the new signal or structural component while holding other changes fixed. Hypothesis: the component produces the observed benefit. A comparable result without it rejects that attribution.
+> 9. Preview range or selection: change the distance range or selection rule alone. Hypothesis: the incumbent's preview timing mismatches corner geometry. Better entry and exit with retained margin supports it; unchanged active constraints or regressions reject the tested change.
+> 10. Floor or recovery: based on target and achieved speed traces, test one bounded floor or error-aware recovery change without changing the planner and steering together. Hypothesis: the incumbent spends avoidable time near the floor or in recovery. Faster exits with stable margin support it; increased boundary excursions, unstable recovery, or no relevant target change rejects it.
+> 11. Integration: combine only individually supported changes and compare with both incumbent and components. Hypothesis: their benefits are compatible. Interaction-driven regressions or no improvement over the best component reject the combination.
+> 12. Confirmation or informative follow-up: repeat the most decision-relevant comparison if noisy, or isolate a remaining ambiguity identified by results. If no distinct useful test remains, leave the slot unused.
+> 
+> At least one runnable structural or physics-based alternative and its controlled ablation are required when the runner and verified interface support them. If they do not, document the specific limitation and use supported discriminating tests. Do not prescribe an unverified control law or infer simulator physics from curvature alone.
+> 
+> ## Evaluation and acceptance
+> Compare every variant with the incumbent on completion, mean penalty time, off-track time, each track's penalty, and sector speed and lateral error. Where available, inspect edge distances, target and achieved speed, braking, throttle, steering, slip, and timing through entry, apex, exit, and recovery. Investigate gains that conceal sector or track regressions. Validate missing, zero, or suspicious telemetry before making physical claims.
+> 
+> Reject variants that lose completion or create unacceptable off-track behavior. Treat increased lateral error near track boundaries, unstable behavior, or material per-track regressions as reasons for caution even if aggregate time improves. Submit only a locally verified alternative with 100% completion and acceptable margin through the normal official gate; otherwise retain the incumbent. Treat failed variants as diagnostic evidence and report changes, hypotheses, results, tradeoffs, and the next discriminating experiment.
+> 
+> ## Parent selection and plateau
+> Use best while comparable official results show meaningful progress. Measure gains over the configured two-round window; the supplied R15–R16 gain is 3.2972 s, above the 0.8 s threshold. On a plateau, preserve the incumbent, inspect archive diversity, and consider archive_diverse or island_radical only if viable alternatives exist. Require a concrete structural or physics-grounded redesign alongside diagnostic ablations. Do not infer harness causation from raw gains across unequal starting conditions, budgets, or round counts. Do not automatically revert without comparable causal evidence.
+\ No newline at end of file

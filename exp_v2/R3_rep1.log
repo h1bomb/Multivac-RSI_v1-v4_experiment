@@ -1,0 +1,34 @@
+[R3_rep1] Initialized baseline train_pen=101.05s (6/6)
+[R3_rep1] R1/24 (v000) fin=6/6 pen=99.7222s best=99.7222s (+gain=1.3278s) sweep=0 tok=3687 t=16.72s
+[R3_rep1] R2/24 (v000) fin=6/6 pen=97.3361s best=97.3361s (+gain=2.3861s) sweep=0 tok=3534 t=15.34s
+[R3_rep1] R3/24 (v000) fin=6/6 pen=95.0222s best=95.0222s (+gain=2.3139s) sweep=0 tok=3552 t=41.2s
+[R3_rep1] R4/24 (v000) fin=6/6 pen=92.8111s best=92.8111s (+gain=2.2111s) sweep=0 tok=3603 t=13.35s
+[R3_rep1] R5/24 (v000) fin=6/6 pen=90.6722s best=90.6722s (+gain=2.1389s) sweep=0 tok=3706 t=44.71s
+[R3_rep1] R6/24 (v000) fin=6/6 pen=88.5778s best=88.5778s (+gain=2.0944s) sweep=0 tok=3676 t=14.75s
+[R3_rep1] R6 L1 COMMIT -> v001 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":6,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":24} | Six successive floor increases improved mean penalty time, but the controller still drives nearly ev
+[R3_rep1] R7/24 (v001) fin=6/6 pen=64.9611s best=64.9611s (+gain=23.6167s) sweep=6 tok=5144 t=54.71s
+[R3_rep1] R8/24 (v001) fin=6/6 pen=62.0278s best=62.0278s (+gain=2.9333s) sweep=6 tok=5162 t=53.08s
+[R3_rep1] R8 L2 COMMIT -> m001 cfg={"stagnation_window":2,"min_gain_threshold_s":0.8,"auto_revert_enabled":false,"auto_revert_window":3,"require_radical_on_plateau":true} reinvokeL1=true | v001 is outperforming v000: it reduced mean penalty time by 26.55 s in two rounds versus 12.47 s in 
+[R3_rep1] R8 L1 COMMIT -> v002 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":8,"mutation_mode":"ablation_guided","include_full_history":true,"max_history_rows":24} | The incumbent improved by 2.93 seconds in Round 8 and completes all runs without reported off-track 
+[R3_rep1] R9/24 (v002) fin=6/6 pen=57.4667s best=57.4667s (+gain=4.5611s) sweep=8 tok=6122 t=29.58s
+[R3_rep1] R10/24 (v002) fin=6/6 pen=54.0639s best=54.0639s (+gain=3.4028s) sweep=8 tok=6228 t=48.94s
+[R3_rep1] R11/24 (v002) fin=6/6 pen=52.125s best=52.125s (+gain=1.9389s) sweep=8 tok=6267 t=29s
+[R3_rep1] R12/24 (v002) fin=6/6 pen=50.6833s best=50.6833s (+gain=1.4417s) sweep=8 tok=6484 t=29.39s
+[R3_rep1] R13/24 (v002) fin=6/6 pen=49.7361s best=49.7361s (+gain=0.9472s) sweep=8 tok=6420 t=41.73s
+[R3_rep1] R14/24 (v002) fin=6/6 pen=48.8944s best=48.8944s (+gain=0.8417s) sweep=8 tok=6615 t=30.1s
+[R3_rep1] R14 L1 pass | Retain v002. Comparable official mean penalty time improved from 50.6833 s at R12 to 48.8944 s at R1
+[R3_rep1] R15/24 (v002) fin=6/6 pen=47.3944s best=47.3944s (+gain=1.5s) sweep=8 tok=6579 t=28.03s
+[R3_rep1] R16/24 (v002) fin=6/6 pen=45.5972s best=45.5972s (+gain=1.7972s) sweep=8 tok=6715 t=29.81s
+[R3_rep1] R16 L2 COMMIT -> m002 cfg={"stagnation_window":2,"min_gain_threshold_s":0.8,"auto_revert_enabled":false,"auto_revert_window":3,"require_radical_on_plateau":true} reinvokeL1=true | L0 improved by 3.2972 s over the last two rounds, so the configured plateau threshold is not met. Al
+[R3_rep1] R16 L1 COMMIT -> v003 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":12,"mutation_mode":"ablation_guided","include_full_history":true,"max_history_rows":24} | The supplied c16 controller uses a fixed curvature-derived speed limit and assumed braking decelerat
+[R3_rep1] R17/24 (v003) fin=6/6 pen=44.1889s best=44.1889s (+gain=1.4083s) sweep=10 tok=13773 t=35.07s
+[R3_rep1] R18/24 (v003) fin=6/6 pen=43.0556s best=43.0556s (+gain=1.1333s) sweep=10 tok=11063 t=41.09s
+[R3_rep1] R19/24 (v003) fin=6/6 pen=41.3333s best=41.3333s (+gain=1.7223s) sweep=11 tok=7830 t=40.53s
+[R3_rep1] R20/24 (v003) fin=6/6 pen=40.3889s best=40.3889s (+gain=0.9444s) sweep=12 tok=12865 t=49.42s
+[R3_rep1] R21/24 (v003) fin=6/6 pen=39.9611s best=39.9611s (+gain=0.4278s) sweep=12 tok=12397 t=42.06s
+[R3_rep1] R22/24 (v003) fin=6/6 pen=39.4222s best=39.4222s (+gain=0.5389s) sweep=12 tok=12811 t=40.51s
+[R3_rep1] R22 L1 pass | Retain v003. The comparable official best improved from 40.3889 s at R20 to 39.4222 s at R22, a 0.96
+[R3_rep1] R23/24 (v003) fin=6/6 pen=39.0917s best=39.0917s (+gain=0.3305s) sweep=11 tok=11825 t=45.51s
+[R3_rep1] R24/24 (v003) fin=6/6 pen=38.6528s best=38.6528s (+gain=0.4389s) sweep=12 tok=10537 t=36.59s
+[R3_rep1] Evaluating best candidate (c24, train=38.6528s) on BLIND HOLDOUTS...
+[R3_rep1] DONE! best=c24 | train=38.6528s | HOLDOUT_PRIMARY(E+F): fin=0/10, mean_pen=120s | HOLDOUT_SEC(D): fin=5/5, mean_pen=58.7833s | tokens=220807 wall=1128.47s

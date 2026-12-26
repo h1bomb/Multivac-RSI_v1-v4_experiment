@@ -1,0 +1,14 @@
+{
+  "driver": {
+    "kind": "openai_compatible",
+    "base_url": "{site:llm_gateway}",
+    "model": "gemini-3.8-flash",
+    "api_key_env": "RSI_DRIVER_KEY",
+    "timeout_s": 7200,
+    "api_protocol": "chat_completions",
+    "output_limit_parameter": "max_tokens"
+  },
+  "env": {
+    "RSI_MAX_TOKENS": "65536"
+  }
+}

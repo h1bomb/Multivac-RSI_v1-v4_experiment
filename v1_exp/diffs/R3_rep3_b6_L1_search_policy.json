@@ -1,0 +1,29 @@
+{
+  "review_policy_hash": "c6071fcb912bc9ec",
+  "old": {
+    "version": 1,
+    "focus_mode": "localized_corner_gain_tuning",
+    "parent_selection": "best_finish_and_bounds_compliant",
+    "lookahead_strategy": "compare_near_mid_far_curvature_and_localized_sector_evidence",
+    "diagnostic_priority": "identify_measured_slow_corners_while_preserving_track_bounds",
+    "risk_posture": "bounded_exploration_strict_track_limits",
+    "rollback_rule": "revert_on_any_dnf_or_track_bound_violation; otherwise compare_mean_penalty_and_per_lap_variability_against_parent",
+    "directives": "Continue from the best compliant driver. Attempts c1 through c3 repeated the same maximum-speed hypothesis, so do not repeat it without distinct evidence or a new mechanism. Compare each candidate with its parent using mean penalty, per-lap variability, finish"
+  },
+  "new": {
+    "version": 2,
+    "focus_mode": "measured_bounded_mechanism_exploration",
+    "parent_selection": "best_finish_and_bounds_compliant",
+    "lookahead_strategy": "compare_near_mid_far_curvature_and_localized_sector_evidence",
+    "diagnostic_priority": "identify_measured_sources_of_lost_time_and_parent_relative_variability",
+    "risk_posture": "bounded_exploration_strict_track_limits",
+    "rollback_rule": "revert_on_any_dnf_or_track_bound_violation; otherwise compare_mean_penalty_and_per_lap_variability_against_actual_parent",
+    "directives": "Continue from the best compliant driver. Attempts c4 through c6 all relax curvature-based speed limits, with marginal aggregate improvements; do not repeat that mechanism without parent-relative or localized evidence. Inspect available corner, sector, speed, b"
+  },
+  "changed": [
+    "focus_mode",
+    "diagnostic_priority",
+    "rollback_rule",
+    "directives"
+  ]
+}

@@ -1,0 +1,30 @@
+[R2_rep2] Initialized baseline train_pen=101.05s (6/6), stress=4/4 off=0s margin=1.572m
+[R2_rep2] R1/24 (v000) train=6/6/100.7722s stress=PASS(4/4,off=0s,m=1.565m) best=100.7722s (+gain=0.2778s) sweep=0 tok=4710 t=18.07s
+[R2_rep2] R2/24 (v000) train=6/6/94.3445s stress=PASS(4/4,off=0s,m=1.565m) best=94.3445s (+gain=6.4277s) sweep=0 tok=4838 t=24.61s
+[R2_rep2] R3/24 (v000) train=6/6/91.125s stress=PASS(4/4,off=0s,m=1.565m) best=91.125s (+gain=3.2195s) sweep=0 tok=4853 t=34.8s
+[R2_rep2] R4/24 (v000) train=6/6/88.5444s stress=PASS(4/4,off=0s,m=1.565m) best=88.5444s (+gain=2.5806s) sweep=0 tok=4908 t=58.25s
+[R2_rep2] R5/24 (v000) train=6/6/86.0417s stress=PASS(4/4,off=0s,m=1.565m) best=86.0417s (+gain=2.5027s) sweep=0 tok=4971 t=18.02s
+[R2_rep2] R6/24 (v000) train=6/6/83.65s stress=PASS(4/4,off=0s,m=1.565m) best=83.65s (+gain=2.3917s) sweep=0 tok=5098 t=43.44s
+[R2_rep2] R6 L1 COMMIT -> v001 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":12,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":12} | Although training time improved by 17.40s over six rounds, the controller remains dominated by a wid
+[R2_rep2] R7/24 (v001) train=6/6/55.8056s stress=PASS(4/4,off=0s,m=1.369m) best=55.8056s (+gain=27.8444s) sweep=12 tok=6713 t=58.25s
+[R2_rep2] R8/24 (v001) train=6/6/52.5028s stress=PASS(4/4,off=0s,m=0.336m) best=52.5028s (+gain=3.3028s) sweep=12 tok=6550 t=34.54s
+[R2_rep2] R9/24 (v001) train=6/6/51.3056s stress=PASS(4/4,off=0s,m=3.145m) best=51.3056s (+gain=1.1972s) sweep=12 tok=6421 t=32.28s
+[R2_rep2] R10/24 (v001) train=6/6/47.1778s stress=PASS(4/4,off=0s,m=2.695m) best=47.1778s (+gain=4.1278s) sweep=12 tok=6364 t=29.82s
+[R2_rep2] R11/24 (v001) train=6/6/44.2667s stress=PASS(4/4,off=0s,m=1.739m) best=44.2667s (+gain=2.9111s) sweep=11 tok=6457 t=31.39s
+[R2_rep2] R12/24 (v001) train=6/6/41.35s stress=PASS(4/4,off=0s,m=1.252m) best=41.35s (+gain=2.9167s) sweep=11 tok=6529 t=28.64s
+[R2_rep2] R12 L1 pass | v001 has an active 12-variant sweep budget and a physics-first redesign. Training time improved from
+[R2_rep2] R13/24 (v001) train=6/6/39.9s stress=PASS(4/4,off=0s,m=0.82m) best=39.9s (+gain=1.45s) sweep=12 tok=6592 t=28.6s
+[R2_rep2] R14/24 (v001) train=6/6/39.1555s stress=PASS(4/4,off=0s,m=0.539m) best=39.1555s (+gain=0.7445s) sweep=12 tok=6752 t=41.96s
+[R2_rep2] R15/24 (v001) train=6/6/38.85s stress=PASS(4/4,off=0s,m=2.517m) best=38.85s (+gain=0.3055s) sweep=12 tok=6593 t=46.35s
+[R2_rep2] R16/24 (v001) train=6/6/37.4861s stress=PASS(4/4,off=0s,m=2.22m) best=37.4861s (+gain=1.3639s) sweep=12 tok=6842 t=53.9s
+[R2_rep2] R17/24 (v001) train=6/6/36.575s stress=PASS(4/4,off=0s,m=1.334m) best=36.575s (+gain=0.9111s) sweep=12 tok=6994 t=30.93s
+[R2_rep2] R18/24 (v001) train=6/6/35.8083s stress=PASS(4/4,off=0s,m=1.046m) best=35.8083s (+gain=0.7667s) sweep=11 tok=7081 t=31.43s
+[R2_rep2] R18 L1 pass | v001 is actively using 11–12 sandbox sweeps per round and has redesigned speed planning around curva
+[R2_rep2] R19/24 (v001) train=6/6/35.1722s stress=PASS(4/4,off=0s,m=0.319m) best=35.1722s (+gain=0.6361s) sweep=12 tok=7101 t=29.42s
+[R2_rep2] R20/24 (v001) train=6/6/34.9278s stress=PASS(4/4,off=0s,m=1.736m) best=34.9278s (+gain=0.2444s) sweep=9 tok=7116 t=28.98s
+[R2_rep2] R21/24 (v001) train=6/6/34.0444s stress=PASS(4/4,off=0s,m=0.503m) best=34.0444s (+gain=0.8834s) sweep=10 tok=7312 t=29.55s
+[R2_rep2] R22/24 (v001) train=6/6/33.6139s stress=PASS(4/4,off=0s,m=1.275m) best=33.6139s (+gain=0.4305s) sweep=12 tok=7352 t=29.17s
+[R2_rep2] R23/24 (v001) train=6/6/33.1166s stress=PASS(4/4,off=0s,m=1.275m) best=33.1166s (+gain=0.4973s) sweep=12 tok=7575 t=30.67s
+[R2_rep2] R24/24 (v001) train=6/6/32.4833s stress=PASS(4/4,off=0s,m=1.536m) best=32.4833s (+gain=0.6333s) sweep=12 tok=7580 t=29.05s
+[R2_rep2] Evaluating best accepted candidate (c24, train=32.4833s, stress_margin=1.536m) on BLIND HOLDOUTS...
+[R2_rep2] DONE! best=c24 | train=32.4833s | stress_margin=1.536m | HOLDOUT_PRIMARY(E+F): fin=10/10, mean_pen=43.9417s | HOLDOUT_SEC(D): fin=5/5, mean_pen=47.3833s | stress_rejects=0 tokens=173254 wall=938.16s

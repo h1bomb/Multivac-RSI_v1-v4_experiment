@@ -1,0 +1,25 @@
+{
+  "old": {
+    "version": 1,
+    "diagnosis_lens": "Inspect compilation failures, lap-time and penalty distributions, finish rates, off-track time, and parameter sensitivity across recent attempts.",
+    "anti_repetition_rule": "Flag repeated hypotheses and near-identical parameter changes, including retries after compilation failures; require a distinct, evidence-backed next test when progress plateaus.",
+    "evidence_focus": "Compare valid runs against the current best using per-lap penalties, finish rate, off-track time, and changes in performance; treat compilation failures separately from simulator results.",
+    "exploration_bias": "After a plateau, favor targeted exploration of a different plausible performance bottleneck or parameter, while retaining the best valid driver as the baseline.",
+    "meta_directives": "Keep adjustments focused on improving lap performance while staying strictly inside track bounds. Diagnose compilation failures before retrying, and use controlled changes that make their effects distinguishable."
+  },
+  "new": {
+    "version": 2,
+    "diagnosis_lens": "Inspect compilation failures separately from valid simulator runs. Compare lap times and penalties, finish rates, off-track time, and parameter sensitivity against the current best. Examine whether gains are diminishing across the sequence of lookahead changes",
+    "anti_repetition_rule": "Flag repeated hypotheses and near-identical parameter changes, including retries after compilation failures. Allow a focused follow-up when evidence supports it, but require a distinct, evidence-backed test when gains diminish or progress plateaus.",
+    "evidence_focus": "Compare each valid run against the current best using per-lap penalties, finish rate, off-track time, and performance changes. Distinguish measured improvements from the ledger's gain flag, and investigate discrepancies before choosing a baseline. Treat compil",
+    "exploration_bias": "Retain the best validated driver as the baseline. When successive changes to the same mechanism show diminishing returns, consider a controlled test of a different plausible performance bottleneck or parameter, using available evidence to choose it.",
+    "meta_directives": "Keep adjustments focused on improving lap performance while staying strictly inside track bounds. Diagnose compilation failures before retrying. Change one interpretable factor at a time, state the expected effect, and compare the result with the best valid ba"
+  },
+  "changed": [
+    "diagnosis_lens",
+    "anti_repetition_rule",
+    "evidence_focus",
+    "exploration_bias",
+    "meta_directives"
+  ]
+}

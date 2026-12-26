@@ -1,0 +1,5 @@
+{
+  "placement": {
+    "avoid_nodes": "{site:rjob_avoid_nodes}"
+  }
+}

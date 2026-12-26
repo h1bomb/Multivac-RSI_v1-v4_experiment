@@ -1,0 +1,461 @@
+{
+  "completed": true,
+  "finished_utc8": "2026/12/26 11:20:08",
+  "total_wall_s": 409.8,
+  "replay_determinism_check": "18/18",
+  "holdout_commitment_sha256": "6d1eceec63e194ed",
+  "R0_baseline": {
+    "train_fin": "6/6",
+    "train_mean_penalty_s": 97.72,
+    "holdout_fin": "5/10",
+    "holdout_mean_penalty_s": 117.22,
+    "holdout_per_track": {
+      "E_chicane": {
+        "fin": "5/5",
+        "mean_pen": 114.43,
+        "mean_off": 0,
+        "max_spd": 12.6,
+        "worst_lat": 5.5
+      },
+      "F_varhairpin": {
+        "fin": "0/5",
+        "mean_pen": 120,
+        "mean_off": 0,
+        "max_spd": 19.9,
+        "worst_lat": 5.59
+      }
+    }
+  },
+  "arms": {
+    "R1": {
+      "runs": 3,
+      "holdout_finished_total": "15/30",
+      "holdout_finish_rate": 0.5,
+      "holdout_mean_penalty_s": 116.41,
+      "holdout_median_penalty_s": 116.4117,
+      "holdout_min_penalty_s": 116.4117,
+      "holdout_max_penalty_s": 116.4117,
+      "holdout_mean_offtrack_s": 0,
+      "train_mean_penalty_s": 94.87,
+      "total_calls": 30,
+      "total_tokens": 73345,
+      "l0_tokens": 73345,
+      "l1_tokens": 0,
+      "l2_tokens": 0,
+      "mean_wall_s": 113.1,
+      "compile_failures": 0,
+      "plateau_boundaries": 0,
+      "post_boundary_recoveries": 0,
+      "policy_revisions_applied": 0,
+      "per_run": [
+        {
+          "run_id": "R1_rep1",
+          "arm": "R1",
+          "rep": 1,
+          "best_cand": 8,
+          "driver_sha256": "dd51c7c80c9f0fb0",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 94.8722,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 116.4117,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 112.82,
+              "mean_off": 0,
+              "max_spd": 15.3,
+              "worst_lat": 5.48
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 22.7,
+              "worst_lat": 5.58
+            }
+          },
+          "model_calls": 10,
+          "wall_s": 117.04,
+          "total_tokens": 30115,
+          "l0_tokens": 30115,
+          "l1_tokens": 0,
+          "l2_tokens": 0,
+          "compile_failures": 0,
+          "plateau_boundaries": 0,
+          "post_boundary_recoveries": 0,
+          "policy_revisions_applied": 0
+        },
+        {
+          "run_id": "R1_rep2",
+          "arm": "R1",
+          "rep": 2,
+          "best_cand": 8,
+          "driver_sha256": "2eece9058f2bc11a",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 94.8722,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 116.4117,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 112.82,
+              "mean_off": 0,
+              "max_spd": 15.3,
+              "worst_lat": 5.48
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 22.7,
+              "worst_lat": 5.58
+            }
+          },
+          "model_calls": 10,
+          "wall_s": 109.86,
+          "total_tokens": 20618,
+          "l0_tokens": 20618,
+          "l1_tokens": 0,
+          "l2_tokens": 0,
+          "compile_failures": 0,
+          "plateau_boundaries": 0,
+          "post_boundary_recoveries": 0,
+          "policy_revisions_applied": 0
+        },
+        {
+          "run_id": "R1_rep3",
+          "arm": "R1",
+          "rep": 3,
+          "best_cand": 8,
+          "driver_sha256": "b994849b3e9448a7",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 94.8722,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 116.4117,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 112.82,
+              "mean_off": 0,
+              "max_spd": 15.3,
+              "worst_lat": 5.48
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 22.7,
+              "worst_lat": 5.58
+            }
+          },
+          "model_calls": 10,
+          "wall_s": 112.36,
+          "total_tokens": 22612,
+          "l0_tokens": 22612,
+          "l1_tokens": 0,
+          "l2_tokens": 0,
+          "compile_failures": 0,
+          "plateau_boundaries": 0,
+          "post_boundary_recoveries": 0,
+          "policy_revisions_applied": 0
+        }
+      ]
+    },
+    "R2": {
+      "runs": 3,
+      "holdout_finished_total": "15/30",
+      "holdout_finish_rate": 0.5,
+      "holdout_mean_penalty_s": 116.66,
+      "holdout_median_penalty_s": 116.7683,
+      "holdout_min_penalty_s": 116.4,
+      "holdout_max_penalty_s": 116.81,
+      "holdout_mean_offtrack_s": 0,
+      "train_mean_penalty_s": 95.73,
+      "total_calls": 30,
+      "total_tokens": 80275,
+      "l0_tokens": 69780,
+      "l1_tokens": 10495,
+      "l2_tokens": 0,
+      "mean_wall_s": 124.2,
+      "compile_failures": 0,
+      "plateau_boundaries": 2,
+      "post_boundary_recoveries": 0,
+      "policy_revisions_applied": 6,
+      "per_run": [
+        {
+          "run_id": "R2_rep1",
+          "arm": "R2",
+          "rep": 1,
+          "best_cand": 8,
+          "driver_sha256": "6f2935a3c85e4c61",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 94.9528,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 116.4,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 112.8,
+              "mean_off": 0,
+              "max_spd": 15,
+              "worst_lat": 5.48
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 21.9,
+              "worst_lat": 5.59
+            }
+          },
+          "model_calls": 10,
+          "wall_s": 130.47,
+          "total_tokens": 23466,
+          "l0_tokens": 19975,
+          "l1_tokens": 3491,
+          "l2_tokens": 0,
+          "compile_failures": 0,
+          "plateau_boundaries": 0,
+          "post_boundary_recoveries": 0,
+          "policy_revisions_applied": 2
+        },
+        {
+          "run_id": "R2_rep2",
+          "arm": "R2",
+          "rep": 2,
+          "best_cand": 8,
+          "driver_sha256": "769dac4d0652e22a",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 96.1833,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 116.81,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 113.62,
+              "mean_off": 0,
+              "max_spd": 14,
+              "worst_lat": 5.46
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 21.4,
+              "worst_lat": 5.59
+            }
+          },
+          "model_calls": 10,
+          "wall_s": 123.44,
+          "total_tokens": 34903,
+          "l0_tokens": 31388,
+          "l1_tokens": 3515,
+          "l2_tokens": 0,
+          "compile_failures": 0,
+          "plateau_boundaries": 1,
+          "post_boundary_recoveries": 0,
+          "policy_revisions_applied": 2
+        },
+        {
+          "run_id": "R2_rep3",
+          "arm": "R2",
+          "rep": 3,
+          "best_cand": 8,
+          "driver_sha256": "f622922eba76f1c0",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 96.0389,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 116.7683,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 113.54,
+              "mean_off": 0,
+              "max_spd": 14.2,
+              "worst_lat": 5.49
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 21.7,
+              "worst_lat": 5.59
+            }
+          },
+          "model_calls": 10,
+          "wall_s": 118.7,
+          "total_tokens": 21906,
+          "l0_tokens": 18417,
+          "l1_tokens": 3489,
+          "l2_tokens": 0,
+          "compile_failures": 0,
+          "plateau_boundaries": 1,
+          "post_boundary_recoveries": 0,
+          "policy_revisions_applied": 2
+        }
+      ]
+    },
+    "R3": {
+      "runs": 3,
+      "holdout_finished_total": "15/30",
+      "holdout_finish_rate": 0.5,
+      "holdout_mean_penalty_s": 116.45,
+      "holdout_median_penalty_s": 116.6733,
+      "holdout_min_penalty_s": 115.7666,
+      "holdout_max_penalty_s": 116.9,
+      "holdout_mean_offtrack_s": 0,
+      "train_mean_penalty_s": 95.11,
+      "total_calls": 36,
+      "total_tokens": 93624,
+      "l0_tokens": 71775,
+      "l1_tokens": 11662,
+      "l2_tokens": 10187,
+      "mean_wall_s": 144.3,
+      "compile_failures": 1,
+      "plateau_boundaries": 3,
+      "post_boundary_recoveries": 2,
+      "policy_revisions_applied": 12,
+      "per_run": [
+        {
+          "run_id": "R3_rep1",
+          "arm": "R3",
+          "rep": 1,
+          "best_cand": 8,
+          "driver_sha256": "3ee951cc350f2703",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 93.1166,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 115.7666,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 111.53,
+              "mean_off": 0,
+              "max_spd": 15.4,
+              "worst_lat": 5.48
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 23.3,
+              "worst_lat": 5.59
+            }
+          },
+          "model_calls": 12,
+          "wall_s": 143.98,
+          "total_tokens": 26304,
+          "l0_tokens": 19052,
+          "l1_tokens": 3883,
+          "l2_tokens": 3369,
+          "compile_failures": 1,
+          "plateau_boundaries": 1,
+          "post_boundary_recoveries": 1,
+          "policy_revisions_applied": 4
+        },
+        {
+          "run_id": "R3_rep2",
+          "arm": "R3",
+          "rep": 2,
+          "best_cand": 8,
+          "driver_sha256": "ed65db89e18cc081",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 95.7528,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 116.6733,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 113.35,
+              "mean_off": 0,
+              "max_spd": 14.4,
+              "worst_lat": 5.49
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 21.8,
+              "worst_lat": 5.58
+            }
+          },
+          "model_calls": 12,
+          "wall_s": 131.83,
+          "total_tokens": 30932,
+          "l0_tokens": 23613,
+          "l1_tokens": 3911,
+          "l2_tokens": 3408,
+          "compile_failures": 0,
+          "plateau_boundaries": 1,
+          "post_boundary_recoveries": 1,
+          "policy_revisions_applied": 4
+        },
+        {
+          "run_id": "R3_rep3",
+          "arm": "R3",
+          "rep": 3,
+          "best_cand": 6,
+          "driver_sha256": "240592b1f5ae8cd9",
+          "train_fin": "6/6",
+          "train_mean_pen_s": 96.4556,
+          "holdout_fin": "5/10",
+          "holdout_finished": 5,
+          "holdout_mean_pen_s": 116.9,
+          "holdout_mean_off_s": 0,
+          "holdout_per_track": {
+            "E_chicane": {
+              "fin": "5/5",
+              "mean_pen": 113.8,
+              "mean_off": 0,
+              "max_spd": 13.6,
+              "worst_lat": 5.48
+            },
+            "F_varhairpin": {
+              "fin": "0/5",
+              "mean_pen": 120,
+              "mean_off": 0,
+              "max_spd": 21.6,
+              "worst_lat": 5.59
+            }
+          },
+          "model_calls": 12,
+          "wall_s": 157.03,
+          "total_tokens": 36388,
+          "l0_tokens": 29110,
+          "l1_tokens": 3868,
+          "l2_tokens": 3410,
+          "compile_failures": 0,
+          "plateau_boundaries": 1,
+          "post_boundary_recoveries": 0,
+          "policy_revisions_applied": 4
+        }
+      ]
+    }
+  },
+  "paired_diff_R1_minus_R3_s": [
+    0.65,
+    -0.26,
+    -0.49
+  ],
+  "paired_diff_R2_minus_R3_s": [
+    0.63,
+    0.14,
+    -0.13
+  ]
+}

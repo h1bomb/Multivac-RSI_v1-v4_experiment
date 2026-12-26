@@ -1,0 +1,301 @@
+Wrote v4_analysis_summary.json
+{
+  "version": "v4",
+  "generated_utc8": "2026-12-26 18:11:02 UTC+8",
+  "replay_determinism_check": "75/75",
+  "synthetic_stress_tracks": {
+    "S_tight_B": {
+      "half_width": 8,
+      "max_curv": 0.1653,
+      "len_m": 488.4
+    },
+    "S_tight_C": {
+      "half_width": 7.8,
+      "max_curv": 0.1704,
+      "len_m": 594.8
+    }
+  },
+  "R0_baseline": {
+    "train_fin": "6/6",
+    "train_mean_pen_s": 101.05,
+    "stress_fin": "4/4",
+    "stress_mean_off_s": 0,
+    "stress_min_margin_m": 1.572,
+    "holdout_primary_fin": "5/10",
+    "holdout_primary_mean_pen_s": 117.215,
+    "holdout_E": {
+      "fin": "5/5",
+      "mean_pen": 114.43
+    },
+    "holdout_F": {
+      "fin": "0/5",
+      "mean_pen": 120
+    },
+    "holdout_secondary_D_fin": "0/5",
+    "holdout_secondary_D_mean_pen_s": 120
+  },
+  "arms": {
+    "R1": {
+      "runs": 1,
+      "train_mean_pen_s": 48.9084,
+      "train_std_pen_s": 0,
+      "stress_margin_mean_m": 0.869,
+      "holdout_primary_fin": "10/10",
+      "holdout_primary_finish_rate": 1,
+      "holdout_primary_mean_pen_s": 90.6283,
+      "holdout_primary_std_pen_s": 0,
+      "holdout_E_fin": "5/5",
+      "holdout_E_mean_pen_s": 81.12,
+      "holdout_F_fin": "5/5",
+      "holdout_F_mean_pen_s": 100.137,
+      "holdout_secondary_D_fin": "5/5",
+      "holdout_secondary_D_mean_pen_s": 98.1667,
+      "holdout_secondary_D_std_pen_s": 0,
+      "mean_tokens_total": 180686,
+      "mean_tokens_l0": 180686,
+      "mean_tokens_l1": 0,
+      "mean_tokens_l2": 0,
+      "mean_wall_s": 892.85,
+      "total_sandbox_trials": 0,
+      "total_stress_gate_rejections": 0,
+      "total_l1_commits": 0,
+      "total_l2_commits": 0,
+      "total_reverts": 0,
+      "per_run": [
+        {
+          "run_id": "R1_rep1",
+          "best_id": "c36",
+          "train_mean_pen_s": 48.9084,
+          "stress_min_margin_m": 0.869,
+          "stress_gate_rejections": 0,
+          "holdout_primary_fin": "10/10",
+          "holdout_primary_mean_pen_s": 90.6283,
+          "holdout_E_mean_pen_s": 81.12,
+          "holdout_E_fin": "5/5",
+          "holdout_F_mean_pen_s": 100.137,
+          "holdout_F_fin": "5/5",
+          "holdout_D_mean_pen_s": 98.1667,
+          "holdout_D_fin": "5/5",
+          "tokens": {
+            "l0": 180686,
+            "l1": 0,
+            "l2": 0,
+            "total": 180686
+          },
+          "calls": {
+            "l0": 36,
+            "l1": 0,
+            "l2": 0,
+            "total": 36
+          },
+          "wall_s": 892.85,
+          "sandbox_trials": 0,
+          "l0_harness_versions_count": 1,
+          "l1_commits": 0,
+          "l1_events_count": 0,
+          "l2_commits": 0,
+          "l2_events_count": 0,
+          "reverts_count": 0
+        }
+      ]
+    },
+    "R2": {
+      "runs": 2,
+      "train_mean_pen_s": 31.9597,
+      "train_std_pen_s": 2.8264,
+      "stress_margin_mean_m": 0.186,
+      "holdout_primary_fin": "15/20",
+      "holdout_primary_finish_rate": 0.75,
+      "holdout_primary_mean_pen_s": 81.1642,
+      "holdout_primary_std_pen_s": 29.7025,
+      "holdout_E_fin": "10/10",
+      "holdout_E_mean_pen_s": 74.5965,
+      "holdout_F_fin": "5/10",
+      "holdout_F_mean_pen_s": 87.7315,
+      "holdout_secondary_D_fin": "5/10",
+      "holdout_secondary_D_mean_pen_s": 86.7034,
+      "holdout_secondary_D_std_pen_s": 33.2966,
+      "mean_tokens_total": 356104,
+      "mean_tokens_l0": 297015,
+      "mean_tokens_l1": 59089,
+      "mean_tokens_l2": 0,
+      "mean_wall_s": 1813.845,
+      "total_sandbox_trials": 828,
+      "total_stress_gate_rejections": 0,
+      "total_l1_commits": 11,
+      "total_l2_commits": 0,
+      "total_reverts": 0,
+      "per_run": [
+        {
+          "run_id": "R2_rep1",
+          "best_id": "c35",
+          "train_mean_pen_s": 34.7861,
+          "stress_min_margin_m": 0.134,
+          "stress_gate_rejections": 0,
+          "holdout_primary_fin": "10/10",
+          "holdout_primary_mean_pen_s": 51.4617,
+          "holdout_E_mean_pen_s": 47.46,
+          "holdout_E_fin": "5/5",
+          "holdout_F_mean_pen_s": 55.463,
+          "holdout_F_fin": "5/5",
+          "holdout_D_mean_pen_s": 53.4067,
+          "holdout_D_fin": "5/5",
+          "tokens": {
+            "l0": 260017,
+            "l1": 51983,
+            "l2": 0,
+            "total": 312000
+          },
+          "calls": {
+            "l0": 36,
+            "l1": 7,
+            "l2": 0,
+            "total": 43
+          },
+          "wall_s": 1794.79,
+          "sandbox_trials": 374,
+          "l0_harness_versions_count": 5,
+          "l1_commits": 4,
+          "l1_events_count": 7,
+          "l2_commits": 0,
+          "l2_events_count": 0,
+          "reverts_count": 0
+        },
+        {
+          "run_id": "R2_rep2",
+          "best_id": "c35",
+          "train_mean_pen_s": 29.1333,
+          "stress_min_margin_m": 0.238,
+          "stress_gate_rejections": 0,
+          "holdout_primary_fin": "5/10",
+          "holdout_primary_mean_pen_s": 110.8667,
+          "holdout_E_mean_pen_s": 101.733,
+          "holdout_E_fin": "5/5",
+          "holdout_F_mean_pen_s": 120,
+          "holdout_F_fin": "0/5",
+          "holdout_D_mean_pen_s": 120,
+          "holdout_D_fin": "0/5",
+          "tokens": {
+            "l0": 334013,
+            "l1": 66194,
+            "l2": 0,
+            "total": 400207
+          },
+          "calls": {
+            "l0": 36,
+            "l1": 7,
+            "l2": 0,
+            "total": 43
+          },
+          "wall_s": 1832.9,
+          "sandbox_trials": 454,
+          "l0_harness_versions_count": 8,
+          "l1_commits": 7,
+          "l1_events_count": 7,
+          "l2_commits": 0,
+          "l2_events_count": 0,
+          "reverts_count": 0
+        }
+      ]
+    },
+    "R3": {
+      "runs": 2,
+      "train_mean_pen_s": 29.9667,
+      "train_std_pen_s": 0.7889,
+      "stress_margin_mean_m": 0.6005,
+      "holdout_primary_fin": "20/20",
+      "holdout_primary_finish_rate": 1,
+      "holdout_primary_mean_pen_s": 40.1542,
+      "holdout_primary_std_pen_s": 1.9708,
+      "holdout_E_fin": "10/10",
+      "holdout_E_mean_pen_s": 36.2,
+      "holdout_F_fin": "10/10",
+      "holdout_F_mean_pen_s": 44.1085,
+      "holdout_secondary_D_fin": "10/10",
+      "holdout_secondary_D_mean_pen_s": 43.2167,
+      "holdout_secondary_D_std_pen_s": 1.8834,
+      "mean_tokens_total": 458323,
+      "mean_tokens_l0": 331664,
+      "mean_tokens_l1": 83252,
+      "mean_tokens_l2": 43408,
+      "mean_wall_s": 2407.59,
+      "total_sandbox_trials": 896,
+      "total_stress_gate_rejections": 0,
+      "total_l1_commits": 13,
+      "total_l2_commits": 11,
+      "total_reverts": 3,
+      "per_run": [
+        {
+          "run_id": "R3_rep1",
+          "best_id": "c26",
+          "train_mean_pen_s": 30.7555,
+          "stress_min_margin_m": 0.099,
+          "stress_gate_rejections": 0,
+          "holdout_primary_fin": "10/10",
+          "holdout_primary_mean_pen_s": 42.125,
+          "holdout_E_mean_pen_s": 38.083,
+          "holdout_E_fin": "5/5",
+          "holdout_F_mean_pen_s": 46.167,
+          "holdout_F_fin": "5/5",
+          "holdout_D_mean_pen_s": 45.1,
+          "holdout_D_fin": "5/5",
+          "tokens": {
+            "l0": 317111,
+            "l1": 84770,
+            "l2": 51021,
+            "total": 452902
+          },
+          "calls": {
+            "l0": 36,
+            "l1": 9,
+            "l2": 7,
+            "total": 52
+          },
+          "wall_s": 2668.88,
+          "sandbox_trials": 432,
+          "l0_harness_versions_count": 9,
+          "l1_commits": 8,
+          "l1_events_count": 9,
+          "l2_commits": 7,
+          "l2_events_count": 7,
+          "reverts_count": 2
+        },
+        {
+          "run_id": "R3_rep2",
+          "best_id": "c36",
+          "train_mean_pen_s": 29.1778,
+          "stress_min_margin_m": 1.102,
+          "stress_gate_rejections": 0,
+          "holdout_primary_fin": "10/10",
+          "holdout_primary_mean_pen_s": 38.1834,
+          "holdout_E_mean_pen_s": 34.317,
+          "holdout_E_fin": "5/5",
+          "holdout_F_mean_pen_s": 42.05,
+          "holdout_F_fin": "5/5",
+          "holdout_D_mean_pen_s": 41.3333,
+          "holdout_D_fin": "5/5",
+          "tokens": {
+            "l0": 346217,
+            "l1": 81733,
+            "l2": 35794,
+            "total": 463744
+          },
+          "calls": {
+            "l0": 36,
+            "l1": 8,
+            "l2": 5,
+            "total": 49
+          },
+          "wall_s": 2146.3,
+          "sandbox_trials": 464,
+          "l0_harness_versions_count": 6,
+          "l1_commits": 5,
+          "l1_events_count": 8,
+          "l2_commits": 4,
+          "l2_events_count": 5,
+          "reverts_count": 1
+        }
+      ]
+    }
+  }
+}

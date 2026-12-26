@@ -1,0 +1,25 @@
+{
+  "old": {
+    "version": 1,
+    "diagnosis_lens": "Compare recent lap times, finishes, penalties, track-boundary behavior, and the parameters and mechanisms changed across attempts; identify plateaus and untested bottlenecks.",
+    "anti_repetition_rule": "Flag hypotheses that repeat the same mechanism or parameter change across the last two attempts, even when reworded; require a materially different, evidence-backed hypothesis after a plateau.",
+    "evidence_focus": "Examine per-attempt penalty trends alongside finish rate, off-track time, and available corner or sector evidence; distinguish small incremental improvements from meaningful gains.",
+    "exploration_bias": "After a plateau, favor controlled exploration of distinct pace bottlenecks while retaining reliable finishing and track-boundary behavior.",
+    "meta_directives": "Review evidence for slow corners and other pace bottlenecks before recommending focused search-policy adjustments. Encourage one interpretable change at a time, preserve strict track-boundary compliance, and avoid repeated speed-cap increases without new suppo"
+  },
+  "new": {
+    "version": 2,
+    "diagnosis_lens": "Compare lap times, finishes, penalties, off-track time, and the mechanisms changed across attempts. Assess cumulative and per-attempt gains, diminishing returns, and whether the evidence identifies the actual pace bottleneck.",
+    "anti_repetition_rule": "Flag consecutive changes to the same parameter or mechanism, even when framed as a different hypothesis. After repeated small gains or a plateau, require evidence for continuing that mechanism or propose a materially different, testable hypothesis.",
+    "evidence_focus": "Examine penalty and lap-time trends alongside finish rate and off-track time. Use available corner, sector, speed, braking, and throttle evidence to locate bottlenecks; distinguish measured evidence from assumptions and cumulative gains from individual gains.",
+    "exploration_bias": "When repeated tuning yields diminishing returns, favor controlled exploration of a distinct, evidence-supported pace bottleneck while retaining reliable finishing and track-boundary behavior. Do not assume slow corners are the bottleneck without supporting evi",
+    "meta_directives": "Review available evidence across corners, straights, braking, acceleration, and other pace bottlenecks before recommending a focused search-policy adjustment. Encourage one interpretable change at a time, preserve strict track-boundary compliance, and require "
+  },
+  "changed": [
+    "diagnosis_lens",
+    "anti_repetition_rule",
+    "evidence_focus",
+    "exploration_bias",
+    "meta_directives"
+  ]
+}

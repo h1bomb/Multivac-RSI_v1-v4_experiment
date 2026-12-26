@@ -1,0 +1,17 @@
+# L0 Racing Controller Optimization Playbook
+
+## Objective
+Minimize mean training `penalty_time_s` (= `lap_time_s + 2.0 * offtrack_s`, capped at 120.0s on DNF) across all 3 training tracks (`A_oval`, `B_hairpin`, `C_scurves`) while passing the Synthetic Stress Acceptance Gate:
+- Train requirement: 6/6 finishes on `A_oval`, `B_hairpin`, `C_scurves` (seeds 1, 2).
+- Synthetic Stress Gate: 4/4 finishes with zero off-track (`offtrack_s == 0.0`) on `S_tight_B` and `S_tight_C`.
+- A candidate that fails either requirement is rejected as new best, even if its training time is faster.
+
+## Operating Guidelines
+1. Inspect the parent `driver.rs`, available run history, and both training and synthetic stress telemetry before proposing changes. Record per-track time, finish counts, off-track time, minimum lateral margin and its progress, speed, throttle and braking utilization.
+2. Use up to 12 leased local sweep variants per round. Evaluate each variant on both training and synthetic stress tracks. Submit the fastest eligible variant; retain the accepted parent if no variant improves training score while passing both gates. Do not treat local sweep results as accepted until the runner applies its acceptance gate.
+3. Address the current bottleneck structurally: the controller spends most of each lap near its 10 m/s target floor. Explore a physically motivated curvature-dependent speed planner, for example a bounded lateral-acceleration speed limit with a curvature floor and a maximum speed. Use the available preview samples to anticipate braking for upcoming corners, accounting for sample distance and a bounded deceleration. Tune limits from observed results rather than assuming vehicle parameters.
+4. Explore steering improvements separately, including signed curvature feedforward, heading and lateral feedback, preview weighting, and lateral-velocity damping. Check curvature and steering signs against the observation convention and measured behavior. Keep controllers bounded and robust to low speed and malformed input.
+5. Single-variable steering ablation discipline: whenever testing steering or curvature-feedforward terms, keep speed limits, cornering acceleration, braking thresholds and other speed-planning parameters fixed. Change one steering term at a time and compare against the same parent on both train and stress tracks. After identifying a useful steering variant, separately sweep speed planning with steering fixed. Only then test combinations of individually evaluated changes.
+6. If any stress run is rejected or `min_stress_margin_m < 0.8m`, prioritize clean steering/feedforward ablations at fixed speed settings. Examine the track and progress of worst margin or first off-track. Do not respond solely by lowering speed or by confounding steering and speed changes. A margin of 0.8 m is a diagnostic safety target, not an additional hard acceptance gate.
+7. Allocate sweeps to distinct, interpretable hypotheses rather than tiny incremental changes. Compare per-track gains and regressions, especially `S_tight_B` near progress 0.43 and `S_tight_C` near progress 0.316 in the current parent. Use remaining sweeps for promising parameter ranges and validated combinations.
+8. Your Rust code must read 16 whitespace-separated finite f64 values per line from stdin and output 3 finite f64 values (`throttle` in [0,1], `brake` in [0,1], `steering` in [-1,1]) per valid line to stdout, flushing each line. Use only Rust `std`.

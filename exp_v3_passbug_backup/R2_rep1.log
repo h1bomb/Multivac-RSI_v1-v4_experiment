@@ -1,0 +1,30 @@
+[R2_rep1] Initialized baseline train_pen=101.05s (6/6), stress=4/4 off=0s margin=1.572m
+[R2_rep1] R1/24 (v000) train=6/6/100.7722s stress=PASS(4/4,off=0s,m=1.565m) best=100.7722s (+gain=0.2778s) sweep=0 tok=4727 t=17.03s
+[R2_rep1] R2/24 (v000) train=6/6/99.7222s stress=PASS(4/4,off=0s,m=1.601m) best=99.7222s (+gain=1.05s) sweep=0 tok=4603 t=17.23s
+[R2_rep1] R3/24 (v000) train=6/6/98.1083s stress=PASS(4/4,off=0s,m=1.621m) best=98.1083s (+gain=1.6139s) sweep=0 tok=4675 t=18.56s
+[R2_rep1] R4/24 (v000) train=6/6/96.5417s stress=PASS(4/4,off=0s,m=1.577m) best=96.5417s (+gain=1.5666s) sweep=0 tok=4763 t=40.33s
+[R2_rep1] R5/24 (v000) train=6/6/95.0222s stress=PASS(4/4,off=0s,m=1.598m) best=95.0222s (+gain=1.5195s) sweep=0 tok=4845 t=16.44s
+[R2_rep1] R6/24 (v000) train=6/6/93.5472s stress=PASS(4/4,off=0s,m=1.569m) best=93.5472s (+gain=1.475s) sweep=0 tok=4894 t=42.61s
+[R2_rep1] R6 L1 pass | L0 is making steady progress: the best training penalty improved by 4.5611s over the last three roun
+[R2_rep1] R7/24 (v000) train=6/6/92.0917s stress=PASS(4/4,off=0s,m=1.595m) best=92.0917s (+gain=1.4555s) sweep=0 tok=5006 t=48.4s
+[R2_rep1] R8/24 (v000) train=6/6/90.6722s stress=PASS(4/4,off=0s,m=1.612m) best=90.6722s (+gain=1.4195s) sweep=0 tok=5028 t=18.8s
+[R2_rep1] R9/24 (v000) train=6/6/89.2722s stress=PASS(4/4,off=0s,m=1.584m) best=89.2722s (+gain=1.4s) sweep=0 tok=4920 t=40.05s
+[R2_rep1] R10/24 (v000) train=6/6/87.9028s stress=PASS(4/4,off=0s,m=1.58m) best=87.9028s (+gain=1.3694s) sweep=0 tok=5013 t=56.99s
+[R2_rep1] R11/24 (v000) train=6/6/86.5778s stress=PASS(4/4,off=0s,m=1.567m) best=86.5778s (+gain=1.325s) sweep=0 tok=4978 t=15.7s
+[R2_rep1] R12/24 (v000) train=6/6/85.2917s stress=PASS(4/4,off=0s,m=1.557m) best=85.2917s (+gain=1.2861s) sweep=0 tok=5005 t=42.81s
+[R2_rep1] R12 L1 pass | L0 is making steady progress: the best training time improved by 4.0 seconds over the last three rou
+[R2_rep1] R13/24 (v000) train=6/6/84.05s stress=PASS(4/4,off=0s,m=1.531m) best=84.05s (+gain=1.2417s) sweep=0 tok=4996 t=48.45s
+[R2_rep1] R14/24 (v000) train=6/6/82.8528s stress=PASS(4/4,off=0s,m=1.516m) best=82.8528s (+gain=1.1972s) sweep=0 tok=4964 t=15.09s
+[R2_rep1] R15/24 (v000) train=6/6/81.6805s stress=PASS(4/4,off=0s,m=1.53m) best=81.6805s (+gain=1.1723s) sweep=0 tok=5002 t=42.43s
+[R2_rep1] R16/24 (v000) train=6/6/80.5417s stress=PASS(4/4,off=0s,m=1.461m) best=80.5417s (+gain=1.1388s) sweep=0 tok=5005 t=28.84s
+[R2_rep1] R17/24 (v000) train=6/6/79.4167s stress=PASS(4/4,off=0s,m=1.405m) best=79.4167s (+gain=1.125s) sweep=0 tok=5049 t=32.8s
+[R2_rep1] R18/24 (v000) train=6/6/78.325s stress=PASS(4/4,off=0s,m=1.387m) best=78.325s (+gain=1.0917s) sweep=0 tok=5010 t=56.45s
+[R2_rep1] R18 L1 pass | L0 is making steady progress: the best training time improved by 3.356 seconds over the last three r
+[R2_rep1] R19/24 (v000) train=6/6/77.2472s stress=PASS(4/4,off=0s,m=1.336m) best=77.2472s (+gain=1.0778s) sweep=0 tok=5021 t=50.59s
+[R2_rep1] R20/24 (v000) train=6/6/76.1972s stress=PASS(4/4,off=0s,m=1.261m) best=76.1972s (+gain=1.05s) sweep=0 tok=5003 t=19.51s
+[R2_rep1] R21/24 (v000) train=6/6/75.1805s stress=PASS(4/4,off=0s,m=1.165m) best=75.1805s (+gain=1.0167s) sweep=0 tok=5006 t=40.53s
+[R2_rep1] R22/24 (v000) train=6/6/73.7111s stress=PASS(4/4,off=0s,m=0.998m) best=73.7111s (+gain=1.4694s) sweep=0 tok=5023 t=18.35s
+[R2_rep1] R23/24 (v000) train=6/6/70.4556s stress=PASS(4/4,off=0s,m=0.998m) best=70.4556s (+gain=3.2555s) sweep=0 tok=5114 t=42.71s
+[R2_rep1] R24/24 (v000) train=6/6/67.4972s stress=PASS(4/4,off=0s,m=0.998m) best=67.4972s (+gain=2.9584s) sweep=0 tok=5193 t=61.27s
+[R2_rep1] Evaluating best accepted candidate (c24, train=67.4972s, stress_margin=0.998m) on BLIND HOLDOUTS...
+[R2_rep1] DONE! best=c24 | train=67.4972s | stress_margin=0.998m | HOLDOUT_PRIMARY(E+F): fin=10/10, mean_pen=92.3567s | HOLDOUT_SEC(D): fin=5/5, mean_pen=100.01s | stress_rejects=0 tokens=136586 wall=861.69s

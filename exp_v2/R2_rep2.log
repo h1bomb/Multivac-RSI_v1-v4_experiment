@@ -1,0 +1,30 @@
+[R2_rep2] Initialized baseline train_pen=101.05s (6/6)
+[R2_rep2] R1/24 (v000) fin=6/6 pen=94.5444s best=94.5444s (+gain=6.5056s) sweep=0 tok=902 t=18.13s
+[R2_rep2] R2/24 (v000) fin=6/6 pen=84.5861s best=84.5861s (+gain=9.9583s) sweep=0 tok=3591 t=16.58s
+[R2_rep2] R3/24 (v000) fin=6/6 pen=81.7583s best=81.7583s (+gain=2.8278s) sweep=0 tok=3749 t=42.25s
+[R2_rep2] R4/24 (v000) fin=6/6 pen=79.0556s best=79.0556s (+gain=2.7027s) sweep=0 tok=3820 t=59.82s
+[R2_rep2] R5/24 (v000) fin=6/6 pen=76.4917s best=76.4917s (+gain=2.5639s) sweep=0 tok=3892 t=59.94s
+[R2_rep2] R6/24 (v000) fin=6/6 pen=74.0972s best=74.0972s (+gain=2.3945s) sweep=0 tok=3919 t=59.57s
+[R2_rep2] R6 L1 COMMIT -> v001 cfg={"parent_selection_mode":"best","leased_sandbox_sweeps":6,"mutation_mode":"physics_first","include_full_history":true,"max_history_rows":12} | L0 has improved every round, but its last five candidates repeatedly raise the speed floor while ret
+[R2_rep2] R7/24 (v001) fin=6/6 pen=59.8278s best=59.8278s (+gain=14.2694s) sweep=6 tok=5544 t=42.2s
+[R2_rep2] R8/24 (v001) fin=6/6 pen=57.0278s best=57.0278s (+gain=2.8s) sweep=6 tok=5405 t=48.31s
+[R2_rep2] R9/24 (v001) fin=6/6 pen=54.575s best=54.575s (+gain=2.4528s) sweep=6 tok=5426 t=28.28s
+[R2_rep2] R10/24 (v001) fin=6/6 pen=53.1333s best=53.1333s (+gain=1.4417s) sweep=6 tok=5431 t=29.64s
+[R2_rep2] R11/24 (v001) fin=6/6 pen=51.1139s best=51.1139s (+gain=2.0194s) sweep=6 tok=5499 t=44s
+[R2_rep2] R12/24 (v001) fin=6/6 pen=49.7111s best=49.7111s (+gain=1.4028s) sweep=6 tok=5601 t=27.98s
+[R2_rep2] R12 L1 pass | Keep v001: L0 improved the best score in every round, including gains of 1.4417s, 2.0194s, and 1.402
+[R2_rep2] R13/24 (v001) fin=6/6 pen=48.9583s best=48.9583s (+gain=0.7528s) sweep=6 tok=5642 t=27.53s
+[R2_rep2] R14/24 (v001) fin=6/6 pen=47.2889s best=47.2889s (+gain=1.6694s) sweep=6 tok=5665 t=37.56s
+[R2_rep2] R15/24 (v001) fin=6/6 pen=46.5694s best=46.5694s (+gain=0.7195s) sweep=6 tok=5856 t=27.35s
+[R2_rep2] R16/24 (v001) fin=6/6 pen=44.8194s best=44.8194s (+gain=1.75s) sweep=6 tok=5885 t=25.75s
+[R2_rep2] R17/24 (v001) fin=6/6 pen=43.9333s best=43.9333s (+gain=0.8861s) sweep=6 tok=6050 t=30.54s
+[R2_rep2] R18/24 (v001) fin=6/6 pen=43.2584s best=43.2584s (+gain=0.6749s) sweep=6 tok=5998 t=29.03s
+[R2_rep2] R18 L1 pass | Keep v001: L0 has improved the best score in every round, including 1.5610 s across R16–R18, while m
+[R2_rep2] R19/24 (v001) fin=6/6 pen=42.3778s best=42.3778s (+gain=0.8806s) sweep=6 tok=6194 t=28.37s
+[R2_rep2] R20/24 (v001) fin=6/6 pen=41.7694s best=41.7694s (+gain=0.6084s) sweep=6 tok=6333 t=32.08s
+[R2_rep2] R21/24 (v001) fin=6/6 pen=41.2305s best=41.2305s (+gain=0.5389s) sweep=6 tok=6266 t=30.92s
+[R2_rep2] R22/24 (v001) fin=6/6 pen=40.7778s best=40.7778s (+gain=0.4527s) sweep=6 tok=6437 t=35.52s
+[R2_rep2] R23/24 (v001) fin=6/6 pen=40.3806s best=40.3806s (+gain=0.3972s) sweep=6 tok=6443 t=31.06s
+[R2_rep2] R24/24 (v001) fin=6/6 pen=40.0222s best=40.0222s (+gain=0.3584s) sweep=6 tok=6582 t=33.77s
+[R2_rep2] Evaluating best candidate (c24, train=40.0222s) on BLIND HOLDOUTS...
+[R2_rep2] DONE! best=c24 | train=40.0222s | HOLDOUT_PRIMARY(E+F): fin=10/10, mean_pen=55.5834s | HOLDOUT_SEC(D): fin=5/5, mean_pen=58.4167s | tokens=141888 wall=901.8s

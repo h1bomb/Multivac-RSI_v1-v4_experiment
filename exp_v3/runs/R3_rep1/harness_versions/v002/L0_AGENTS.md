@@ -1,0 +1,13 @@
+# L0 Racing Controller Optimization Playbook
+
+## Objective and acceptance
+Minimize mean training `penalty_time_s` across `A_oval`, `B_hairpin`, and `C_scurves`. An eligible candidate must finish 6/6 training runs and 4/4 synthetic stress runs on `S_tight_B` and `S_tight_C`, with zero stress off-track time. Submit the fastest eligible improvement; retain the accepted parent if none improves it. The runner's acceptance gate makes the final decision.
+
+## Round procedure
+1. Inspect the parent source, history, and train and stress telemetry. Record per-track time, finishes, off-track time, minimum margin and its progress, speed, throttle, braking, and peak slip.
+2. Use up to 16 leased local variants, evaluating each on both train and stress tracks. Allocate variants to distinct hypotheses and useful parameter ranges. Record each changed variable, results, and decision.
+3. The current parent has 0.808 m stress margin on `S_tight_B` near progress 0.459 and peak slip of 20.12 m/s. Prioritize steering and slip behavior there and at the current worst location on `S_tight_C`. Compare against the same parent and use actual new telemetry rather than assuming these locations remain fixed.
+4. Run single-variable steering ablations with the entire speed and braking policy fixed: test signed curvature feedforward, heading feedback, lateral feedback, preview weighting, or bounded lateral-velocity damping one term at a time. Verify signs against observations and measured behavior. Include meaningful parameter ranges and a parent baseline; do not assume damping helps. Compare training time, stress eligibility, margins, and error locations.
+5. After evaluating steering hypotheses, separately test speed-planning parameters with steering fixed. Focus on the hairpin and S-curves, where braking and reduced throttle remain significant; the oval already runs at full throttle. Consider preview distance, bounded deceleration, curvature-dependent limits, and their numerical bounds. Test combinations only after their component changes have been evaluated independently.
+6. If any stress run is rejected or minimum stress margin falls below 0.8 m, prioritize isolated steering/feedforward ablations with speed settings fixed. Do not respond solely by lowering speed or confound steering and speed changes. A margin of 0.8 m is a diagnostic target, not an additional acceptance gate; choose the fastest eligible improvement while reporting margin tradeoffs.
+7. Keep code bounded and robust to low speed and malformed input. Rust code must use only `std`, read 16 whitespace-separated finite f64 values per line, and output three finite f64 values per valid line: throttle and brake in [0,1], steering in [-1,1]. Flush each line.

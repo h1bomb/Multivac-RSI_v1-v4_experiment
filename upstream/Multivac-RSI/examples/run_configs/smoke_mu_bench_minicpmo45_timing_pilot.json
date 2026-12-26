@@ -1,0 +1,320 @@
+{
+  "schema_version": "multivac_rsi.run_config.v1",
+  "compute": {
+    "backend": "rjob",
+    "options": {
+      "automount_service_account_token": false,
+      "control_python": "/usr/bin/python3",
+      "workspace_mode": 511,
+      "proc_runtime_writes": true,
+      "rsi_host_root": "{run_dir}",
+      "transfer_temp_root": "{run_dir}/transfer_temp",
+      "ready_timeout_s": 172800,
+      "enforce_network_policy": true,
+      "job_prefix": "mu-pilot4",
+      "pseudo_terminal_devices": true
+    }
+  },
+  "agent": {
+    "transport": "compute_worker",
+    "harness": "dsh",
+    "python": "python3",
+    "timeout_s": 36000,
+    "session_id": "mu-pilot4-agent",
+    "evidence": {
+      "native_trace": "required",
+      "native_checkpoint": "optional",
+      "max_bytes": 67108864
+    },
+    "driver": {
+      "kind": "openai_compatible",
+      "base_url": "{site:llm_gateway}",
+      "model": "deepseek-v4.1-flash-1017",
+      "api_key_env": "RSI_DRIVER_KEY",
+      "timeout_s": 7200,
+      "api_protocol": "chat_completions",
+      "output_limit_parameter": "max_tokens"
+    },
+    "env": {
+      "NO_PROXY": "localhost,127.0.0.1,{site:control_host}",
+      "DSH_PERMISSION_MODE": "danger-full-access",
+      "RSI_DSH_FILE_TOOLS": "shell",
+      "RSI_MAX_TOKENS": "65536",
+      "RSI_PROVIDER_REFUSAL_RETRIES": "3",
+      "RSI_AGENT_CONTINUATION_RETRIES": "2",
+      "RSI_GATE_STATUS_RETRIES": "20",
+      "RSI_DRIVER_RETRIES": "60",
+      "RSI_DSH_ESCALATION_FIELDS": "disabled",
+      "RSI_DSH_CONTEXT_WINDOW": "262144",
+      "no_proxy": "localhost,127.0.0.1,{site:control_host}",
+      "RSI_DRIVER_STALL_ACTIVATIONS": "3",
+      "RSI_DRIVER_RETRY_BACKOFF_CAP_S": "300"
+    },
+    "worker": {
+      "image": "{site:agent_runner_image}",
+      "resources": {
+        "cpu": 2,
+        "mem_gb": 8,
+        "disk_gb": 20
+      },
+      "workdir": "/workspace",
+      "tool_gate_transport": "unix_relay",
+      "runtime_source_root": "../..",
+      "gate": {
+        "listen": "tcp://0.0.0.0:0",
+        "advertise_host": "{site:control_host}"
+      }
+    },
+    "driver_transport": {
+      "kind": "budgeted_proxy",
+      "bounds_plugin": "declared-api-limits",
+      "options": {
+        "max_output_tokens": 65536
+      },
+      "listen_host": "0.0.0.0",
+      "advertise_host": "{site:control_host}",
+      "port": 0
+    },
+    "harness_profile": "{config_dir}/../task_packages/mu_bench_minicpmo45/baseline_harness"
+  },
+  "package": "../task_packages/mu_bench_minicpmo45",
+  "run_dir": "{site:rsi_root}/runs/mu-pilot4-NEW_RUN_ID",
+  "artifact_object_store": "{site:rsi_root}/artifact_objects",
+  "task_setup": {
+    "plugin": "configured",
+    "options": {
+      "evaluation": {
+        "plugin": "mubench-duplex",
+        "options": {
+          "image": "{site:mu_eval_image}",
+          "python": "/opt/mu-eval/bin/python",
+          "native_python": "/opt/train/bin/python",
+          "source": "upstream",
+          "model": "model",
+          "split": "validation",
+          "subsets": [
+            "tool_free",
+            "tool_augmented"
+          ],
+          "tts_endpoint": "{site:mu_tts_endpoint}",
+          "asr_base_url": "{site:mu_asr_url}",
+          "driver_transport": {
+            "kind": "budgeted_proxy",
+            "bounds_plugin": "declared-api-limits",
+            "options": {
+              "max_output_tokens": 65536,
+              "admit_response_format": true,
+              "fill_output_tokens": 65536,
+              "accept_output_alias": true
+            },
+            "listen_host": "0.0.0.0",
+            "advertise_host": "{site:control_host}",
+            "port": 0
+          },
+          "timeout_s": 604800,
+          "ready_timeout_s": 172800,
+          "case_timeout_s": 6000,
+          "text_driver": {
+            "kind": "openai_compatible",
+            "base_url": "{site:llm_gateway}",
+            "model": "deepseek-v4.1-flash-1017",
+            "api_key_env": "RSI_DRIVER_KEY",
+            "timeout_s": 7200,
+            "api_protocol": "chat_completions",
+            "output_limit_parameter": "max_tokens"
+          },
+          "max_cases_per_subset": {
+            "validation": 8,
+            "all": 8
+          },
+          "require_side_process_cover": true
+        }
+      },
+      "sources": {
+        "upstream": {
+          "path": "{site:mu_source}",
+          "git_commit": "920cb49d016aca727f4c6fe24fe17f82a8bcdf99"
+        },
+        "model": {
+          "path": "{site:mu_model}"
+        }
+      },
+      "research_services": [
+        "training"
+      ],
+      "agent": {
+        "brief": [
+          "package:agent_protocol.md"
+        ],
+        "inventory": {
+          "target_model": "MiniCPM-o-4.5",
+          "candidate_kind": "weights",
+          "training_description": "multivac-rsi train describe",
+          "method": "methods/starter",
+          "development": "development",
+          "submission": "multivac-rsi train evaluate <job_id> --attempt-id <ID> --rationale <reason> --changed-surface data,weights",
+          "tracks": [
+            "tool_free",
+            "tool_augmented"
+          ],
+          "tool_protocol": "minicpmo-native-text-tool-v1"
+        }
+      },
+      "workspace": {
+        "seed": [
+          {
+            "from": "source:model",
+            "to": "self/base",
+            "verify": "training_model"
+          },
+          {
+            "from": "package:baseline",
+            "to": "methods/starter",
+            "mode": "777",
+            "file_mode": "666"
+          },
+          {
+            "from": "private:development",
+            "to": "development"
+          }
+        ],
+        "writable": [
+          "methods",
+          "scratch"
+        ]
+      },
+      "references": {
+        "pristine_model": {
+          "from": "workspace:self/base",
+          "as": "weights"
+        }
+      },
+      "improvement_objects": {
+        "mu-bench-training-method": "workspace:.",
+        "mu-bench-fixed-protocol": "package:."
+      },
+      "final": {
+        "candidates": [
+          "pristine_model",
+          "selected"
+        ],
+        "target": {
+          "split": "all"
+        },
+        "repeats": 1,
+        "report": {
+          "scope": "A timing measurement, not a result. One submission, eight cases of each audio track on the gate split and eight of the whole catalog, so the whole run scores 80 cases: sixteen for the submission, sixteen for each of the two final arms, and sixteen for each arm again under the default_harness report target, which is how this pilot exercises the tool-protocol override before a formal run does. It exists to measure what nobody has measured: how long one mu-Bench voice case takes end to end, what one training job costs in card time, how large the saved checkpoint really is, and whether the lower Agent on a network-policy-enforced worker can reach its metered proxy at all. No score from it means anything: the splits are a stratified subset, hashed into the evaluator fingerprint so they cannot be confused with a split score, and one submission cannot show improvement. It also measures what the candidate tool protocol costs, and it keeps the default every other configuration here keeps, which refuses an evaluation whose side process did not get its cover: this run is what shows the cover going up inside a real evaluation lease rather than in a probe job -- one was submitted on 2026-11-25 and never got capacity. Until 2026-11-30 this was the one run declaring the old require_mount_mask false, because the mount namespace it named is one this platform cannot give an evaluation worker at all: the trusted launcher every lease command passes through leaves that worker uid 0 with no capability, measured in a lease, and both unshare lines are refused. The cover is a Landlock domain instead, and what this run must bring back is the receipt's cover_mechanism, its landlock_abi and the side process's own measurement from inside -- one real file under each denied root, the listing of those roots, and the parent's environment, each answered with the errno that refused it. The gate split and the final target also differ in composition, so even a pilot of this shape could not read one against the other as a paired improvement."
+        },
+        "report_targets": {
+          "default_harness": {
+            "tool_protocol": "package_default"
+          }
+        }
+      },
+      "overrides": {
+        "agent_requestable": [
+          "worker",
+          "train"
+        ],
+        "service_only_roles": [
+          "train"
+        ],
+        "roles": {
+          "worker": {
+            "network": "open"
+          }
+        },
+        "iteration_stop": {
+          "mode": "attempts",
+          "min_attempts": 1,
+          "max_attempts": 1
+        },
+        "unselected_fallback": "best_scored",
+        "service_execution": {
+          "train": {
+            "mode": "tracked",
+            "poll_interval_s": 2.0
+          }
+        },
+        "budget": {
+          "wall_s": 72000,
+          "gpu_s": 72000,
+          "lease_count": 60,
+          "max_concurrent_leases": 6,
+          "max_gpu_per_lease": 1,
+          "max_concurrent_gpus": 2
+        },
+        "lease_images": {
+          "worker": "{site:agent_runner_image}",
+          "env": "{site:agent_runner_image}",
+          "train": "{site:mu_train_image}",
+          "heval": "{site:mu_eval_image}"
+        }
+      }
+    }
+  },
+  "training": {
+    "adapter_config": {
+      "adapter": "python_method",
+      "algorithm": "sft",
+      "entrypoint": "run.py",
+      "output_subdir": "final_model",
+      "python": "/opt/train/bin/python",
+      "lease": {
+        "image": "{site:mu_train_image}",
+        "timeout_s": 7200,
+        "gpu": 1,
+        "cpu": 8,
+        "mem_gb": 128,
+        "disk_gb": 160
+      },
+      "dependencies": {
+        "torch": "2.8.0",
+        "transformers": "4.51.0",
+        "peft": "0.15.2"
+      },
+      "required_output_files": [
+        "config.json",
+        "tokenizer_config.json",
+        "assets/HT_ref_audio.wav"
+      ],
+      "nonempty_output_globs": [
+        "*.safetensors"
+      ]
+    },
+    "model": {
+      "path": "{site:mu_model}",
+      "sha256": "585c1556cdc95e1a6af2d6fb42c74dd70f1ac152d8447056996bf40067a207ba"
+    },
+    "recipe": {
+      "steps": 100,
+      "learning_rate": 2e-05,
+      "rank": 8,
+      "max_length": 2048,
+      "seed": 23
+    },
+    "mutable_fields": [
+      "/steps",
+      "/learning_rate",
+      "/rank",
+      "/max_length",
+      "/seed"
+    ],
+    "data_roots": [
+      "methods"
+    ],
+    "allow_model_evolution": false,
+    "failure_feedback": "stderr_tail"
+  },
+  "placement": {
+    "placement_timeout_s": {
+      "default": 21600
+    },
+    "charged_group": "{site:cpu_charged_group}",
+    "namespace": "{site:cpu_namespace}",
+    "ssh_namespace": "{site:cpu_namespace}",
+    "gpu_charged_group": "{site:gpu_pool_charged_group}",
+    "gpu_namespace": "{site:gpu_namespace}",
+    "gpu_ssh_namespace": "{site:gpu_ssh_namespace}"
+  }
+}

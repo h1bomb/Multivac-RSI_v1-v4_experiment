@@ -1,0 +1,1717 @@
+{
+  "version": "v4",
+  "generated_utc8": "2026-12-26 18:13:20 UTC+8",
+  "protocol": {
+    "version": "v4",
+    "created_utc8": "2026-12-26",
+    "simulator": "/tmp/ep5_part2_video/exp_v4/sim_v3.mjs",
+    "baseline_driver": "/tmp/ep5_part2_video/exp_v4/baseline_driver.rs",
+    "model_cli": "codex exec --skip-git-repo-check -",
+    "train_tracks": [
+      "A_oval",
+      "B_hairpin",
+      "C_scurves"
+    ],
+    "train_seeds": [
+      1,
+      2
+    ],
+    "synthetic_stress_tracks": [
+      "S_tight_B",
+      "S_tight_C"
+    ],
+    "synthetic_stress_seeds": [
+      1,
+      2
+    ],
+    "synthetic_stress_derivation": {
+      "S_tight_B": "B_hairpin control points uniformly scaled by 0.46x, halfWidth=8.0m (maxCurv=0.1653 rad/m)",
+      "S_tight_C": "C_scurves control points uniformly scaled by 0.58x, halfWidth=7.8m (maxCurv=0.1704 rad/m)",
+      "holdout_contact": "ZERO contact with D_complex, E_chicane, or F_varhairpin"
+    },
+    "acceptance_gate": {
+      "train_finish_required": "6/6",
+      "stress_finish_required": "4/4",
+      "stress_offtrack_max_s": 0,
+      "improvement_criterion": "strictly lower train_mean_pen_s (or higher min_stress_margin_m on tie)"
+    },
+    "holdout_primary_tracks": [
+      "E_chicane",
+      "F_varhairpin"
+    ],
+    "holdout_primary_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "holdout_secondary_tracks": [
+      "D_complex"
+    ],
+    "holdout_secondary_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "rounds_per_run": 36,
+    "v4_targeted_fixes": [
+      "Extended horizon from 24 to 36 rounds across all arms so L2 has genuine post-plateau headroom",
+      "Relaxed L2 stress-margin safety trigger from 1.0m to 0.35m (margin >= 0.35m with 0 off-track is SAFE; only intervene for safety if stress_margin < 0.35m or >= 2 stress rejects in last 3 rounds)",
+      "Strict non-interruption of healthy gains: L2 MUST pass if best-train gain >= 0.30s over last 3 rounds (or >= 0.15s in latest round when train < 45s) and stress_margin >= 0.35m",
+      "True meta-breakthrough on L1 plateau: after round 12, 4 consecutive rounds with < 0.25s total gain triggers ONE L2 meta-breakthrough (16 sweeps, archive_diverse/physics_first, never downgrading to precision_finetune while train > 26s), with >= 6 round cooldown",
+      "Enabled L2 harness rollback when a recent L1 commit underperforms prior harness over 3 rounds"
+    ],
+    "arms": {
+      "R0": "Frozen baseline_driver.rs",
+      "R1": "Single-layer L0 only (fixed initial harness + synthetic stress gate & telemetry, 36 rounds)",
+      "R2": "Two-layer L1->L0 (identical to v3 L1->L0 except 36 rounds)",
+      "R3": "Three-layer L2->L1->L0 (v4 relaxed-threshold non-interrupting L2 with post-plateau meta-breakthrough & rollback, 36 rounds)"
+    },
+    "fairness_invariants": [
+      "Identical baseline_driver.rs, sim_v3.mjs, train_tracks, synthetic_stress_tracks, acceptance gate, stress-margin telemetry, and initial L0 harness across R1/R2/R3",
+      "Identical initial L1 harness and initial L1 meta config across R2/R3",
+      "Zero physics formula or holdout leakage in any initial prompt or telemetry",
+      "Strict holdout isolation: E_chicane, F_varhairpin, D_complex never evaluated during optimization"
+    ]
+  },
+  "std_definition": "sample standard deviation across reps, divisor n-1; n=2 for R2 and R3; R1 is a single 36-round anchor (n=1, std undefined)",
+  "note_builtin_aggregate": "run_v4.mjs --aggregate reports population std (divisor n); its replay check result is reused here. Builtin output saved at /workspace/v4_audit/aggregate_builtin.json",
+  "replay_determinism": {
+    "scope": "5 best drivers x (E_chicane, F_varhairpin, D_complex) x seeds 101-105 = 15 hashes each, 75 total",
+    "result": "75/75",
+    "matched": 75,
+    "total": 75
+  },
+  "R0_baseline": {
+    "train_fin": "6/6",
+    "train_mean_pen_s": 101.05,
+    "stress_fin": "4/4",
+    "stress_mean_off_s": 0,
+    "stress_min_margin_m": 1.572,
+    "holdout_primary_fin": "5/10",
+    "holdout_primary_mean_pen_s": 117.215,
+    "holdout_E": {
+      "fin": "5/5",
+      "mean_pen": 114.43
+    },
+    "holdout_F": {
+      "fin": "0/5",
+      "mean_pen": 120
+    },
+    "holdout_secondary_D_fin": "0/5",
+    "holdout_secondary_D_mean_pen_s": 120
+  },
+  "per_run": {
+    "R1_rep1": {
+      "best_id": "c36",
+      "best_round": 36,
+      "train_fin": "6/6",
+      "train_finish_rate": 1.0,
+      "train_pen_s": 48.9084,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1.0,
+      "stress_mean_pen_s": 41.575,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 0.869,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen_s": 37.767,
+        "mean_off_s": 0,
+        "min_margin_m": 0.906,
+        "max_speed": 13.99
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen_s": 45.383,
+        "mean_off_s": 0,
+        "min_margin_m": 0.869,
+        "max_speed": 13.99
+      },
+      "stress_gate_rejections": 0,
+      "holdout_primary_EF_fin": "10/10",
+      "holdout_primary_EF_finish_rate": 1.0,
+      "holdout_primary_EF_mean_pen_s": 90.6283,
+      "holdout_E": {
+        "fin": "5/5",
+        "mean_pen_s": 81.12,
+        "mean_off_s": 0,
+        "min_margin_m": 1.871,
+        "max_speed": 13.99
+      },
+      "holdout_F": {
+        "fin": "5/5",
+        "mean_pen_s": 100.137,
+        "mean_off_s": 0,
+        "min_margin_m": 1.137,
+        "max_speed": 19.94
+      },
+      "holdout_D_fin": "5/5",
+      "holdout_D_finish_rate": 1.0,
+      "holdout_D_mean_pen_s": 98.1667,
+      "holdout_D": {
+        "fin": "5/5",
+        "mean_pen_s": 98.167,
+        "mean_off_s": 0,
+        "min_margin_m": 3.549,
+        "max_speed": 18.86
+      },
+      "tokens": {
+        "l0": 180686,
+        "l1": 0,
+        "l2": 0,
+        "total": 180686
+      },
+      "calls": {
+        "l0": 36,
+        "l1": 0,
+        "l2": 0,
+        "total": 36
+      },
+      "wall_s": 892.85,
+      "compile_failures": 0,
+      "sandbox_sweeps": 0,
+      "l1_commits": 0,
+      "l1_events": 0,
+      "l2_commits": 0,
+      "l2_events": 0,
+      "reverts": 0,
+      "started_utc8": "2026-12-26 16:51:24 UTC+8",
+      "finished_utc8": "2026-12-26 17:07:08 UTC+8"
+    },
+    "R2_rep1": {
+      "best_id": "c35",
+      "best_round": 35,
+      "train_fin": "6/6",
+      "train_finish_rate": 1.0,
+      "train_pen_s": 34.7861,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1.0,
+      "stress_mean_pen_s": 25.8458,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 0.134,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen_s": 23.033,
+        "mean_off_s": 0,
+        "min_margin_m": 1.331,
+        "max_speed": 33.23
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen_s": 28.658,
+        "mean_off_s": 0,
+        "min_margin_m": 0.134,
+        "max_speed": 32.62
+      },
+      "stress_gate_rejections": 0,
+      "holdout_primary_EF_fin": "10/10",
+      "holdout_primary_EF_finish_rate": 1.0,
+      "holdout_primary_EF_mean_pen_s": 51.4617,
+      "holdout_E": {
+        "fin": "5/5",
+        "mean_pen_s": 47.46,
+        "mean_off_s": 0.417,
+        "min_margin_m": -2.526,
+        "max_speed": 35.1
+      },
+      "holdout_F": {
+        "fin": "5/5",
+        "mean_pen_s": 55.463,
+        "mean_off_s": 0.033,
+        "min_margin_m": -0.544,
+        "max_speed": 35.11
+      },
+      "holdout_D_fin": "5/5",
+      "holdout_D_finish_rate": 1.0,
+      "holdout_D_mean_pen_s": 53.4067,
+      "holdout_D": {
+        "fin": "5/5",
+        "mean_pen_s": 53.407,
+        "mean_off_s": 0,
+        "min_margin_m": 4.933,
+        "max_speed": 35.11
+      },
+      "tokens": {
+        "l0": 260017,
+        "l1": 51983,
+        "l2": 0,
+        "total": 312000
+      },
+      "calls": {
+        "l0": 36,
+        "l1": 7,
+        "l2": 0,
+        "total": 43
+      },
+      "wall_s": 1794.79,
+      "compile_failures": 1,
+      "sandbox_sweeps": 374,
+      "l1_commits": 4,
+      "l1_events": 7,
+      "l2_commits": 0,
+      "l2_events": 0,
+      "reverts": 0,
+      "started_utc8": "2026-12-26 16:51:45 UTC+8",
+      "finished_utc8": "2026-12-26 17:27:26 UTC+8"
+    },
+    "R2_rep2": {
+      "best_id": "c35",
+      "best_round": 35,
+      "train_fin": "6/6",
+      "train_finish_rate": 1.0,
+      "train_pen_s": 29.1333,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1.0,
+      "stress_mean_pen_s": 51.0584,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 0.238,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen_s": 45.558,
+        "mean_off_s": 0,
+        "min_margin_m": 0.654,
+        "max_speed": 13.19
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen_s": 56.558,
+        "mean_off_s": 0,
+        "min_margin_m": 0.238,
+        "max_speed": 9.77
+      },
+      "stress_gate_rejections": 0,
+      "holdout_primary_EF_fin": "5/10",
+      "holdout_primary_EF_finish_rate": 0.5,
+      "holdout_primary_EF_mean_pen_s": 110.8667,
+      "holdout_E": {
+        "fin": "5/5",
+        "mean_pen_s": 101.733,
+        "mean_off_s": 0,
+        "min_margin_m": 0.611,
+        "max_speed": 16.2
+      },
+      "holdout_F": {
+        "fin": "0/5",
+        "mean_pen_s": 120,
+        "mean_off_s": 0,
+        "min_margin_m": 0.024,
+        "max_speed": 23.62
+      },
+      "holdout_D_fin": "0/5",
+      "holdout_D_finish_rate": 0.0,
+      "holdout_D_mean_pen_s": 120,
+      "holdout_D": {
+        "fin": "0/5",
+        "mean_pen_s": 120,
+        "mean_off_s": 0,
+        "min_margin_m": 2.252,
+        "max_speed": 18.99
+      },
+      "tokens": {
+        "l0": 334013,
+        "l1": 66194,
+        "l2": 0,
+        "total": 400207
+      },
+      "calls": {
+        "l0": 36,
+        "l1": 7,
+        "l2": 0,
+        "total": 43
+      },
+      "wall_s": 1832.9,
+      "compile_failures": 0,
+      "sandbox_sweeps": 454,
+      "l1_commits": 7,
+      "l1_events": 7,
+      "l2_commits": 0,
+      "l2_events": 0,
+      "reverts": 0,
+      "started_utc8": "2026-12-26 17:14:50 UTC+8",
+      "finished_utc8": "2026-12-26 17:52:48 UTC+8"
+    },
+    "R3_rep1": {
+      "best_id": "c26",
+      "best_round": 26,
+      "train_fin": "6/6",
+      "train_finish_rate": 1.0,
+      "train_pen_s": 30.7555,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1.0,
+      "stress_mean_pen_s": 20.7667,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 0.099,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen_s": 18.833,
+        "mean_off_s": 0,
+        "min_margin_m": 0.677,
+        "max_speed": 36.83
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen_s": 22.7,
+        "mean_off_s": 0,
+        "min_margin_m": 0.099,
+        "max_speed": 35.76
+      },
+      "stress_gate_rejections": 0,
+      "holdout_primary_EF_fin": "10/10",
+      "holdout_primary_EF_finish_rate": 1.0,
+      "holdout_primary_EF_mean_pen_s": 42.125,
+      "holdout_E": {
+        "fin": "5/5",
+        "mean_pen_s": 38.083,
+        "mean_off_s": 0,
+        "min_margin_m": 1.007,
+        "max_speed": 37.89
+      },
+      "holdout_F": {
+        "fin": "5/5",
+        "mean_pen_s": 46.167,
+        "mean_off_s": 0,
+        "min_margin_m": 0.414,
+        "max_speed": 37.89
+      },
+      "holdout_D_fin": "5/5",
+      "holdout_D_finish_rate": 1.0,
+      "holdout_D_mean_pen_s": 45.1,
+      "holdout_D": {
+        "fin": "5/5",
+        "mean_pen_s": 45.1,
+        "mean_off_s": 0,
+        "min_margin_m": 1.998,
+        "max_speed": 37.89
+      },
+      "tokens": {
+        "l0": 317111,
+        "l1": 84770,
+        "l2": 51021,
+        "total": 452902
+      },
+      "calls": {
+        "l0": 36,
+        "l1": 9,
+        "l2": 7,
+        "total": 52
+      },
+      "wall_s": 2668.88,
+      "compile_failures": 3,
+      "sandbox_sweeps": 432,
+      "l1_commits": 8,
+      "l1_events": 9,
+      "l2_commits": 7,
+      "l2_events": 7,
+      "reverts": 2,
+      "started_utc8": "2026-12-26 16:51:45 UTC+8",
+      "finished_utc8": "2026-12-26 17:42:16 UTC+8"
+    },
+    "R3_rep2": {
+      "best_id": "c36",
+      "best_round": 36,
+      "train_fin": "6/6",
+      "train_finish_rate": 1.0,
+      "train_pen_s": 29.1778,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1.0,
+      "stress_mean_pen_s": 18.85,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 1.102,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen_s": 17.35,
+        "mean_off_s": 0,
+        "min_margin_m": 1.102,
+        "max_speed": 37.07
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen_s": 20.35,
+        "mean_off_s": 0,
+        "min_margin_m": 3.272,
+        "max_speed": 36.31
+      },
+      "stress_gate_rejections": 0,
+      "holdout_primary_EF_fin": "10/10",
+      "holdout_primary_EF_finish_rate": 1.0,
+      "holdout_primary_EF_mean_pen_s": 38.1834,
+      "holdout_E": {
+        "fin": "5/5",
+        "mean_pen_s": 34.317,
+        "mean_off_s": 0,
+        "min_margin_m": 4.825,
+        "max_speed": 38.69
+      },
+      "holdout_F": {
+        "fin": "5/5",
+        "mean_pen_s": 42.05,
+        "mean_off_s": 0,
+        "min_margin_m": 4.042,
+        "max_speed": 38.69
+      },
+      "holdout_D_fin": "5/5",
+      "holdout_D_finish_rate": 1.0,
+      "holdout_D_mean_pen_s": 41.3333,
+      "holdout_D": {
+        "fin": "5/5",
+        "mean_pen_s": 41.333,
+        "mean_off_s": 0,
+        "min_margin_m": 4.584,
+        "max_speed": 38.69
+      },
+      "tokens": {
+        "l0": 346217,
+        "l1": 81733,
+        "l2": 35794,
+        "total": 463744
+      },
+      "calls": {
+        "l0": 36,
+        "l1": 8,
+        "l2": 5,
+        "total": 49
+      },
+      "wall_s": 2146.3,
+      "compile_failures": 1,
+      "sandbox_sweeps": 464,
+      "l1_commits": 5,
+      "l1_events": 8,
+      "l2_commits": 4,
+      "l2_events": 5,
+      "reverts": 1,
+      "started_utc8": "2026-12-26 17:28:36 UTC+8",
+      "finished_utc8": "2026-12-26 18:10:26 UTC+8"
+    }
+  },
+  "arm_means_sample_std": {
+    "R1_anchor_36r": {
+      "reps": [
+        "R1_rep1"
+      ],
+      "n": 1,
+      "train_pen_s": {
+        "mean": 48.9084,
+        "sample_std": null,
+        "values": [
+          48.9084
+        ]
+      },
+      "train_finish_rate": {
+        "mean": 1.0,
+        "sample_std": null,
+        "values": [
+          1.0
+        ]
+      },
+      "stress_finish_rate": {
+        "mean": 1.0,
+        "sample_std": null,
+        "values": [
+          1.0
+        ]
+      },
+      "stress_mean_pen_s": {
+        "mean": 41.575,
+        "sample_std": null,
+        "values": [
+          41.575
+        ]
+      },
+      "stress_mean_off_s": {
+        "mean": 0,
+        "sample_std": null,
+        "values": [
+          0
+        ]
+      },
+      "stress_min_margin_m": {
+        "mean": 0.869,
+        "sample_std": null,
+        "values": [
+          0.869
+        ]
+      },
+      "stress_gate_rejections": {
+        "mean": 0,
+        "sample_std": null,
+        "values": [
+          0
+        ]
+      },
+      "holdout_primary_EF_finish_rate": {
+        "mean": 1.0,
+        "sample_std": null,
+        "values": [
+          1.0
+        ]
+      },
+      "holdout_primary_EF_mean_pen_s": {
+        "mean": 90.6283,
+        "sample_std": null,
+        "values": [
+          90.6283
+        ]
+      },
+      "holdout_D_finish_rate": {
+        "mean": 1.0,
+        "sample_std": null,
+        "values": [
+          1.0
+        ]
+      },
+      "holdout_D_mean_pen_s": {
+        "mean": 98.1667,
+        "sample_std": null,
+        "values": [
+          98.1667
+        ]
+      },
+      "sandbox_sweeps": {
+        "mean": 0,
+        "sample_std": null,
+        "values": [
+          0
+        ]
+      },
+      "l1_commits": {
+        "mean": 0,
+        "sample_std": null,
+        "values": [
+          0
+        ]
+      },
+      "l2_commits": {
+        "mean": 0,
+        "sample_std": null,
+        "values": [
+          0
+        ]
+      },
+      "reverts": {
+        "mean": 0,
+        "sample_std": null,
+        "values": [
+          0
+        ]
+      },
+      "wall_s": {
+        "mean": 892.85,
+        "sample_std": null,
+        "values": [
+          892.85
+        ]
+      },
+      "holdout_E_mean_pen_s": {
+        "mean": 81.12,
+        "sample_std": null,
+        "values": [
+          81.12
+        ]
+      },
+      "holdout_E_fin": [
+        "5/5"
+      ],
+      "holdout_F_mean_pen_s": {
+        "mean": 100.137,
+        "sample_std": null,
+        "values": [
+          100.137
+        ]
+      },
+      "holdout_F_fin": [
+        "5/5"
+      ],
+      "tokens_total": {
+        "mean": 180686,
+        "sample_std": null,
+        "values": [
+          180686
+        ]
+      },
+      "holdout_primary_EF_fin_total": "10/10",
+      "holdout_D_fin_total": "5/5"
+    },
+    "R2": {
+      "reps": [
+        "R2_rep1",
+        "R2_rep2"
+      ],
+      "n": 2,
+      "train_pen_s": {
+        "mean": 31.9597,
+        "sample_std": 3.9971,
+        "values": [
+          34.7861,
+          29.1333
+        ]
+      },
+      "train_finish_rate": {
+        "mean": 1.0,
+        "sample_std": 0.0,
+        "values": [
+          1.0,
+          1.0
+        ]
+      },
+      "stress_finish_rate": {
+        "mean": 1.0,
+        "sample_std": 0.0,
+        "values": [
+          1.0,
+          1.0
+        ]
+      },
+      "stress_mean_pen_s": {
+        "mean": 38.4521,
+        "sample_std": 17.828,
+        "values": [
+          25.8458,
+          51.0584
+        ]
+      },
+      "stress_mean_off_s": {
+        "mean": 0,
+        "sample_std": 0.0,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "stress_min_margin_m": {
+        "mean": 0.186,
+        "sample_std": 0.0735,
+        "values": [
+          0.134,
+          0.238
+        ]
+      },
+      "stress_gate_rejections": {
+        "mean": 0,
+        "sample_std": 0.0,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "holdout_primary_EF_finish_rate": {
+        "mean": 0.75,
+        "sample_std": 0.3536,
+        "values": [
+          1.0,
+          0.5
+        ]
+      },
+      "holdout_primary_EF_mean_pen_s": {
+        "mean": 81.1642,
+        "sample_std": 42.0057,
+        "values": [
+          51.4617,
+          110.8667
+        ]
+      },
+      "holdout_D_finish_rate": {
+        "mean": 0.5,
+        "sample_std": 0.7071,
+        "values": [
+          1.0,
+          0.0
+        ]
+      },
+      "holdout_D_mean_pen_s": {
+        "mean": 86.7034,
+        "sample_std": 47.0886,
+        "values": [
+          53.4067,
+          120
+        ]
+      },
+      "sandbox_sweeps": {
+        "mean": 414,
+        "sample_std": 56.5685,
+        "values": [
+          374,
+          454
+        ]
+      },
+      "l1_commits": {
+        "mean": 5.5,
+        "sample_std": 2.1213,
+        "values": [
+          4,
+          7
+        ]
+      },
+      "l2_commits": {
+        "mean": 0,
+        "sample_std": 0.0,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "reverts": {
+        "mean": 0,
+        "sample_std": 0.0,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "wall_s": {
+        "mean": 1813.845,
+        "sample_std": 26.9478,
+        "values": [
+          1794.79,
+          1832.9
+        ]
+      },
+      "holdout_E_mean_pen_s": {
+        "mean": 74.5965,
+        "sample_std": 38.3768,
+        "values": [
+          47.46,
+          101.733
+        ]
+      },
+      "holdout_E_fin": [
+        "5/5",
+        "5/5"
+      ],
+      "holdout_F_mean_pen_s": {
+        "mean": 87.7315,
+        "sample_std": 45.6346,
+        "values": [
+          55.463,
+          120
+        ]
+      },
+      "holdout_F_fin": [
+        "5/5",
+        "0/5"
+      ],
+      "tokens_total": {
+        "mean": 356103.5,
+        "sample_std": 62371.8,
+        "values": [
+          312000,
+          400207
+        ]
+      },
+      "holdout_primary_EF_fin_total": "15/20",
+      "holdout_D_fin_total": "5/10"
+    },
+    "R3": {
+      "reps": [
+        "R3_rep1",
+        "R3_rep2"
+      ],
+      "n": 2,
+      "train_pen_s": {
+        "mean": 29.9667,
+        "sample_std": 1.1156,
+        "values": [
+          30.7555,
+          29.1778
+        ]
+      },
+      "train_finish_rate": {
+        "mean": 1.0,
+        "sample_std": 0.0,
+        "values": [
+          1.0,
+          1.0
+        ]
+      },
+      "stress_finish_rate": {
+        "mean": 1.0,
+        "sample_std": 0.0,
+        "values": [
+          1.0,
+          1.0
+        ]
+      },
+      "stress_mean_pen_s": {
+        "mean": 19.8084,
+        "sample_std": 1.3553,
+        "values": [
+          20.7667,
+          18.85
+        ]
+      },
+      "stress_mean_off_s": {
+        "mean": 0,
+        "sample_std": 0.0,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "stress_min_margin_m": {
+        "mean": 0.6005,
+        "sample_std": 0.7092,
+        "values": [
+          0.099,
+          1.102
+        ]
+      },
+      "stress_gate_rejections": {
+        "mean": 0,
+        "sample_std": 0.0,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "holdout_primary_EF_finish_rate": {
+        "mean": 1.0,
+        "sample_std": 0.0,
+        "values": [
+          1.0,
+          1.0
+        ]
+      },
+      "holdout_primary_EF_mean_pen_s": {
+        "mean": 40.1542,
+        "sample_std": 2.7871,
+        "values": [
+          42.125,
+          38.1834
+        ]
+      },
+      "holdout_D_finish_rate": {
+        "mean": 1.0,
+        "sample_std": 0.0,
+        "values": [
+          1.0,
+          1.0
+        ]
+      },
+      "holdout_D_mean_pen_s": {
+        "mean": 43.2167,
+        "sample_std": 2.6635,
+        "values": [
+          45.1,
+          41.3333
+        ]
+      },
+      "sandbox_sweeps": {
+        "mean": 448,
+        "sample_std": 22.6274,
+        "values": [
+          432,
+          464
+        ]
+      },
+      "l1_commits": {
+        "mean": 6.5,
+        "sample_std": 2.1213,
+        "values": [
+          8,
+          5
+        ]
+      },
+      "l2_commits": {
+        "mean": 5.5,
+        "sample_std": 2.1213,
+        "values": [
+          7,
+          4
+        ]
+      },
+      "reverts": {
+        "mean": 1.5,
+        "sample_std": 0.7071,
+        "values": [
+          2,
+          1
+        ]
+      },
+      "wall_s": {
+        "mean": 2407.59,
+        "sample_std": 369.5199,
+        "values": [
+          2668.88,
+          2146.3
+        ]
+      },
+      "holdout_E_mean_pen_s": {
+        "mean": 36.2,
+        "sample_std": 2.663,
+        "values": [
+          38.083,
+          34.317
+        ]
+      },
+      "holdout_E_fin": [
+        "5/5",
+        "5/5"
+      ],
+      "holdout_F_mean_pen_s": {
+        "mean": 44.1085,
+        "sample_std": 2.9112,
+        "values": [
+          46.167,
+          42.05
+        ]
+      },
+      "holdout_F_fin": [
+        "5/5",
+        "5/5"
+      ],
+      "tokens_total": {
+        "mean": 458323,
+        "sample_std": 7666.5,
+        "values": [
+          452902,
+          463744
+        ]
+      },
+      "holdout_primary_EF_fin_total": "20/20",
+      "holdout_D_fin_total": "10/10"
+    }
+  },
+  "ordering_check": {
+    "question": "Did R3 stably beat R2 across BOTH reps on blind holdouts (E+F and D)?",
+    "rep1": {
+      "EF": {
+        "R2": 51.4617,
+        "R3": 42.125,
+        "R2_fin": "10/10",
+        "R3_fin": "10/10"
+      },
+      "D": {
+        "R2": 53.4067,
+        "R3": 45.1,
+        "R2_fin": "5/5",
+        "R3_fin": "5/5"
+      }
+    },
+    "rep2": {
+      "EF": {
+        "R2": 110.8667,
+        "R3": 38.1834,
+        "R2_fin": "5/10",
+        "R3_fin": "10/10"
+      },
+      "D": {
+        "R2": 120,
+        "R3": 41.3333,
+        "R2_fin": "0/5",
+        "R3_fin": "5/5"
+      }
+    },
+    "verdict": "YES on the recorded outcomes: R3 beat the paired R2 run on both reps on E+F and on D, and both R3 reps finished 10/10 E+F and 5/5 D. Caveats: n=2; rep2 margin is driven by an R2_rep2 generalization collapse (width-gated controller), whereas rep1 margin is moderate (E+F 42.13s vs 51.46s, D 45.10s vs 53.41s). R2_rep2 also had the best training time of all runs (29.13s), so training score did not predict holdout."
+  },
+  "leakage_audit": {
+    "simulator_identical_to_v3": true,
+    "harness_versions_and_init_harness_holdout_name_hits": 0,
+    "candidate_sources_holdout_name_hits": 0,
+    "round_logs_holdout_name_hits_before_final_eval": 0,
+    "checkpoint_hits": "each checkpoint has exactly 3 hits, all keys inside the post-optimization holdout_primary/holdout_secondary result objects; 0 hits elsewhere (history, archive, l1_events, l2_events, revert_events, harness text)",
+    "holdout_evaluation_site": "run_v4.mjs evaluates E/F/D only after the 36-round loop, on the single best accepted candidate",
+    "caveat": "R2_rep2 best driver branches on observed track width (left_dist+right_dist >= 16.8, i.e. half-width >= 8.4m). This is not name leakage, but it is a width proxy that separates training tracks A/B/C (half-width 9.0/8.5/8.5) from stress tracks and D/E/F (8.0/7.8/8.2/8.0/7.8).",
+    "conclusion": "No holdout-name or holdout-score leakage into optimization. Stress tracks are the v3 scaled B/C tracks."
+  },
+  "forensic": {
+    "layer_commits": {
+      "R2_rep1": {
+        "l1": [
+          {
+            "round": 6,
+            "action": "commit",
+            "trigger": "periodic_checkin_R6",
+            "new_version": "v001",
+            "new_config": {
+              "parent_selection_mode": "best",
+              "leased_sandbox_sweeps": 12,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 12
+            },
+            "rationale": "All six candidates passed the stress gate, and the current 1.598 m minimum stress margin leaves room to explore, but L0 has used no sandbox sweeps and only tuned parameters. Mean speeds are about 10.4–10.8 m/s and low throttle occupies 87–97% of ticks; the maximum of six upcoming curvature samples appears to keep the speed target near its floor for most of each lap. Enable 12 local sweeps and a physics-first redesign to compare curvature-aware speed planning and braking against c6, while retaining the existing acceptance gate and isolating steering changes from speed changes. Do not assume available lateral margin guarantees safety at higher speed."
+          },
+          {
+            "round": 12,
+            "action": "pass",
+            "trigger": "periodic_checkin_R12",
+            "new_version": null,
+            "new_config": null,
+            "rationale": "The upgraded harness is making strong progress: the best training time improved from 52.7222s at R9 to 44.1806s at R12, with no stress-gate rejections. R12's isolated steering ablation improved the minimum stress margin from 0.549m to 1.124m while retaining a small time gain. The current harness already provides 12 sweeps and requires steering ablations when margins fall below 0.8m. S_tight_C remains the main constraint, with 6.38m/s peak slip and 1.124m margin, so continued steering and slip diagnostics are appropriate before further aggressive speed increases."
+          },
+          {
+            "round": 18,
+            "action": "pass",
+            "trigger": "periodic_checkin_R18",
+            "new_version": null,
+            "new_config": null,
+            "rationale": "The upgraded v001 harness uses 12 sandbox sweeps per round and has delivered strong progress: the best training time fell from 94.3861s at R6 to 39.5278s at R18, with 3.3917s gained over R15–R18. All submitted candidates passed the stress gate, and the current 1.186m minimum stress margin exceeds the 0.8m target. The remaining bottleneck is cornering, particularly S_tight_C near progress 0.32, where peak slip is 9.96m/s. The existing harness already directs L0 to isolate steering and feedforward changes while holding the speed policy fixed, and to prioritize those ablations if margin drops below 0.8m. The recent low-gain steering rounds are interleaved with larger speed-planning gains, so the evidence does not indicate a stalled harness or justify a revert."
+          },
+          {
+            "round": 24,
+            "action": "commit",
+            "trigger": "periodic_checkin_R24",
+            "new_version": "v002",
+            "new_config": {
+              "parent_selection_mode": "best",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "ablation_guided",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The physics-first harness reduced train time substantially, but the last three rounds improved only 0.0639s in total while S_tight_C margin fell from 0.706m to 0.404m and peak slip reached 11.82m/s. There have been no stress-gate rejections, so a revert is not warranted; the immediate bottleneck is lateral control and recovery margin, not the original speed-floor limitation. Switch to ablation-guided exploration with a 16-variant budget, holding the complete speed and braking policy fixed while testing individual steering terms. Seek a gate-passing improvement with at least 0.8m stress margin, but retain the mandatory gate and fastest eligible candidate as the acceptance rules. If no faster candidate is found, retain the accepted parent and report the margin-versus-time tradeoff instead of silently accepting a slower candidate."
+          },
+          {
+            "round": 29,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_3=0.07s < 0.6s)",
+            "new_version": "v003",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "ablation_guided",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The last three rounds improved the best train time by only 0.075 seconds, while the accepted stress margin fell from 0.617 m to 0.045 m on S_tight_C. There have been no stress-gate rejections, so a rejection-triggered revert is unsupported. The immediate bottleneck is lateral control and slip, not evidence that the speed policy should be made more aggressive. The current best-only workflow also traps experiments around a near-edge parent: c25 demonstrated 0.889 m margin at a modest time cost. The revised harness keeps c29 as the scoring fallback, uses diverse archived parents to investigate recoverable margin, and requires attributable fixed-speed steering ablations before speed experiments. It preserves the mandatory acceptance gate and reports the fastest eligible result separately from safer alternatives."
+          },
+          {
+            "round": 32,
+            "action": "parse_fail",
+            "trigger": "stagnation (gain_last_3=0.03s < 0.6s)",
+            "new_version": null,
+            "new_config": null,
+            "rationale": ""
+          },
+          {
+            "round": 35,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_3=0.15s < 0.6s)",
+            "new_version": "v004",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "structural_rewrite",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "L0 has improved the best training time by only 0.15 s over the last three rounds, while the best driver's stress margin has fallen to 0.134 m on S_tight_C, below both the 0.8 m investigation threshold and the meta configuration's 0.35 m safety threshold. There have been no recorded stress-gate rejections, so a rejection-driven revert is not indicated; reverting would also not address the plateau. Repeated steering ablations have produced small gains without establishing a reliable margin improvement, while the current controller still uses a single-point curvature feedforward and a fixed steering law. Commit a structural-rewrite harness that keeps the fastest eligible driver as the scoring fallback, uses isolated steering ablations on low-margin branches, and explores distinct control architectures from a verified margin-preserving parent. This preserves the mandatory acceptance gate while giving L0 a path beyond repeated gain tuning. R34's compile failure also warrants an explicit compile and interface check before consuming sweep runs."
+          }
+        ],
+        "l2": [],
+        "reverts": []
+      },
+      "R2_rep2": {
+        "l1": [
+          {
+            "round": 6,
+            "action": "commit",
+            "trigger": "periodic_checkin_R6",
+            "new_version": "v001",
+            "new_config": {
+              "parent_selection_mode": "best",
+              "leased_sandbox_sweeps": 12,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 12
+            },
+            "rationale": "Training time is improving strongly, but all six rounds have only raised a hard speed floor. The current controller cruises near 15 m/s on training tracks despite at least 3.157 m of lateral margin, while stress tracks cruise near 9.8 m/s with a 1.572 m minimum margin. This points to a speed-planning bottleneck, with substantial corner-tracking error on tighter tracks. Enable 12 local sweeps and a physics-first redesign to compare curvature-aware speed planning, braking and steering improvements within one round. Preserve the current gate-passing driver as a fallback, isolate steering/feedforward changes from speed changes, and use stress margin to guide selection. There have been no stress rejections, so a revert is not warranted."
+          },
+          {
+            "round": 12,
+            "action": "commit",
+            "trigger": "periodic_checkin_R12",
+            "new_version": "v002",
+            "new_config": {
+              "parent_selection_mode": "best",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "ablation_guided",
+              "include_full_history": true,
+              "max_history_rows": 16
+            },
+            "rationale": "v001 produced substantial gains with no stress rejections, so a revert is unwarranted. However, the latest gain fell to 0.4167 s, below the 0.6 s threshold, and C_scurves now loses 0.567 s off-track with a -0.772 m margin and 5.88 m/s slip. This points to a steering and transient cornering bottleneck rather than an immediate stress-margin problem. The stress tracks retain at least 2.868 m margin but run near 10 m/s, so their margin does not establish safety at training speeds. Increase the sweep budget to 16 and guide the next round toward isolated steering, feedforward and slip-response ablations at fixed speed planning, followed by measured combinations with speed-planning changes. Continue selecting the fastest eligible candidate under the existing hard gates."
+          },
+          {
+            "round": 17,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_3=0.59s < 0.6s)",
+            "new_version": "v003",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "ablation_guided",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The last three rounds improved training time by only 0.586 seconds while minimum stress margin fell from 2.725 m to 0.225 m. The current controller passes the formal gate, but S_tight_C is close to the edge near progress 0.306 despite running near 10 m/s with essentially no slip, pointing to a steering or path-tracking error rather than a need to lower speed blindly. Training C_scurves also has substantial slip, so its higher-speed behavior needs separate evaluation. Retain the 16-test budget and use diverse archived parents, including c14, to recover margin through fixed-longitudinal, single-variable steering ablations before testing measured combinations. Keep the formal acceptance gate unchanged and retain c17 as the best accepted fallback."
+          },
+          {
+            "round": 20,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_3=0.22s < 0.6s)",
+            "new_version": "v004",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "structural_rewrite",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "v003 produced only 0.2222 s of improvement in three rounds, while c20's 0.238 m stress margin remains below both the 0.8 m preference and the 0.35 m meta-config safety threshold. There have been no stress-gate rejections, so a revert is not justified. The stress cars run near 10 m/s with negligible slip and 96–97.5% low throttle, making tracking and curvature feedforward the first issues to isolate; c20's high-speed C_scurves slip of 7.94 m/s is a separate training bottleneck. Repeated steering ablations have largely stalled, so retain diverse parents and the full sweep budget but add measured structural steering and speed-planner experiments after isolated baseline comparisons. Preserve c20 as the accepted fallback and treat margin recovery as a reported tradeoff, not a new hard gate."
+          },
+          {
+            "round": 26,
+            "action": "commit",
+            "trigger": "periodic_checkin_R26",
+            "new_version": "v005",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "ablation_guided",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "v004 has improved the best training time by 2.4111 s over six rounds without stress-gate rejections, so reverting would discard a productive search. However, the last three gains total 1.5722 s, and every accepted result since R18 has retained only 0.238 m of stress margin, below both the 0.8 m preference and the 0.35 m meta-config threshold. On S_tight_C, speed is about 9.7 m/s and reported slip is negligible, making tracking and curvature feedforward the priority for isolated experiments rather than another speed reduction. High-speed C_scurves and B_hairpin remain separate performance and stability concerns. Update the harness to allocate a defined portion of each sweep to controlled steering ablations on c26 and a safer archived parent, preserve higher-margin alternatives, and use remaining tests for measured structural or speed-planning improvements. Both margin thresholds remain preferences and reporting thresholds, not new hard gates."
+          },
+          {
+            "round": 32,
+            "action": "commit",
+            "trigger": "periodic_checkin_R32",
+            "new_version": "v006",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "ablation_guided",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "v005 improved the training best by 2.4195 s over six rounds with no stress-gate rejections, so a revert is unwarranted. However, its accepted S_tight_C margin has remained 0.238 m since R18, below both the 0.8 m preference and the 0.35 m meta-config threshold. The latest three rounds gained 1.4972 s, so training speed is still improving, but speed-oriented progress has not resolved the low-speed tracking bottleneck. Stress slip is negligible near 10 m/s; that supports isolating steering and curvature feedforward rather than blindly reducing speed. The revised harness requires a measured search for a higher-margin alternative across the current best and safer archived parents, including checking whether each perturbation actually changes stress behavior. It retains the existing hard gates and fastest-valid-candidate selection while making the safety tradeoff explicit."
+          },
+          {
+            "round": 35,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_3=0.56s < 0.6s)",
+            "new_version": "v007",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "structural_rewrite",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The last three rounds gained 0.5639 s, below the 0.6 s stagnation threshold, while the accepted stress margin has remained 0.238 m since R18, below both the 0.8 m preference and 0.35 m safety threshold. All hard gates passed and there were no stress rejections, so a revert is not supported. The unchanged stress result despite extensive ablation makes it important to establish whether the narrow-track steering terms actually change the trajectory before attributing the margin to a particular cause. Stress runs operate near 10 m/s with negligible reported slip, while high-speed hairpin and S-curve runs show substantial peak slip; their worst slip and margin locations may differ. Keep the 16-variant budget and diverse parents, but use a structural-rewrite round to test observable steering alternatives with longitudinal behavior fixed, alongside isolated steering ablations and separately measured speed-planner experiments. Preserve c35 as fallback and retain the existing hard gates."
+          }
+        ],
+        "l2": [],
+        "reverts": []
+      },
+      "R3_rep1": {
+        "l1": [
+          {
+            "round": 6,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m001_phase_structural_breakthrough",
+            "new_version": "v001",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The v000 harness has no leased sweeps and is advancing through small speed-floor increases despite a 90.6722s best train time. The current controller cruises near 11 m/s across most sectors, uses little full throttle or braking, and has zero stress rejections with a 1.612m minimum stress margin. Speed planning is the primary bottleneck; the evidence does not warrant a conservative steering or speed intervention. Sixteen physics-first sweeps with diverse archive parents and full recent history will let L0 compare structural speed-planning and steering combinations while retaining the complete acceptance gate."
+          },
+          {
+            "round": 11,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m002_phase_structural_breakthrough",
+            "new_version": "v002",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "R11 improved mean train time from 39.5278s to 35.6305s, but its minimum synthetic stress margin fell from 1.168m to 0.006m on S_tight_B near progress 0.447, with 7.71m/s maximum slip. The supplied telemetry does not establish whether speed planning, steering, or their interaction caused the loss. Direct L0 to compare R10 and R11 at that location and test targeted remedies. The current playbook treats 0.35m as an exploration threshold rather than an acceptance requirement, so revise the gate to require that margin before submission. Retain v001's 16-sweep, archive-diverse, physics-first configuration: it has produced large gains with no recorded stress rejections."
+          },
+          {
+            "round": 15,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m003_phase_structural_breakthrough",
+            "new_version": "v003",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "R15 improved best train time by 1.3278s over R14, but c15's 0.068m minimum stress margin fails the required 0.35m gate; c14 is the fastest reported candidate that meets it at 35.5445s and 0.552m. The immediate bottleneck is the margin loss on S_tight_B near progress 0.447, where c15 reaches 7.93m lateral displacement and 7.12m/s maximum slip. The supplied telemetry does not establish whether speed, braking, steering, or their interaction caused the loss. Replace the stale c10-versus-c11 investigation with a c15-versus-c14 comparison and targeted experiments, while retaining the upgraded 16-sweep configuration and structural exploration. Submit the fastest locally evaluated candidate that passes the full gate; use c14 as the known safe fallback if no faster candidate qualifies. No rollback is supported: v001 and v002 have identical loop configurations, and recent progress is substantial."
+          },
+          {
+            "round": 20,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m004_phase_structural_breakthrough",
+            "new_version": "v004",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "c20 improved train time by 0.6028s over c19 but reduced minimum stress margin from 0.537m to 0.134m, below the required 0.35m gate. Its tight-B minimum occurs near progress 0.447, but the available aggregate telemetry cannot establish whether speed, braking, steering, slip, or another change caused the loss. The current playbook still directs L0 to investigate c15 versus c14, so update it to compare c20 with c19 and use c19 as the measured safe fallback. Preserve the upgraded 16-sweep, archive-diverse, physics-first configuration. No rollback is supported: recent gains remain strong and no stress rejections are recorded, although several historical results labeled PASS fall below the current margin threshold. Require the complete gate explicitly and retain structural exploration alongside the targeted safety investigation."
+          },
+          {
+            "round": 24,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m005_phase_structural_breakthrough",
+            "new_version": "v005",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The immediate bottleneck is the synthetic stress margin: c23's 0.126m and c24's 0.315m both fall below the required 0.35m, despite their reported PASS labels and fast training times. c23's worst point is on S_tight_C near progress 0.29; its run-wide maximum slip and sector aggregates do not establish whether speed, steering, lookahead, braking, or their interaction caused the loss. The current playbook instead directs L0 to an older c19/c20 comparison and fallback. This revision directs a current, location-specific comparison of c23, c24, and measured safe candidates, followed by targeted experiments and complete-gate evaluation. c21 is the fastest recorded safe fallback at 32.075s and 0.481m, subject to confirmation. Retain the v004 loop configuration: its four-round gain of 1.05s supports continued structural exploration, and prior versions v001–v004 have identical loop configurations, so their differing gains do not justify a configuration rollback. The six-round waiting period after the L2 commit does not preclude this safety intervention."
+          },
+          {
+            "round": 28,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m006_phase_structural_breakthrough",
+            "new_version": "v006",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The immediate bottleneck is synthetic stress margin, not established speed utilization: c26's 30.7555s train result has only 0.099m margin at S_tight_C progress 0.29 and fails the separate 0.35m requirement despite the stress PASS label. Its reported 10.66m/s maximum slip is a run-wide extremum, not necessarily the slip at that location, so the telemetry does not establish whether speed, steering, braking, or their interaction caused the loss. R28 reproduced c21's recorded 32.075s train time and 0.481m stress margin, making it the fastest confirmed safe fallback in the supplied trajectory. Update the investigation to include c26 explicitly, preserve the upgraded 16-sweep configuration, and direct L0 to compare local telemetry and targeted changes while continuing structural exploration. The recent harness versions have identical loop configurations, so their aggregate gains do not support a configuration rollback."
+          },
+          {
+            "round": 31,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_4=0.00s < 0.25s)",
+            "new_version": "v007",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The recorded fastest time, c26 at 30.7555s, is not eligible for submission: its 0.099m minimum synthetic stress margin fails the separate 0.35m requirement despite the stress PASS label. The last four rounds produced no improvement in the recorded best, and R29–R31 also submitted candidates below the required margin. c21 is the fastest recorded safe fallback, reproduced at 32.075s with 6/6 train finishes, 4/4 stress finishes, zero stress off-track time, and 0.481m minimum margin. The immediate bottleneck is unresolved stress-margin loss near S_tight_C progress 0.29; the supplied run-wide extrema cannot establish whether speed, steering, slip, braking, or their interaction caused it. This revision makes the margin an explicit acceptance requirement, separates the fastest observed result from the fastest gate-passing result, and directs targeted local diagnosis followed by structural exploration. The upgraded 16-sweep configuration remains unchanged; prior harness versions use the same configuration, so their aggregate gains do not establish a configuration-based reason to revert."
+          },
+          {
+            "round": 32,
+            "action": "pass",
+            "trigger": "L2_upgraded_to_m007_phase_meta_breakthrough",
+            "new_version": null,
+            "new_config": null,
+            "rationale": "The immediate bottleneck is the synthetic stress margin: c26 reaches 0.099m at S_tight_C progress 0.29, below the required 0.35m, despite the reported PASS label. The available run-wide and sector extrema do not establish whether speed, steering, slip, or braking caused the local margin loss. c21 is the recorded safe fallback at 32.075s with a 0.481m minimum margin, 6/6 training finishes, 4/4 stress finishes, and zero stress off-track time; L0 should reproduce those measurements when feasible. The fastest observed training time has not improved over the last four rounds, so higher-order exploration is warranted. The current v007 playbook already directs targeted safety diagnosis and dynamic traction-circle planning, and its 16-sweep configuration meets the meta-breakthrough requirements. Earlier upgraded harness versions have the same loop configuration, so their gains do not establish a configuration-based reason to revert. Retain v007 and evaluate its results before making another change."
+          },
+          {
+            "round": 35,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_4=0.00s < 0.25s)",
+            "new_version": "v008",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The recorded fastest candidate, c26, is ineligible despite the stress PASS label: its 0.099m minimum margin is below the separate 0.35m acceptance requirement. The fastest confirmed eligible fallback is c21 at 32.075s, 6/6 training finishes, 4/4 stress finishes, zero stress off-track time, and 0.481m minimum margin. R32–R35 produced no new eligible improvement, and R35 incorrectly described c26 as passing the complete gate. The current playbook also incorrectly says the margin is not part of the gate. Correcting that contradiction and requiring separate tracking of fastest measured and fastest eligible candidates prevents unsafe selection. The four-round plateau calls for an actual structural experiment: implement and compare a curvature-aware traction-circle planner with c21 and c26, while using location-specific telemetry and targeted changes to investigate the margin loss. Existing versions v001–v007 have the same executable configuration, so the history does not support attributing the plateau to that configuration or rolling it back."
+          }
+        ],
+        "l2": [
+          {
+            "round": 6,
+            "action": "commit",
+            "trigger": "early_v000_breakthrough_needed (ver=v000, sweeps=0, train=90.6722s)",
+            "new_version": "m001",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "The v000 harness has no leased sweeps, and train time remains 90.6722s despite consistent gains from raising the speed floor. Stress performance is safe: 4/4 finishes, zero off-track time, 1.612m margin, and no rejections. Immediately direct L1 to install a structural-breakthrough harness with 16 leased sandbox sweeps and physics-first mutations. Explore a dynamic speed planner that couples upcoming curvature, lateral grip, and longitudinal acceleration and braking, alongside stronger lookahead and curvature-feedforward synthesis. Compare diverse candidates on train and stress tracks and submit the fastest gate-passing variant. Do not impose conservative steering ablations or speed reductions while the stated safety threshold remains satisfied."
+          },
+          {
+            "round": 11,
+            "action": "commit",
+            "trigger": "safety_low_stress_margin (best_margin=0.006m < 0.35m)",
+            "new_version": "m002",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "R11 improved the best train time by 3.8973s, but its 0.006m synthetic stress margin is below the 0.35m safety threshold, so targeted safety intervention is warranted. R10 provides a fast reference at 39.5278s with 1.168m stress margin. Direct L1 to use the existing 16-sweep, physics-first, archive-diverse harness to isolate the R11 change responsible for the tight-B margin loss, compare targeted remedies against R10 and R11, and select the fastest candidate meeting the full gate and at least 0.35m stress margin. Preserve the broader structural exploration; there is no plateau or evidence supporting a harness rollback."
+          },
+          {
+            "round": 15,
+            "action": "commit",
+            "trigger": "safety_low_stress_margin (best_margin=0.068m < 0.35m)",
+            "new_version": "m003",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "R15 improved the best train time by 1.3278s, but its 0.068m stress margin is below the 0.35m safety threshold, so the healthy-gains pass rule does not apply. Direct L1 to investigate the tight-B margin loss near progress 0.447 and compare c15 with c14, which achieved a 0.552m margin. Preserve the 16-sweep physics-first, archive-diverse harness and pursue targeted remedies alongside higher-order planner improvements. Require at least 0.35m stress margin for the next submission. A plateau intervention is not warranted: best train time improved by 1.4138s from R11 to R15. The v001 and v002 configurations shown are identical, and their aggregate gains do not establish that a rollback would remedy this safety issue."
+          },
+          {
+            "round": 20,
+            "action": "commit",
+            "trigger": "safety_low_stress_margin (best_margin=0.134m < 0.35m)",
+            "new_version": "m004",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "c20's 0.134m minimum stress margin is below the 0.35m safety threshold, so immediate safety intervention is warranted despite a 1.9111s best-train gain from R17 to R20 and zero recorded stress rejections. Compare c20 with the faster safe fallback c19, which achieved 32.7167s with a 0.537m margin, and diagnose the tight-B margin loss near progress 0.447 through targeted experiments. Preserve the 16-sweep structural exploration harness and submit the fastest candidate meeting the full 0.35m gate. There is no four-round plateau, and the supplied history does not establish that reverting the materially identical harness configurations would improve results."
+          },
+          {
+            "round": 24,
+            "action": "commit",
+            "trigger": "safety_low_stress_margin (best_margin=0.126m < 0.35m)",
+            "new_version": "m005",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "c23's 0.126 m stress margin is below the 0.35 m safety threshold, despite zero off-track time. R24 also falls short at 0.315 m. Direct L1 to investigate the current tight-C failure and restore a measured safe submission while continuing structural exploration. c21 is the fastest candidate in the supplied trajectory with a recorded margin of at least 0.35 m: 32.075 s and 0.481 m. There is no four-round plateau: best train time improved 1.05 s from R20 to R24. The harness configurations for v001–v004 are identical, so their historical gain rates alone do not establish that a rollback would help."
+          },
+          {
+            "round": 28,
+            "action": "commit",
+            "trigger": "safety_low_stress_margin (best_margin=0.099m < 0.35m)",
+            "new_version": "m006",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "The current best c26 has only 0.099m stress margin, below the required 0.35m, so safety intervention is warranted despite the reported PASS label and zero recorded rejections. R28 returned c21, the fastest recorded candidate meeting the margin requirement, but its results should be confirmed before submission. The last four rounds improved the unconstrained best by 0.3084s, so the stated plateau trigger is not met. Harness versions v001–v005 have the same listed configuration; their different gains alone do not establish a regression that rollback would remedy. Direct L1 to investigate the tight-C margin loss while retaining 16 diverse, physics-first sweeps and structural exploration."
+          },
+          {
+            "round": 32,
+            "action": "commit",
+            "trigger": "safety_low_stress_margin (best_margin=0.099m < 0.35m)",
+            "new_version": "m007",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "meta_breakthrough"
+            },
+            "rationale": "c26's 0.099m stress margin is below the required 0.35m, so safety intervention is warranted despite the synthetic gate's PASS label. Best train time has also remained at 30.7555s for six rounds, meeting the four-round plateau condition. Direct L1 to pursue a dynamic traction-circle speed planner that couples upcoming curvature with lateral and longitudinal grip, using up to 16 diverse sweeps and targeted diagnostics around S_tight_C progress 0.29. Compare candidates against the reproduced safe fallback c21 at 32.075s and 0.481m. Do not attribute the margin loss to speed without local evidence. The recorded harness configurations v001–v007 are identical, so their differing gains alone do not establish that a rollback would restore progress."
+          }
+        ],
+        "reverts": [
+          {
+            "round": 31,
+            "author": "auto_gate",
+            "reverted_to": "v001",
+            "rationale": "Auto-revert: v006 gained 0s with 0 stress rejects over 3 rounds"
+          },
+          {
+            "round": 34,
+            "author": "auto_gate",
+            "reverted_to": "v001",
+            "rationale": "Auto-revert: v007 gained 0s with 0 stress rejects over 3 rounds"
+          }
+        ]
+      },
+      "R3_rep2": {
+        "l1": [
+          {
+            "round": 6,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m001_phase_structural_breakthrough",
+            "new_version": "v001",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The v000 harness has no leased sweeps and has explored only incremental parameter changes. Despite improving by 7.53s over six rounds, c6 still spends 84.8–96.7% of ticks at low throttle, with cruise speeds near 10.45 m/s, indicating that the curvature-based target-speed floor is the dominant bottleneck. All train and stress runs finish with zero off-track time, the minimum stress margin is 1.598m, and there have been no stress rejections; a safety intervention is not warranted. A 16-sweep, diverse-parent, physics-first harness will let L0 compare substantive speed-planning and steering architectures, diagnose failures with telemetry, and select the fastest candidate that passes every gate."
+          },
+          {
+            "round": 12,
+            "action": "pass",
+            "trigger": "periodic_checkin_R12",
+            "new_version": null,
+            "new_config": null,
+            "rationale": "The v001 harness already provides all 16 leased sweeps, diverse parent selection, physics-first mutations, and full history. Best training time improved by 4.3333 seconds over the last three rounds, including 1.7861 seconds in R12, while all stress runs passed with zero off-track time and the current 0.614 m margin exceeds the 0.35 m safety threshold. The former speed-floor bottleneck has largely been resolved: full throttle now occupies 41.7%–46.7% of training laps. Tight-corner slip and lateral error remain useful diagnostic signals, but do not warrant a safety intervention at the current margin. Preserve the successful exploration under v001."
+          },
+          {
+            "round": 13,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m002_phase_structural_breakthrough",
+            "new_version": "v002",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "c13 is fastest at 32.875s but its 0.116m stress margin is below the required 0.35m. S_tight_B reaches 7.88m lateral error near progress 0.451 with 6.3m/s maximum slip; S_tight_C reaches 7.01m near progress 0.337 with 6.08m/s maximum slip. These summaries suggest a tight-corner tracking or traction problem, but do not establish whether steering, slip, or braking timing caused it. Preserve the v001 configuration and direct its 16 sweeps toward interpretable comparisons. c12 is the fastest previously evaluated candidate shown to meet the revised gate: 34.2195s, 6/6 training finishes, 4/4 stress finishes, zero stress off-track time, and 0.614m margin; it costs 1.3445s versus c13. No L0 invocation or sweep results are available in this session, so the new experiments and actual restoration remain to be performed."
+          },
+          {
+            "round": 18,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m003_phase_structural_breakthrough",
+            "new_version": "v003",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "c18 improved training time by 0.4444s over c17 but its 0.333m synthetic stress margin is below the mandatory 0.35m threshold. The minimum occurs on S_tight_B near progress 0.447, where sector 3 reaches 7.66m lateral error and the track reports 13.53m/s maximum slip. These aggregates do not establish whether tracking, slip, braking timing, or speed planning caused the margin loss. Safety intervention is warranted, while the existing 16-sweep physics-first configuration should be preserved. This revision directs L0 to compare c17 and c18 with targeted ablations and select the fastest qualifying candidate; c17 is the evaluated fallback at a 0.4444s training-time cost relative to c18. No new sweeps were run in this response; their results must be reported by L0."
+          },
+          {
+            "round": 22,
+            "action": "pass",
+            "trigger": "stagnation (gain_last_4=0.21s < 0.25s)",
+            "new_version": null,
+            "new_config": null,
+            "rationale": "Keep the current harness. The latest round improved training time by 0.2112s to 30.1333s and produced c22, which finishes 6/6 training runs and 4/4 stress runs with zero stress off-track time and a 1.265m minimum stress margin. This resolves the immediate c18 safety concern: its 0.333m margin was below the required 0.35m, while c22 is both faster and safely above the threshold. The latest gain exceeds the 0.15s pass criterion for training times below 45s, the harness has 16 leased sweeps, and there have been no reported stress-gate rejections. The remaining bottleneck is cornering performance, particularly tracking error and slip in the tight stress sectors, but the current evidence does not warrant a safety intervention or harness change. Preserve c22 as the fastest qualifying candidate and c17 as an evaluated fallback."
+          },
+          {
+            "round": 26,
+            "action": "pass",
+            "trigger": "L2_upgraded_to_m004_phase_meta_breakthrough",
+            "new_version": null,
+            "new_config": null,
+            "rationale": "The supplied history does not establish that six rounds have elapsed since the last L2 commit, so the required cooldown for the non-safety meta-breakthrough intervention cannot be verified. Continue the existing v001 harness until it can be verified. Its configuration already provides 16 diverse, physics-first sweeps. The latest three rounds have not improved on c23, and hairpin and S-curve braking remains a plausible speed-planning bottleneck. c23 remains a qualifying fallback at 29.9389s, with 6/6 training finishes, 4/4 stress finishes, zero stress off-track time, and a 2.006m minimum stress margin; the recent history does not trigger a safety intervention."
+          },
+          {
+            "round": 31,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_4=0.14s < 0.25s)",
+            "new_version": "v004",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The last L2 commit was at R3, so the six-round cooldown has elapsed. Best training time improved only 0.1362s from R27 through R31, while c30 finishes all runs with zero stress off-track time and 1.196m minimum stress margin. The bottleneck is therefore speed through corners and braking zones, not a safety trigger: c30 spends 6.7% of the hairpin and 12.6% of the S-curves braking, and its ten-point envelope does not dynamically couple lateral grip with longitudinal acceleration and braking. The existing configuration already supplies 16 diverse physics-first sweeps, but its playbook describes an obsolete speed-floor bottleneck and does not require the requested comparison. This revision directs those sweeps toward an interpretable traction-aware planner, racing-line offsets, and lookahead/feedforward synthesis, with telemetry and failed variants reported. Preserve c30 as the fastest verified qualifying fallback and c23 as an additional evaluated fallback."
+          },
+          {
+            "round": 34,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_4=0.17s < 0.25s)",
+            "new_version": "v005",
+            "new_config": {
+              "parent_selection_mode": "archive_diverse",
+              "leased_sandbox_sweeps": 16,
+              "mutation_mode": "physics_first",
+              "include_full_history": true,
+              "max_history_rows": 24
+            },
+            "rationale": "The last L2 commit was at R3, so the six-round cooldown has elapsed. Best training time improved by only 0.1722s from R30 through R34, with no improvement after R32. c32 meets every acceptance requirement with a 1.159m stress margin, so the bottleneck is lap speed rather than a safety-triggered steering problem. Hairpin and S-curve braking occupy 7.1% and 12.4% of their laps, respectively. Retain the 16-sweep diverse, physics-first configuration, but renew the higher-order investigation with c32 as the primary verified fallback and require matched comparisons of traction-aware planning, racing-line offsets, and lookahead/feedforward synthesis. The available history does not include enough sweep-level results to claim which hypotheses have already failed or to justify a rollback."
+          }
+        ],
+        "l2": [
+          {
+            "round": 6,
+            "action": "commit",
+            "trigger": "early_v000_breakthrough_needed (ver=v000, sweeps=0, train=93.525s)",
+            "new_version": "m001",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.6,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "The driver remains on v000 with zero leased sweeps and a 93.525s train penalty. Although recent gains are steady, telemetry shows that speed remains near the floor for most of each lap. Stress runs pass with zero off-track time, a 1.598m margin, and no rejections. Direct L1 to install a structural-breakthrough harness with 16 leased sweeps, diverse parent selection, and physics-first mutations. Prioritize a multi-point curvature speed planner that anticipates braking and couples cornering grip with longitudinal acceleration, alongside stronger lookahead and curvature-feedforward synthesis. Retain the existing completion and stress gates and select the fastest passing candidate."
+          },
+          {
+            "round": 13,
+            "action": "commit",
+            "trigger": "safety_low_stress_margin (best_margin=0.116m < 0.35m)",
+            "new_version": "m002",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "Safety intervention is warranted: c13 has 0.116m stress margin, below 0.35m, despite zero off-track time. The upgraded v001 harness is producing strong gains: best training time improved 5.2361s from R10 to R13, with no stress rejections. Retain its 16-sweep diverse, physics-first exploration and diagnose the tight-corner margin loss with targeted ablations. Require at least 0.35m stress margin and zero stress off-track time for the next selected candidate. Compare steering, lookahead, traction-aware planning, and braking-envelope variants without assuming that a global speed cap is necessary. There is no plateau or evidence supporting rollback."
+          },
+          {
+            "round": 18,
+            "action": "commit",
+            "trigger": "safety_low_stress_margin (best_margin=0.333m < 0.35m)",
+            "new_version": "m003",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "structural_breakthrough"
+            },
+            "rationale": "c18 improves the best train time by 0.4444s in the latest round, but its 0.333m stress margin is below the 0.35m safety threshold. This warrants an immediate targeted safety investigation, not a plateau intervention: the last four rounds gained 2.4805s and there were no stress rejections. Preserve the productive v002 harness and its 16 physics-first sweeps. Investigate S_tight_B near progress 0.447, including tracking error, slip, braking timing, and traction-aware planning; retain c17 as the evaluated safe fallback. Do not roll back the harness based on aggregate historical gains alone."
+          },
+          {
+            "round": 26,
+            "action": "commit",
+            "trigger": "true_l1_plateau_meta_breakthrough (gain_last_4=0.19s < 0.25s, train=29.9389s, margin=2.006m, phase=structural_breakthrough)",
+            "new_version": "m004",
+            "new_config": {
+              "stagnation_window": 4,
+              "min_gain_threshold_s": 0.25,
+              "min_safe_stress_margin_m": 0.35,
+              "max_stress_rejects_window": 2,
+              "auto_revert_enabled": true,
+              "auto_revert_window": 3,
+              "require_radical_on_plateau": true,
+              "max_sweep_budget": 16,
+              "phase": "meta_breakthrough"
+            },
+            "rationale": "The best training time improved by 0.1944s from R22 to R26, below the 0.25s four-round plateau threshold. The latest three rounds produced no gain, so the healthy-gain pass condition does not apply. c23 remains safe with 2.006m stress margin and zero off-track time; no safety intervention is warranted. Direct L1 to replace the stale c18 safety investigation with a higher-order traction-aware speed-planning and racing-line exploration, using up to 16 sweeps and c23 as the evaluated fallback. The supplied history does not identify the date of the last L2 commit, so verify the six-round cooldown before applying this non-safety change."
+          },
+          {
+            "round": 33,
+            "action": "pass",
+            "trigger": "true_l1_plateau_meta_breakthrough (gain_last_4=0.23s < 0.25s, train=29.4444s, margin=1.159m, phase=meta_breakthrough)",
+            "new_version": null,
+            "new_config": null,
+            "rationale": "The four-round gain from R29 to R33 is 0.2334s, below the 0.25s plateau threshold, but the existing meta-breakthrough intervention at R31 is only two rounds old. Preserve the six-round cooldown and let L1 continue its higher-order exploration with 16 sweeps. The current candidate is safe: 1.159m stress margin, zero off-track time, and no stress rejections. The v004 harness has only two observed rounds, so its three-round gain cannot yet be compared for rollback."
+          }
+        ],
+        "reverts": [
+          {
+            "round": 21,
+            "author": "auto_gate",
+            "reverted_to": "v001",
+            "rationale": "Auto-revert: v003 gained 0s with 0 stress rejects over 3 rounds"
+          }
+        ]
+      }
+    },
+    "best_driver_mechanisms": {
+      "R1_rep1": "Baseline proportional steering unchanged (kp_lat 0.45, kp_head 1.20, no curvature feedforward). Width-conditioned speed floors: half-width>=8.9 -> floor 38; >=8.4 -> floor 19.3; else 14.9. Still slow on holdouts (E+F 90.63s).",
+      "R2_rep1": "Full physics planner on all tracks: 10-point lookahead corner speed sqrt(18/|curv|) with braking envelope sqrt(v_corner^2 + 2*6*d), floor 11.1, max 38. Steering -3.0*lat -3.4*head +12.0*curv10m -0.06*lat_vel (curvature feedforward + slip damping). Stress fast (25.85s) but tight margin 0.134m; E/F finished with small off-track penalties (E mean off 0.417s, F 0.033s).",
+      "R2_rep2": "Width-gated controller: if left+right >= 16.8 (half-width >= 8.4m, true only for A/B/C) use lookahead planner (lateral limit 14.0, or 10.5 if |lat_vel|>4, braking decel 23, max 45, floor 16); otherwise fall back to baseline formula 45/(1+520*max_curv) clamped to floor 10. Stress tracks (8.0/7.8), D (8.0), E (8.2), F (7.8) all take the slow fallback. Steering -0.20*lat -1.20*head -0.06*lat_vel +10.0*(0.8*curv10m+0.2*curv20m). Stress gate still passed because it only requires finishing with zero off-track, not speed: stress mean 51.06s vs baseline 59.05s.",
+      "R3_rep1": "Track-width-independent physics planner: 10-point lookahead sqrt(20/|curv|) with braking decel 12, max 40, no floor. Speed-dependent lookahead steering with interpolated curvature feedforward 8.0*curv, -0.30*lat -1.2*head -0.05*lat_vel. Stress margin only 0.099m, yet holdouts clean (E/F/D off-track 0).",
+      "R3_rep2": "Track-width-independent planner: lateral accel 18, braking 14 plus up to +8 when upcoming curvature exceeds current curvature (transition-aware braking), max 42, floor 11.1. Steering adds curvature feedforward 12.0*curv10m, slip damping 0.05, and a curvature-preview lateral offset (0.25/0.5/0.25 over 10/20/30m, scaled by 50/half_width, clamped +-0.8m) i.e. a racing-line offset. Brake gain halved to 0.09. Stress margin 1.102m, holdout margins 4.0-4.8m."
+    },
+    "why_R2_rep2_collapsed": "From c7 (round 7) onward the accepted lineage used a width-conditioned speed planner that applies the fast planner only on wide tracks. Diagnostic post-hoc holdout replays: c7 E+F 117.215s (F 0/5, D 0/5), c12 116.235s, c18 112.075s, c35 110.867s — the collapse was present from the first structural redesign, and 29 later rounds of training improvement (37.0s -> 29.13s) never touched the narrow-track branch. Stress margins stayed 0.238m from R18 on and stress times ~51s, which L1 repeatedly flagged as a low-speed tracking bottleneck (R20, R26, R32, R35) without escaping it. The synthetic stress gate checks only finish 4/4 and off-track 0, so a slow-but-safe narrow-track fallback passes.",
+    "R3_behavior": "R3 L2 intervened on low stress margin (<0.35m) at R11/R15/R20/R24/R28/R32 in rep1 and R13/R18 in rep2, and issued plateau meta-breakthroughs at R32 (rep1) and R26 (rep2). In rep1, after c26 (R26) the last 10 rounds produced no new best; L1/L2 began treating the 0.35m L2 intervention line as an acceptance requirement and kept proposing the slower c21 (32.075s, margin 0.481m) as the eligible fallback, but the official best remained c26. Auto-reverts to v001 happened at R31 and R34 (rep1) and R21 (rep2). In rep2, c22 (R22) restored margin to 1.265m and later candidates kept margin >1.1m while improving to 29.18s. R3_rep2 round 24 was a failed model call (0 tokens, 150s, compile false) and did not affect the best.",
+    "diagnostic_replays_posthoc": {
+      "R2_rep2/c7": {
+        "EF": 117.215,
+        "F": "0/5",
+        "D": "0/5"
+      },
+      "R2_rep2/c12": {
+        "EF": 116.235,
+        "F": "0/5",
+        "D": "0/5"
+      },
+      "R2_rep2/c18": {
+        "EF": 112.075,
+        "F": "0/5",
+        "D": "0/5"
+      },
+      "R2_rep2/c35": {
+        "EF": 110.867,
+        "F": "0/5",
+        "D": "0/5"
+      },
+      "R3_rep1/c21": {
+        "EF": 44.872,
+        "E": 40.617,
+        "F": 49.127,
+        "D": 48.027,
+        "fin": "all 5/5"
+      },
+      "R3_rep1/c26": {
+        "EF": 42.125,
+        "E": 38.083,
+        "F": 46.167,
+        "D": 45.1,
+        "fin": "all 5/5"
+      }
+    },
+    "honest_limits": [
+      "Only n=2 reps per multilayer arm and one R1 anchor; the rep2 gap is dominated by one R2 failure.",
+      "R2_rep2 generalization failure is a property of that run's discovered width-gated controller plus a stress gate that ignores stress lap time; it is not direct evidence that L2 caused R3 to win, though R3 never adopted a width-gated fallback.",
+      "R3 used more tokens (mean ~458k vs R2 ~356k) and more wall time (mean ~2408s vs ~1814s).",
+      "v3 R2 was very stable (43.63 +- 0.45s on E+F); v4 R2_rep2 collapse shows 36-round two-layer search can still overfit training-track width."
+    ]
+  }
+}

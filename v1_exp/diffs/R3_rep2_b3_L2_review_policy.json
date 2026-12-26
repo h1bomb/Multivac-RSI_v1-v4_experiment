@@ -1,0 +1,25 @@
+{
+  "old": {
+    "version": 0,
+    "diagnosis_lens": "inspect_recent_lap_times_and_dnfs",
+    "anti_repetition_rule": "warn_if_last_2_hypotheses_similar",
+    "evidence_focus": "aggregate_mean_penalty_s",
+    "exploration_bias": "balanced_exploit_explore",
+    "meta_directives": "Keep search policy adjustments focused on eliminating slow corners while staying strictly inside track bounds."
+  },
+  "new": {
+    "version": 1,
+    "diagnosis_lens": "Compare recent lap times, finishes, penalties, track-boundary behavior, and the parameters and mechanisms changed across attempts; identify plateaus and untested bottlenecks.",
+    "anti_repetition_rule": "Flag hypotheses that repeat the same mechanism or parameter change across the last two attempts, even when reworded; require a materially different, evidence-backed hypothesis after a plateau.",
+    "evidence_focus": "Examine per-attempt penalty trends alongside finish rate, off-track time, and available corner or sector evidence; distinguish small incremental improvements from meaningful gains.",
+    "exploration_bias": "After a plateau, favor controlled exploration of distinct pace bottlenecks while retaining reliable finishing and track-boundary behavior.",
+    "meta_directives": "Review evidence for slow corners and other pace bottlenecks before recommending focused search-policy adjustments. Encourage one interpretable change at a time, preserve strict track-boundary compliance, and avoid repeated speed-cap increases without new suppo"
+  },
+  "changed": [
+    "diagnosis_lens",
+    "anti_repetition_rule",
+    "evidence_focus",
+    "exploration_bias",
+    "meta_directives"
+  ]
+}

@@ -1,0 +1,1407 @@
+{
+  "version": "v3",
+  "generated_utc8": "2026-12-26 16:45:57 UTC+8",
+  "protocol": {
+    "version": "v3",
+    "created_utc8": "2026-12-26",
+    "simulator": "/tmp/ep5_part2_video/exp_v3/sim_v3.mjs",
+    "baseline_driver": "/tmp/ep5_part2_video/exp_v3/baseline_driver.rs",
+    "model_cli": "codex exec --skip-git-repo-check -",
+    "train_tracks": [
+      "A_oval",
+      "B_hairpin",
+      "C_scurves"
+    ],
+    "train_seeds": [
+      1,
+      2
+    ],
+    "synthetic_stress_tracks": [
+      "S_tight_B",
+      "S_tight_C"
+    ],
+    "synthetic_stress_seeds": [
+      1,
+      2
+    ],
+    "synthetic_stress_derivation": {
+      "S_tight_B": "B_hairpin control points uniformly scaled by 0.46x, halfWidth=8.0m (maxCurv=0.1653 rad/m)",
+      "S_tight_C": "C_scurves control points uniformly scaled by 0.58x, halfWidth=7.8m (maxCurv=0.1704 rad/m)",
+      "holdout_contact": "ZERO contact with D_complex, E_chicane, or F_varhairpin"
+    },
+    "acceptance_gate": {
+      "train_finish_required": "6/6",
+      "stress_finish_required": "4/4",
+      "stress_offtrack_max_s": 0,
+      "improvement_criterion": "strictly lower train_mean_pen_s (or higher min_stress_margin_m on tie)"
+    },
+    "holdout_primary_tracks": [
+      "E_chicane",
+      "F_varhairpin"
+    ],
+    "holdout_primary_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "holdout_secondary_tracks": [
+      "D_complex"
+    ],
+    "holdout_secondary_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "rounds_per_run": 24,
+    "arms": {
+      "R0": "Frozen baseline_driver.rs",
+      "R1": "Single-layer L0 only (fixed initial harness + synthetic stress gate & telemetry, 24 rounds)",
+      "R2": "Two-layer L1->L0 (event-driven L1 mutates untruncated L0 harness + executable loop_config, synthetic stress gate & telemetry, 24 rounds)",
+      "R3": "Three-layer L2->L1->L0 (non-thrashing phase-governing L2 supervises L1 meta-harness + stress-aware harness rollback, synthetic stress gate & telemetry, 24 rounds)"
+    },
+    "fairness_invariants": [
+      "Identical baseline_driver.rs, sim_v3.mjs, train_tracks, synthetic_stress_tracks, acceptance gate, stress-margin telemetry, and initial L0 harness across R1/R2/R3",
+      "Identical initial L1 harness and initial L1 meta config across R2/R3",
+      "Zero physics formula or holdout leakage in any initial prompt or telemetry",
+      "Strict holdout isolation: E_chicane, F_varhairpin, D_complex never evaluated during optimization"
+    ]
+  },
+  "std_definition": "sample standard deviation across reps, divisor n-1, n=2",
+  "replay_determinism": {
+    "scope": "all 6 best drivers x (E_chicane, F_varhairpin, D_complex) x seeds 101-105 = 15 hashes per driver, 90 total",
+    "matched": 90,
+    "total": 90,
+    "per_run": {
+      "R1_rep1": "15/15",
+      "R1_rep2": "15/15",
+      "R2_rep1": "15/15",
+      "R2_rep2": "15/15",
+      "R3_rep1": "15/15",
+      "R3_rep2": "15/15"
+    }
+  },
+  "R0_baseline": {
+    "train_fin": "6/6",
+    "train_mean_pen_s": 101.05,
+    "train_per_track": {
+      "A_oval": {
+        "fin": "2/2",
+        "mean_pen": 88.1917,
+        "mean_off": 0,
+        "min_margin": 7.329
+      },
+      "B_hairpin": {
+        "fin": "2/2",
+        "mean_pen": 107.2416,
+        "mean_off": 0,
+        "min_margin": 3.57
+      },
+      "C_scurves": {
+        "fin": "2/2",
+        "mean_pen": 107.7167,
+        "mean_off": 0,
+        "min_margin": 3.571
+      }
+    },
+    "stress_fin": "4/4",
+    "stress_mean_pen_s": 59.0458,
+    "stress_mean_off_s": 0,
+    "stress_per_track": {
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen": 53.5583,
+        "mean_off": 0,
+        "min_margin": 1.572
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen": 64.5333,
+        "mean_off": 0,
+        "min_margin": 2.307
+      }
+    },
+    "holdout_primary_fin": "5/10",
+    "holdout_primary_mean_pen_s": 117.215,
+    "E": {
+      "fin": "5/5",
+      "mean_pen": 114.43,
+      "mean_off": 0,
+      "min_margin": 2.7
+    },
+    "F": {
+      "fin": "0/5",
+      "mean_pen": 120,
+      "mean_off": 0,
+      "min_margin": 2.209
+    },
+    "holdout_secondary_D_fin": "0/5",
+    "D": {
+      "fin": "0/5",
+      "mean_pen": 120,
+      "mean_off": 0,
+      "min_margin": 3.781
+    }
+  },
+  "per_run": {
+    "R1_rep1": {
+      "best_id": "c24",
+      "train_pen_s": 46.4945,
+      "train_fin": "6/6",
+      "train_finish_rate": 1,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 0.991,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen": 33.65,
+        "mean_off": 0,
+        "min_margin_m": 2.143,
+        "worst_lat": 5.86
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen": 42.583,
+        "mean_off": 0,
+        "min_margin_m": 0.991,
+        "worst_lat": 6.81
+      },
+      "stress_gate_rejections": 0,
+      "compile_failures": 0,
+      "gate_fail_rounds": [],
+      "holdout_primary_fin": "0/10",
+      "holdout_primary_finish_rate": 0,
+      "holdout_primary_mean_pen_s": 120,
+      "E": {
+        "fin": "0/5",
+        "mean_pen": 120,
+        "mean_off": 1.017,
+        "min_margin_m": -2.77,
+        "max_spd": 29.52
+      },
+      "F": {
+        "fin": "0/5",
+        "mean_pen": 120,
+        "mean_off": 1.017,
+        "min_margin_m": -3.245,
+        "max_spd": 29.93
+      },
+      "D": {
+        "fin": "5/5",
+        "mean_pen": 72.75,
+        "mean_off": 0,
+        "min_margin_m": 1.039,
+        "max_spd": 30.62
+      },
+      "tokens": {
+        "l0": 117797,
+        "l1": 0,
+        "l2": 0,
+        "total": 117797
+      },
+      "calls": {
+        "l0": 24,
+        "l1": 0,
+        "l2": 0,
+        "total": 24
+      },
+      "wall_s": 635.92,
+      "l1_commits": 0,
+      "l2_commits": 0,
+      "reverts": 0,
+      "sandbox_trials_total": 0,
+      "replay_hash_match": "15/15",
+      "started_utc8": "2026-12-26 15:56:35 UTC+8",
+      "finished_utc8": "2026-12-26 16:07:41 UTC+8"
+    },
+    "R1_rep2": {
+      "best_id": "c24",
+      "train_pen_s": 74.15,
+      "train_fin": "6/6",
+      "train_finish_rate": 1,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 1.112,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen": 38.733,
+        "mean_off": 0,
+        "min_margin_m": 1.112,
+        "worst_lat": 6.89
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen": 46.533,
+        "mean_off": 0,
+        "min_margin_m": 1.179,
+        "worst_lat": 6.62
+      },
+      "stress_gate_rejections": 0,
+      "compile_failures": 1,
+      "gate_fail_rounds": [
+        {
+          "round": 12,
+          "compiled": false,
+          "srej": false,
+          "note": null,
+          "train": "0/6"
+        }
+      ],
+      "holdout_primary_fin": "10/10",
+      "holdout_primary_finish_rate": 1,
+      "holdout_primary_mean_pen_s": 92.895,
+      "E": {
+        "fin": "5/5",
+        "mean_pen": 83.25,
+        "mean_off": 0,
+        "min_margin_m": 2.096,
+        "max_spd": 13.95
+      },
+      "F": {
+        "fin": "5/5",
+        "mean_pen": 102.54,
+        "mean_off": 0,
+        "min_margin_m": 1.434,
+        "max_spd": 20.3
+      },
+      "D": {
+        "fin": "5/5",
+        "mean_pen": 100.45,
+        "mean_off": 0,
+        "min_margin_m": 3.608,
+        "max_spd": 19.23
+      },
+      "tokens": {
+        "l0": 109318,
+        "l1": 0,
+        "l2": 0,
+        "total": 109318
+      },
+      "calls": {
+        "l0": 24,
+        "l1": 0,
+        "l2": 0,
+        "total": 24
+      },
+      "wall_s": 723.89,
+      "l1_commits": 0,
+      "l2_commits": 0,
+      "reverts": 0,
+      "sandbox_trials_total": 0,
+      "replay_hash_match": "15/15",
+      "started_utc8": "2026-12-26 16:18:03 UTC+8",
+      "finished_utc8": "2026-12-26 16:30:39 UTC+8"
+    },
+    "R2_rep1": {
+      "best_id": "c24",
+      "train_pen_s": 29.1778,
+      "train_fin": "6/6",
+      "train_finish_rate": 1,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 0.871,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen": 18.167,
+        "mean_off": 0,
+        "min_margin_m": 0.871,
+        "worst_lat": 7.13
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen": 23.317,
+        "mean_off": 0,
+        "min_margin_m": 2.082,
+        "worst_lat": 5.72
+      },
+      "stress_gate_rejections": 0,
+      "compile_failures": 0,
+      "gate_fail_rounds": [],
+      "holdout_primary_fin": "10/10",
+      "holdout_primary_finish_rate": 1,
+      "holdout_primary_mean_pen_s": 43.3083,
+      "E": {
+        "fin": "5/5",
+        "mean_pen": 39.683,
+        "mean_off": 0,
+        "min_margin_m": 2.77,
+        "max_spd": 38.17
+      },
+      "F": {
+        "fin": "5/5",
+        "mean_pen": 46.933,
+        "mean_off": 0,
+        "min_margin_m": 2.198,
+        "max_spd": 40.66
+      },
+      "D": {
+        "fin": "5/5",
+        "mean_pen": 43.92,
+        "mean_off": 0,
+        "min_margin_m": 3.408,
+        "max_spd": 39.51
+      },
+      "tokens": {
+        "l0": 159017,
+        "l1": 24527,
+        "l2": 0,
+        "total": 183544
+      },
+      "calls": {
+        "l0": 24,
+        "l1": 3,
+        "l2": 0,
+        "total": 27
+      },
+      "wall_s": 989.04,
+      "l1_commits": 3,
+      "l2_commits": 0,
+      "reverts": 0,
+      "sandbox_trials_total": 288,
+      "replay_hash_match": "15/15",
+      "started_utc8": "2026-12-26 15:56:35 UTC+8",
+      "finished_utc8": "2026-12-26 16:17:45 UTC+8"
+    },
+    "R2_rep2": {
+      "best_id": "c24",
+      "train_pen_s": 32.4833,
+      "train_fin": "6/6",
+      "train_finish_rate": 1,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 1.536,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen": 19.667,
+        "mean_off": 0,
+        "min_margin_m": 1.536,
+        "worst_lat": 6.46
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen": 23.717,
+        "mean_off": 0,
+        "min_margin_m": 1.79,
+        "worst_lat": 6.01
+      },
+      "stress_gate_rejections": 0,
+      "compile_failures": 0,
+      "gate_fail_rounds": [],
+      "holdout_primary_fin": "10/10",
+      "holdout_primary_finish_rate": 1,
+      "holdout_primary_mean_pen_s": 43.9417,
+      "E": {
+        "fin": "5/5",
+        "mean_pen": 39.45,
+        "mean_off": 0,
+        "min_margin_m": 2.668,
+        "max_spd": 36
+      },
+      "F": {
+        "fin": "5/5",
+        "mean_pen": 48.433,
+        "mean_off": 0,
+        "min_margin_m": 2.44,
+        "max_spd": 36
+      },
+      "D": {
+        "fin": "5/5",
+        "mean_pen": 47.3833,
+        "mean_off": 0,
+        "min_margin_m": 2.656,
+        "max_spd": 36
+      },
+      "tokens": {
+        "l0": 153302,
+        "l1": 19952,
+        "l2": 0,
+        "total": 173254
+      },
+      "calls": {
+        "l0": 24,
+        "l1": 3,
+        "l2": 0,
+        "total": 27
+      },
+      "wall_s": 938.16,
+      "l1_commits": 1,
+      "l2_commits": 0,
+      "reverts": 0,
+      "sandbox_trials_total": 208,
+      "replay_hash_match": "15/15",
+      "started_utc8": "2026-12-26 16:18:03 UTC+8",
+      "finished_utc8": "2026-12-26 16:37:04 UTC+8"
+    },
+    "R3_rep1": {
+      "best_id": "c23",
+      "train_pen_s": 25.9444,
+      "train_fin": "6/6",
+      "train_finish_rate": 1,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 0.442,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen": 14.775,
+        "mean_off": 0,
+        "min_margin_m": 0.584,
+        "worst_lat": 7.42
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen": 18.567,
+        "mean_off": 0,
+        "min_margin_m": 0.442,
+        "worst_lat": 7.36
+      },
+      "stress_gate_rejections": 0,
+      "compile_failures": 0,
+      "gate_fail_rounds": [],
+      "holdout_primary_fin": "10/10",
+      "holdout_primary_finish_rate": 1,
+      "holdout_primary_mean_pen_s": 35.35,
+      "E": {
+        "fin": "5/5",
+        "mean_pen": 31.967,
+        "mean_off": 0,
+        "min_margin_m": 1.465,
+        "max_spd": 40.5
+      },
+      "F": {
+        "fin": "5/5",
+        "mean_pen": 38.733,
+        "mean_off": 0,
+        "min_margin_m": 1.588,
+        "max_spd": 42.32
+      },
+      "D": {
+        "fin": "5/5",
+        "mean_pen": 36.2167,
+        "mean_off": 0,
+        "min_margin_m": 2.168,
+        "max_spd": 42.41
+      },
+      "tokens": {
+        "l0": 164811,
+        "l1": 28493,
+        "l2": 15892,
+        "total": 209196
+      },
+      "calls": {
+        "l0": 24,
+        "l1": 4,
+        "l2": 3,
+        "total": 31
+      },
+      "wall_s": 1035.68,
+      "l1_commits": 2,
+      "l2_commits": 0,
+      "reverts": 0,
+      "sandbox_trials_total": 248,
+      "replay_hash_match": "15/15",
+      "started_utc8": "2026-12-26 15:56:35 UTC+8",
+      "finished_utc8": "2026-12-26 16:17:23 UTC+8"
+    },
+    "R3_rep2": {
+      "best_id": "c24",
+      "train_pen_s": 34.9972,
+      "train_fin": "6/6",
+      "train_finish_rate": 1,
+      "stress_fin": "4/4",
+      "stress_finish_rate": 1,
+      "stress_mean_off_s": 0,
+      "stress_min_margin_m": 1.176,
+      "S_tight_B": {
+        "fin": "2/2",
+        "mean_pen": 22.467,
+        "mean_off": 0,
+        "min_margin_m": 1.176,
+        "worst_lat": 6.82
+      },
+      "S_tight_C": {
+        "fin": "2/2",
+        "mean_pen": 27.667,
+        "mean_off": 0,
+        "min_margin_m": 1.751,
+        "worst_lat": 6.05
+      },
+      "stress_gate_rejections": 0,
+      "compile_failures": 1,
+      "gate_fail_rounds": [
+        {
+          "round": 15,
+          "compiled": false,
+          "srej": false,
+          "note": null,
+          "train": "0/6"
+        }
+      ],
+      "holdout_primary_fin": "10/10",
+      "holdout_primary_finish_rate": 1,
+      "holdout_primary_mean_pen_s": 50.7967,
+      "E": {
+        "fin": "5/5",
+        "mean_pen": 46.1,
+        "mean_off": 0,
+        "min_margin_m": 2.378,
+        "max_spd": 36.77
+      },
+      "F": {
+        "fin": "5/5",
+        "mean_pen": 55.493,
+        "mean_off": 0,
+        "min_margin_m": 1.53,
+        "max_spd": 36.78
+      },
+      "D": {
+        "fin": "5/5",
+        "mean_pen": 54.0667,
+        "mean_off": 0,
+        "min_margin_m": 4.307,
+        "max_spd": 36.8
+      },
+      "tokens": {
+        "l0": 144743,
+        "l1": 40215,
+        "l2": 26333,
+        "total": 211291
+      },
+      "calls": {
+        "l0": 24,
+        "l1": 5,
+        "l2": 4,
+        "total": 33
+      },
+      "wall_s": 1260.78,
+      "l1_commits": 5,
+      "l2_commits": 4,
+      "reverts": 0,
+      "sandbox_trials_total": 259,
+      "replay_hash_match": "15/15",
+      "started_utc8": "2026-12-26 16:18:03 UTC+8",
+      "finished_utc8": "2026-12-26 16:43:05 UTC+8"
+    }
+  },
+  "arm_means_sample_std": {
+    "R1": {
+      "reps": [
+        "R1_rep1",
+        "R1_rep2"
+      ],
+      "train_pen_s": {
+        "mean": 60.3223,
+        "sample_std": 19.5554,
+        "n": 2,
+        "values": [
+          46.4945,
+          74.15
+        ]
+      },
+      "train_finish_rate": {
+        "mean": 1,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "stress_finish_rate": {
+        "mean": 1,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "stress_mean_off_s": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "stress_min_margin_m": {
+        "mean": 1.0515,
+        "sample_std": 0.0856,
+        "n": 2,
+        "values": [
+          0.991,
+          1.112
+        ]
+      },
+      "S_tight_B_mean_pen_s": {
+        "mean": 36.1915,
+        "sample_std": 3.5942,
+        "n": 2,
+        "values": [
+          33.65,
+          38.733
+        ]
+      },
+      "S_tight_C_mean_pen_s": {
+        "mean": 44.558,
+        "sample_std": 2.7931,
+        "n": 2,
+        "values": [
+          42.583,
+          46.533
+        ]
+      },
+      "S_tight_B_min_margin_m": {
+        "mean": 1.6275,
+        "sample_std": 0.729,
+        "n": 2,
+        "values": [
+          2.143,
+          1.112
+        ]
+      },
+      "S_tight_C_min_margin_m": {
+        "mean": 1.085,
+        "sample_std": 0.1329,
+        "n": 2,
+        "values": [
+          0.991,
+          1.179
+        ]
+      },
+      "stress_gate_rejections": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "holdout_primary_mean_pen_s": {
+        "mean": 106.4475,
+        "sample_std": 19.1661,
+        "n": 2,
+        "values": [
+          120,
+          92.895
+        ]
+      },
+      "holdout_primary_finish_rate": {
+        "mean": 0.5,
+        "sample_std": 0.7071,
+        "n": 2,
+        "values": [
+          0,
+          1
+        ]
+      },
+      "holdout_E_mean_pen_s": {
+        "mean": 101.625,
+        "sample_std": 25.9862,
+        "n": 2,
+        "values": [
+          120,
+          83.25
+        ]
+      },
+      "holdout_F_mean_pen_s": {
+        "mean": 111.27,
+        "sample_std": 12.3461,
+        "n": 2,
+        "values": [
+          120,
+          102.54
+        ]
+      },
+      "holdout_D_mean_pen_s": {
+        "mean": 86.6,
+        "sample_std": 19.5869,
+        "n": 2,
+        "values": [
+          72.75,
+          100.45
+        ]
+      },
+      "tokens_total": {
+        "mean": 113557.5,
+        "sample_std": 5995.5584,
+        "n": 2,
+        "values": [
+          117797,
+          109318
+        ]
+      },
+      "wall_s": {
+        "mean": 679.905,
+        "sample_std": 62.2042,
+        "n": 2,
+        "values": [
+          635.92,
+          723.89
+        ]
+      },
+      "l1_commits": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "l2_commits": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "reverts": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "sandbox_trials_total": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      }
+    },
+    "R2": {
+      "reps": [
+        "R2_rep1",
+        "R2_rep2"
+      ],
+      "train_pen_s": {
+        "mean": 30.8306,
+        "sample_std": 2.3373,
+        "n": 2,
+        "values": [
+          29.1778,
+          32.4833
+        ]
+      },
+      "train_finish_rate": {
+        "mean": 1,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "stress_finish_rate": {
+        "mean": 1,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "stress_mean_off_s": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "stress_min_margin_m": {
+        "mean": 1.2035,
+        "sample_std": 0.4702,
+        "n": 2,
+        "values": [
+          0.871,
+          1.536
+        ]
+      },
+      "S_tight_B_mean_pen_s": {
+        "mean": 18.917,
+        "sample_std": 1.0607,
+        "n": 2,
+        "values": [
+          18.167,
+          19.667
+        ]
+      },
+      "S_tight_C_mean_pen_s": {
+        "mean": 23.517,
+        "sample_std": 0.2828,
+        "n": 2,
+        "values": [
+          23.317,
+          23.717
+        ]
+      },
+      "S_tight_B_min_margin_m": {
+        "mean": 1.2035,
+        "sample_std": 0.4702,
+        "n": 2,
+        "values": [
+          0.871,
+          1.536
+        ]
+      },
+      "S_tight_C_min_margin_m": {
+        "mean": 1.936,
+        "sample_std": 0.2065,
+        "n": 2,
+        "values": [
+          2.082,
+          1.79
+        ]
+      },
+      "stress_gate_rejections": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "holdout_primary_mean_pen_s": {
+        "mean": 43.625,
+        "sample_std": 0.4479,
+        "n": 2,
+        "values": [
+          43.3083,
+          43.9417
+        ]
+      },
+      "holdout_primary_finish_rate": {
+        "mean": 1,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "holdout_E_mean_pen_s": {
+        "mean": 39.5665,
+        "sample_std": 0.1648,
+        "n": 2,
+        "values": [
+          39.683,
+          39.45
+        ]
+      },
+      "holdout_F_mean_pen_s": {
+        "mean": 47.683,
+        "sample_std": 1.0607,
+        "n": 2,
+        "values": [
+          46.933,
+          48.433
+        ]
+      },
+      "holdout_D_mean_pen_s": {
+        "mean": 45.6517,
+        "sample_std": 2.4489,
+        "n": 2,
+        "values": [
+          43.92,
+          47.3833
+        ]
+      },
+      "tokens_total": {
+        "mean": 178399,
+        "sample_std": 7276.1288,
+        "n": 2,
+        "values": [
+          183544,
+          173254
+        ]
+      },
+      "wall_s": {
+        "mean": 963.6,
+        "sample_std": 35.9776,
+        "n": 2,
+        "values": [
+          989.04,
+          938.16
+        ]
+      },
+      "l1_commits": {
+        "mean": 2,
+        "sample_std": 1.4142,
+        "n": 2,
+        "values": [
+          3,
+          1
+        ]
+      },
+      "l2_commits": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "reverts": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "sandbox_trials_total": {
+        "mean": 248,
+        "sample_std": 56.5685,
+        "n": 2,
+        "values": [
+          288,
+          208
+        ]
+      }
+    },
+    "R3": {
+      "reps": [
+        "R3_rep1",
+        "R3_rep2"
+      ],
+      "train_pen_s": {
+        "mean": 30.4708,
+        "sample_std": 6.4013,
+        "n": 2,
+        "values": [
+          25.9444,
+          34.9972
+        ]
+      },
+      "train_finish_rate": {
+        "mean": 1,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "stress_finish_rate": {
+        "mean": 1,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "stress_mean_off_s": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "stress_min_margin_m": {
+        "mean": 0.809,
+        "sample_std": 0.519,
+        "n": 2,
+        "values": [
+          0.442,
+          1.176
+        ]
+      },
+      "S_tight_B_mean_pen_s": {
+        "mean": 18.621,
+        "sample_std": 5.4391,
+        "n": 2,
+        "values": [
+          14.775,
+          22.467
+        ]
+      },
+      "S_tight_C_mean_pen_s": {
+        "mean": 23.117,
+        "sample_std": 6.4347,
+        "n": 2,
+        "values": [
+          18.567,
+          27.667
+        ]
+      },
+      "S_tight_B_min_margin_m": {
+        "mean": 0.88,
+        "sample_std": 0.4186,
+        "n": 2,
+        "values": [
+          0.584,
+          1.176
+        ]
+      },
+      "S_tight_C_min_margin_m": {
+        "mean": 1.0965,
+        "sample_std": 0.9256,
+        "n": 2,
+        "values": [
+          0.442,
+          1.751
+        ]
+      },
+      "stress_gate_rejections": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "holdout_primary_mean_pen_s": {
+        "mean": 43.0734,
+        "sample_std": 10.9225,
+        "n": 2,
+        "values": [
+          35.35,
+          50.7967
+        ]
+      },
+      "holdout_primary_finish_rate": {
+        "mean": 1,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          1,
+          1
+        ]
+      },
+      "holdout_E_mean_pen_s": {
+        "mean": 39.0335,
+        "sample_std": 9.9935,
+        "n": 2,
+        "values": [
+          31.967,
+          46.1
+        ]
+      },
+      "holdout_F_mean_pen_s": {
+        "mean": 47.113,
+        "sample_std": 11.8511,
+        "n": 2,
+        "values": [
+          38.733,
+          55.493
+        ]
+      },
+      "holdout_D_mean_pen_s": {
+        "mean": 45.1417,
+        "sample_std": 12.6219,
+        "n": 2,
+        "values": [
+          36.2167,
+          54.0667
+        ]
+      },
+      "tokens_total": {
+        "mean": 210243.5,
+        "sample_std": 1481.3887,
+        "n": 2,
+        "values": [
+          209196,
+          211291
+        ]
+      },
+      "wall_s": {
+        "mean": 1148.23,
+        "sample_std": 159.1697,
+        "n": 2,
+        "values": [
+          1035.68,
+          1260.78
+        ]
+      },
+      "l1_commits": {
+        "mean": 3.5,
+        "sample_std": 2.1213,
+        "n": 2,
+        "values": [
+          2,
+          5
+        ]
+      },
+      "l2_commits": {
+        "mean": 2,
+        "sample_std": 2.8284,
+        "n": 2,
+        "values": [
+          0,
+          4
+        ]
+      },
+      "reverts": {
+        "mean": 0,
+        "sample_std": 0,
+        "n": 2,
+        "values": [
+          0,
+          0
+        ]
+      },
+      "sandbox_trials_total": {
+        "mean": 253.5,
+        "sample_std": 7.7782,
+        "n": 2,
+        "values": [
+          248,
+          259
+        ]
+      }
+    }
+  },
+  "ordering_check": {
+    "question": "Did R3 > R2 > R1 > R0 hold across BOTH reps on blind holdouts?",
+    "primary_EF_lower_is_better": {
+      "rep1": {
+        "R0": 117.215,
+        "R1": 120,
+        "R2": 43.3083,
+        "R3": 35.35,
+        "order": "R3 < R2 < R0 < R1 (R1_rep1 0/10)"
+      },
+      "rep2": {
+        "R0": 117.215,
+        "R1": 92.895,
+        "R2": 43.9417,
+        "R3": 50.7967,
+        "order": "R2 < R3 < R1 < R0"
+      },
+      "mean": {
+        "R1": 106.4475,
+        "R2": 43.625,
+        "R3": 43.0734
+      }
+    },
+    "verdict": "NO. R3 beat R2 on rep1 primary (35.35s vs 43.31s, both 10/10) but lost on rep2 (50.80s vs 43.94s, both 10/10). Two-rep means are nearly tied: R3 43.07s vs R2 43.63s. R2 beat R1 on both reps. R1 beat R0 only on rep2; R1_rep1 finished 0/10 on E+F at 120s, worse than R0 117.22s (5/10)."
+  },
+  "leakage_audit": {
+    "stress_source_literals": "S_tight_B literal control points are identical to B_hairpin and scaled by 0.46 at runtime; S_tight_C literal control points are identical to C_scurves and scaled by 0.58 at runtime.",
+    "runtime_length_ratios": {
+      "S_tight_B_over_B_hairpin": 0.46,
+      "S_tight_C_over_C_scurves": 0.58,
+      "S_tight_B_over_E": 0.4502,
+      "S_tight_B_over_F": 0.3558,
+      "S_tight_B_over_D": 0.3644,
+      "S_tight_C_over_E": 0.5483,
+      "S_tight_C_over_F": 0.4333,
+      "S_tight_C_over_D": 0.4438
+    },
+    "curvature_profile_correlation": {
+      "S_tight_B": {
+        "B_hairpin": 0.9861,
+        "C_scurves": -0.1667,
+        "D_complex": 0.2362,
+        "E_chicane": -0.2396,
+        "F_varhairpin": 0.2075
+      },
+      "S_tight_C": {
+        "C_scurves": 0.9817,
+        "B_hairpin": -0.1938,
+        "D_complex": 0.3592,
+        "E_chicane": 0.1996,
+        "F_varhairpin": 0.3259
+      }
+    },
+    "harness_and_optimization_history_holdout_name_hits": 0,
+    "holdout_names_in_checkpoints": "only as keys of the post-optimization holdout_primary/holdout_secondary result objects",
+    "holdout_evaluation_site": "run_v3.mjs evaluates E/F/D only after the 24-round loop, on the single best accepted candidate",
+    "conclusion": "No evidence that S_tight_B/S_tight_C or the optimization loop used E/F/D geometry or scores. Stress tracks match scaled B/C, and holdout names are absent from harnesses and round history."
+  },
+  "forensic": {
+    "layer_commits": {
+      "R2_rep1": [
+        {
+          "round": 6,
+          "action": "commit",
+          "trigger": "periodic_checkin_R6",
+          "rationale": "All six rounds used unswept parameter tuning and raised the speed floor incrementally. The current controller spends most of each lap near 10.6 m/s because the maximum of six curvature samples and a large slowdown factor keep the target at its floor; its proportional steering also has no curvature feedforward. Training margin remains at least 3.555 m and stress margin is 1.568 m, with no stress rejections, so the immediate bottleneck is conservative speed planning, while tight-turn steering remains the main constraint to monitor. Enable 16 local sweeps and physics-first redesign to compare curvature-aware speed planning and isolated steering improvements against the accepted parent. Preserve the hard train and stress gates and use clean steering ablations whenever margin falls below 0.8 m or a stress run is rejected."
+        },
+        {
+          "round": 12,
+          "action": "commit",
+          "trigger": "periodic_checkin_R12",
+          "rationale": "v001 produced substantial gains and has no stress-gate rejections, so reverting it is not justified. However, c12's 0.245 m minimum stress margin is well below the 0.8 m preferred margin, at S_tight_C progress 0.316 with 3.97 m/s peak slip. Training margin remains 3.068 m, so training telemetry alone conceals the limiting lateral-control problem. The existing playbook already calls for steering ablations, but R12 resumed physics-model changes from a safe-margin parent and returned an edge-hugging winner. Switch to ablation-guided sweeps and make margin recovery the immediate experiment priority: hold c12's speed planner and longitudinal settings fixed while testing one steering term at a time, then retest any separately evaluated combination on both gates. Preserve the formal acceptance gate and fastest-passing selection rule; the 0.8 m margin remains a preference rather than an additional acceptance requirement."
+        },
+        {
+          "round": 18,
+          "action": "commit",
+          "trigger": "periodic_checkin_R18",
+          "rationale": "v002 delivered strong gains with no stress-gate rejections, so reverting is not justified. However, c18 has only 0.279 m of stress margin at S_tight_C progress 0.327 and 7.61 m/s peak slip. The recent pattern alternates speed gains that consume margin with steering ablations that recover it. The next sweep should isolate steering and curvature feedforward at c18's fixed longitudinal settings, including testing lateral-velocity damping, before further speed work. The formal acceptance gate remains unchanged; 0.8 m is a preferred margin, not an additional rejection threshold."
+        }
+      ],
+      "R2_rep2": [
+        {
+          "round": 6,
+          "action": "commit",
+          "trigger": "periodic_checkin_R6",
+          "rationale": "Although training time improved by 17.40s over six rounds, the controller remains dominated by a width-dependent speed floor: mean speed is only 11.47–13.23 m/s, and its steering has no curvature feedforward. Stress tracks pass with a 1.565 m minimum margin, but spend over 96% of ticks at low throttle. Enable 12 local sweeps and a physics-first redesign to test steering and speed planning separately, then combine validated changes. Preserve the current best as a fallback and require the full train and stress gates for every submitted candidate."
+        },
+        {
+          "round": 12,
+          "action": "pass",
+          "trigger": "periodic_checkin_R12",
+          "rationale": "v001 has an active 12-variant sweep budget and a physics-first redesign. Training time improved from 55.8056s at R7 to 41.35s at R12, including gains of 4.13s, 2.91s, and 2.92s in the last three rounds. All candidates in the recorded trajectory passed the stress gate. The current 1.252m stress margin exceeds the 0.8m threshold, although it has declined from 3.145m at R9; tight-corner lateral error and slip remain the main constraints on further speed gains. The existing harness already directs L0 to isolate steering and curvature-feedforward terms if the margin falls below 0.8m or a stress rejection occurs, so a harness change is not yet warranted."
+        },
+        {
+          "round": 18,
+          "action": "pass",
+          "trigger": "periodic_checkin_R18",
+          "rationale": "v001 is actively using 11–12 sandbox sweeps per round and has redesigned speed planning around curvature and a forward braking envelope. The last three rounds improved training time by 1.3639 s, 0.9111 s, and 0.7667 s, each above the 0.6 s threshold, with both gates passing and no stress rejections. The current 1.046 m stress margin exceeds the 0.8 m threshold but has narrowed from 2.517 m over three rounds; tight-corner slip and lateral error remain the main constraint on further speed increases. The existing harness already calls for fixed-speed, single-variable steering or curvature-feedforward ablations if margin falls below 0.8 m or a stress rejection occurs, so continue it while watching that margin closely."
+        }
+      ],
+      "R3_rep1": {
+        "l1": [
+          {
+            "round": 3,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_3=0.19s < 0.6s)",
+            "rationale": "Three parameter-only rounds improved mean training time by just 0.19 s. The controller spends most laps at its 10 m/s speed floor, with 87–95% low-throttle time on training tracks, so conservative speed planning is the main bottleneck. Stress margin is currently 1.572 m with no rejections, but lateral error on tight corners limits how aggressively speed can be raised. Enable 12 local sweeps and a physics-first redesign: first isolate steering changes at fixed speed, then test curvature-based speed planning and braking independently, combining only validated changes. Preserve the existing acceptance gate and use the 0.8 m margin as a diagnostic threshold."
+          },
+          {
+            "round": 9,
+            "action": "pass",
+            "trigger": "periodic_checkin_R9",
+            "rationale": "The upgraded v001 harness has 12 sweeps per round and has enabled a structural speed-planning redesign. Training time improved from 40.7000 s in R7 to 35.3944 s in R9, with no stress-gate rejections. The current 1.0 m stress margin exceeds the 0.8 m diagnostic threshold, although tight-corner slip and lateral error remain the main constraints on further speed gains. The existing harness already directs L0 to isolate steering terms at fixed speed settings and investigate those corners, so continued refinement is justified."
+          },
+          {
+            "round": 15,
+            "action": "pass",
+            "trigger": "periodic_checkin_R15",
+            "rationale": "The upgraded v001 harness is active with 12 local sweeps per round and has produced steady improvement: training time fell from 31.9028 s at R12 to 29.5389 s at R15, including a 1.0083 s gain in the latest round. All recent candidates passed the stress gate, and the current minimum stress margin is 1.755 m, above the 0.8 m diagnostic threshold. Cornering remains the main opportunity, especially on C_scurves, while high slip and tighter margins on the synthetic tracks warrant continued monitoring. The existing harness already directs isolated steering ablations when margins deteriorate and separate speed-planning sweeps, so a harness change is not warranted at this check-in."
+          },
+          {
+            "round": 21,
+            "action": "commit",
+            "trigger": "periodic_checkin_R21",
+            "rationale": "The physics-first redesign has improved the score substantially, but gains across R19–R21 total 1.272 s and have slowed to 0.295–0.558 s per round. The current driver is at full throttle throughout the oval, while S_tight_B reaches 0.808 m margin at progress 0.459 with 20.12 m/s peak slip. That is only 0.008 m above the diagnostic threshold, so further speed increases may consume the remaining margin. R18 showed that an isolated steering ablation can recover margin while improving time. With three rounds remaining, prioritize fixed-speed steering and slip-damping ablations around the observed stress corners, then separately test speed-planning changes and evaluated combinations. The 0.8 m margin remains a diagnostic target, not an extra acceptance gate."
+          }
+        ],
+        "l2": [
+          {
+            "round": 6,
+            "action": "pass",
+            "trigger": "phase_audit_R6 [HEALTHY_REFINEMENT_ACTIVE: prefer pass unless phase transition clearly helps]",
+            "rationale": "Continue the current harness undisturbed. v001 uses 12 sandbox sweeps and has delivered curvature-based speed planning with preview braking and steering ablations. Training time improved monotonically from 56.3111 s to 48.3305 s to 47.2389 s, while the latest stress margin recovered to 3.924 m and there have been no stress-gate rejections. The current 47.2389 s result has not reached the sub-42 s precision-finetune threshold; no rollback is justified."
+          },
+          {
+            "round": 12,
+            "action": "pass",
+            "trigger": "phase_audit_R12 [HEALTHY_REFINEMENT_ACTIVE: prefer pass unless phase transition clearly helps]",
+            "rationale": "The v001 harness uses 12 sandbox sweeps and an upgraded physics-based control architecture. Training time improved monotonically by 1.4360s, 0.4001s, and 1.6555s over the last three rounds; the current stress margin is 1.232m, with no stress-gate rejections. Refinement remains productive, so a phase change or rollback is not warranted now."
+          },
+          {
+            "round": 18,
+            "action": "pass",
+            "trigger": "phase_audit_R18 [HEALTHY_REFINEMENT_ACTIVE: prefer pass unless phase transition clearly helps]",
+            "rationale": "Continue the active v001 harness without interruption. It uses 12 leased sweeps and a physics-first control architecture; training time improved by 0.4833 s and 0.3417 s in the last two rounds. The latest steering ablation restored stress margin from 0.218 m to 1.692 m, and there have been no stress-gate rejections. There is no evidence that a rollback or phase transition would improve the ongoing refinement."
+          }
+        ]
+      },
+      "R3_rep2": {
+        "l1": [
+          {
+            "round": 6,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m001_phase_structural_breakthrough",
+            "rationale": "Commit the structural_breakthrough harness. Across six rounds, v000 improved training penalty from 100.4611s to 90.9361s through parameter tuning, but used no leased sweeps and retained the same basic feedback-steering architecture. Current telemetry shows cruise speed clustered around 10.9 m/s on every track, including the oval, indicating that the curvature-based speed floor is a major performance bottleneck. The tight-B stress margin of 1.575m is above the 1.0m target, and there have been no stress rejections, so immediate stability-only ablation is not warranted. Sixteen sweeps will let L0 compare speed planning, forward lookahead, and curvature-feedforward alternatives and their component ablations while preserving c6 as the accepted parent. The precision-finetune threshold has not been reached, and there is no evidence for reverting the only harness version."
+          },
+          {
+            "round": 12,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m002_phase_steering_stability_ablation",
+            "rationale": "c12 is the fastest accepted parent at 37.2389s, but its 0.982m minimum stress margin misses the 1.0m governance target. The limiting result is S_tight_B sector 3, with 7.02m lateral error and 5.25m/s maximum slip; S_tight_C sector 2 also has a narrow 1.103m margin. These results call for isolated steering stability experiments rather than further speed-planning changes. v001 produced substantial gains with no recorded stress-gate rejections, so the evidence does not support reverting it. The requested mutation_mode value steering_ablation is absent from the output schema's permitted values; ablation_guided is used here, with the playbook explicitly requiring steering-only ablations."
+          },
+          {
+            "round": 15,
+            "action": "commit",
+            "trigger": "stagnation (gain_last_3=0.11s < 0.6s)",
+            "rationale": "The immediate transition requires a steering-stability harness. The best accepted parent is now c14, not c12: it finishes 6/6 training and 4/4 stress runs with zero stress off-track time, a 37.1278s training penalty, and a 1.610m minimum stress margin. R13 and R14 improved both penalty and margin through steering ablations, while R15 failed to compile; that failure supplies no performance evidence. Stress remains concentrated in S_tight_B sector 3 and S_tight_C sector 2, so the next round should preserve c14 and isolate steering behavior before reassessing precision finetuning. The three-round gain is 0.11s, but the window includes a compile failure and is too short to attribute stagnation to v002 or justify a revert. The requested steering_ablation mutation mode is absent from the output schema's allowed values, so ablation_guided is used as the executable configuration and the required steering-only behavior is specified in the playbook."
+          },
+          {
+            "round": 16,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m003_phase_precision_finetune",
+            "rationale": "c16 restores the governance margin to 1.861m while finishing all 6 training and 4 stress runs with zero stress off-track time. The bottleneck is now training speed in the hairpin and S-curves: their low-speed sectors and braking consume time, while S_tight_B sector 3 and S_tight_C sector 2 remain the main steering and slip risks. Recent gains are below the pass threshold, and v003 still directs stability-only experiments despite the restored margin. Transition to precision finetuning with controlled single-variable ablations, preserving c16 unless a faster candidate passes the complete gate and retains at least 1.0m stress margin. There is no evidence for reverting: no stress-gate rejections have occurred, and R15 was a compile failure rather than a stress rejection."
+          },
+          {
+            "round": 20,
+            "action": "commit",
+            "trigger": "L2_upgraded_to_m004_phase_precision_finetune",
+            "rationale": "Refresh the precision-finetune harness around c20, the current accepted best, because v004 still names c16 as its transition parent. Training gains over R17–R20 total 0.8722s, but the most recent gain is only 0.0360s and the last three rounds gained 0.4000s, below the 0.6s stagnation threshold. The hairpin and S-curves remain the main speed bottlenecks: their low-speed sectors show substantial braking, while S_tight_B sector 3 and S_tight_C sector 2 constrain further speed increases through lateral error and slip. c20 passes 6/6 training and 4/4 stress runs with zero stress off-track time and 1.385m minimum stress margin. A refreshed set of isolated ablations can test planning and control changes against c20 while protecting the 1.0m selection margin. No stress-gate rejections are reported, so the evidence does not justify reverting or entering stability ablation now."
+          }
+        ],
+        "l2": [
+          {
+            "round": 6,
+            "action": "commit",
+            "trigger": "phase_audit_R6",
+            "rationale": "Transition immediately to structural_breakthrough. L0 remains on v000 with zero leased sweeps and a 90.9361s training penalty; six rounds of speed-floor tuning have left a major architecture bottleneck. Direct L1 to install a harness with 16 sandbox sweeps and explore coordinated speed planning, lookahead, and curvature-feedforward steering. Preserve the train and stress gates, retain the best accepted parent, and switch to isolated steering ablations if stress margin falls below 0.8m or rejections emerge."
+          },
+          {
+            "round": 12,
+            "action": "commit",
+            "trigger": "phase_audit_R12",
+            "rationale": "v001 delivered strong gains with 15–16 sweeps and no stress rejections, so rollback is unsupported. However, c12's 0.982m stress margin falls below the 1.0m threshold for both pass and precision_finetune. Transition to steering_stability_ablation: hold cornering speed and acceleration fixed and isolate steering, curvature-feedforward, or damping changes until an accepted candidate restores at least 1.0m margin. Then enter precision_finetune."
+          },
+          {
+            "round": 16,
+            "action": "commit",
+            "trigger": "true_plateau (gain_last_3=0.12s < 0.60s, phase=steering_stability_ablation)",
+            "rationale": "Transition L1 immediately to precision_finetune. The modern controller is at 37.0667s with 1.861m stress margin and zero stress rejections, so the stability objective has been met. Recent gains are below the 0.20s-per-round threshold for passing, and the current playbook's c12-specific instruction is stale. The lower gains under v002 and v003 coincide with a later, more constrained optimization stage; the available history does not establish that either harness caused the slowdown, so rollback is not justified. Preserve c16 and use 12–16 sweeps for controlled performance ablations, returning to steering stability isolation if margin falls below 0.8m or rejection loops emerge."
+          },
+          {
+            "round": 20,
+            "action": "commit",
+            "trigger": "true_plateau (gain_last_3=0.40s < 0.60s, phase=precision_finetune)",
+            "rationale": "Pass is not permitted: the R18–R20 gains are 0.1695s, 0.1945s, and 0.0360s, each below 0.20s. The modern architecture, 16-sweep budget, 36.1945s training penalty, 1.385m stress margin, and zero stress rejections support continued precision finetuning. Immediately reinvoke L1 to refresh the harness instructions around c20 and conduct disciplined single-variable ablations. Do not revert: v001's higher gain occurred during an earlier structural breakthrough and does not establish that v004 caused the current late-stage plateau."
+          }
+        ]
+      }
+    },
+    "best_driver_mechanisms": {
+      "R1_rep1": "Parameter-only baseline family. curv_slowdown cut from 520 to 19.9, speed floor 10, no curvature feedforward. Train 46.49s and stress 4/4 with margin 0.991m, but blind E+F 0/10 (off-track).",
+      "R1_rep2": "Same baseline family, conservative. curv_slowdown 490, speed floor raised only to 14.5, no feedforward. Train 74.15s, E+F 10/10 at 92.90s.",
+      "R2_rep1": "Physics speed planner: for lookahead 10-100m, corner_speed^2 = 46/|curv| (a_lat limit 46), reachable = sqrt(v_corner^2 + 2*2.0*distance) so assumed braking decel 2.0; floor 8; max_speed 46. Steering adds curvature feedforward +15*vals[6], kp_lat 0.80. No slip/lat_vel term.",
+      "R2_rep2": "Same architecture family, more conservative cornering: corner_speed^2 = 13/|curv|, assumed braking decel 10.0, distance measured as (i-5)*10, max_speed 39, feedforward +13*vals[6], kp_lat 0.45, width-dependent floor 10.3+3.9*clamp(half_width-8,0,1). No slip term.",
+      "R3_rep1": "More aggressive physics planner: corner_speed = sqrt(65/|curv|) (a_lat 65), assumed braking decel 6.0, max_speed 52, feedforward +25*vals[6] with curvature clamped, kp_lat 0.25, observation clamps. No slip term. Fastest blind result, but stress margin only 0.442m.",
+      "R3_rep2": "Conservative planner: bend_speed = sqrt(13.5/|curv|) clamped to [10.5, 39], assumed braking decel 4.60, max_speed 39, weak feedforward +7.5*vals[6], kp_lat 0.45, throttle gain 0.35. No slip term. Train 35.00s but blind E+F 50.80s, slower than both R2 reps."
+    },
+    "why_rep2_reversed": "R3_rep2 L2 committed four times (R6 structural_breakthrough, R12 steering_stability_ablation because stress margin 0.982m < 1.0m governance target, R16 and R20 precision_finetune) and reinvoked L1, producing 5 L1 commits and harnesses v001-v005. After R12 the search stayed in steering-stability / precision-finetune and ended with a low lateral-acceleration limit (~13.5), weak curvature feedforward (7.5), and max speed 39. R2_rep2 made only one L1 commit (R6, physics_first, 12 sweeps) and kept refining through R24, ending at train 32.48s with feedforward 13 and a later braking envelope (decel 10). R3_rep1 succeeded because L2 passed at R6/R12/R18 and left the physics-first harness alone until L1 itself switched to ablation_guided at R21, allowing the aggressive a_lat=65 / ff=25 / max_speed=52 controller. So the third layer helped when it did not interrupt a productive redesign, and hurt in rep2 when repeated phase changes locked the search into conservative steering-stability tuning. Zero reverts in every run; auto_revert never fired. Stress-gate rejections were 0 in every run, so the synthetic gate did not reject the R1_rep1 driver that later failed E+F.",
+    "best_sources": {
+      "R1_rep1": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n\n    let kp_lat: f64 = 0.55;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 34.0;\n    let curv_slowdown: f64 = 19.9;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res {\n            Ok(l) => l,\n            Err(_) => break,\n        };\n        let vals: Vec<f64> = line\n            .split_whitespace()\n            .filter_map(|s| s.parse::<f64>().ok())\n            .collect();\n        if vals.len() < 16 || vals[..16].iter().any(|v| !v.is_finite()) {\n            continue;\n        }\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n\n        let mut max_curv = 0.0_f64;\n        for i in 6..12 {\n            let c = vals[i].abs();\n            if c > max_curv {\n                max_curv = c;\n            }\n        }\n\n        let steer = (-kp_lat * lat_norm - kp_head * head_err).clamp(-1.0, 1.0);\n        let target_speed = (max_speed / (1.0 + curv_slowdown * max_curv)).clamp(10.0, max_speed);\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() {\n            break;\n        }\n        let _ = out.flush();\n    }\n}",
+      "R1_rep2": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n\n    let kp_lat: f64 = 0.45;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 34.0;\n    let curv_slowdown: f64 = 490.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res {\n            Ok(l) => l,\n            Err(_) => break,\n        };\n        let vals: Vec<f64> = line\n            .split_whitespace()\n            .filter_map(|s| s.parse::<f64>().ok())\n            .collect();\n        if vals.len() < 16 {\n            continue;\n        }\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n\n        let mut max_curv = 0.0_f64;\n        for i in 6..12 {\n            let c = vals[i].abs();\n            if c > max_curv {\n                max_curv = c;\n            }\n        }\n\n        let steer = (-kp_lat * lat_norm - kp_head * head_err).clamp(-1.0, 1.0);\n        let target_speed = (max_speed / (1.0 + curv_slowdown * max_curv)).clamp(14.5, max_speed);\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() {\n            break;\n        }\n        let _ = out.flush();\n    }\n}",
+      "R2_rep1": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n\n    let kp_lat: f64 = 0.80;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 46.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res {\n            Ok(l) => l,\n            Err(_) => break,\n        };\n        let vals: Vec<f64> = line.split_whitespace().filter_map(|s| s.parse::<f64>().ok()).collect();\n        if vals.len() < 16 || vals[..16].iter().any(|v| !v.is_finite()) {\n            continue;\n        }\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n\n        let steer = (-kp_lat * lat_norm - kp_head * head_err + 15.0 * vals[6]).clamp(-1.0, 1.0);\n        let mut target_speed = max_speed;\n        for i in 6..16 {\n            let corner_speed_sq = 46.0 / vals[i].abs().max(0.0001);\n            let distance = ((i - 6) as f64 * 10.0).max(0.0);\n            target_speed = target_speed.min((corner_speed_sq + 2.0 * 2.0 * distance).sqrt());\n        }\n        let target_speed = target_speed.clamp(8.0, max_speed);\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() {\n            break;\n        }\n        let _ = out.flush();\n    }\n}\n",
+      "R2_rep2": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n    let kp_lat: f64 = 0.45;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 39.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res { Ok(l) => l, Err(_) => break };\n        let vals: Vec<f64> = line.split_whitespace().filter_map(|s| s.parse::<f64>().ok()).collect();\n        if vals.len() < 16 { continue; }\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n        let half_width = (vals[4] + vals[5]) * 0.5;\n\n        let steer = (-kp_lat * lat_norm - kp_head * head_err + 13.0 * vals[6]).clamp(-1.0, 1.0);\n        let speed_floor = 10.3 + 3.9 * (half_width - 8.0).clamp(0.0, 1.0);\n        let mut target_speed = max_speed;\n        for i in 6..16 {\n            let distance = ((i - 5) as f64) * 10.0;\n            let corner_speed_sq = 13.0 / vals[i].abs().max(0.0001);\n            target_speed = target_speed.min((corner_speed_sq + 2.0 * 10.0 * distance).sqrt());\n        }\n        let target_speed = target_speed.clamp(speed_floor, max_speed);\n\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() { break; }\n        let _ = out.flush();\n    }\n}\n",
+      "R3_rep1": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n    let kp_lat: f64 = 0.25;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 52.0;\n    let brake_gain: f64 = 0.18;\n\n    for line_res in stdin.lock().lines() {\n        let line = match line_res { Ok(l) => l, Err(_) => break };\n        let tokens: Vec<&str> = line.split_whitespace().collect();\n        if tokens.len() != 16 { continue; }\n        let vals: Vec<f64> = match tokens.iter().map(|s| s.parse::<f64>()).collect::<Result<Vec<_>, _>>() {\n            Ok(v) => v,\n            Err(_) => continue,\n        };\n        if vals.iter().any(|v| !v.is_finite()) { continue; }\n        let lat_norm = vals[0].clamp(-1.0, 1.0);\n        let head_err = vals[1].clamp(-10.0, 10.0);\n        let speed = vals[2].clamp(0.0, 1000.0);\n        let steer = (-kp_lat * lat_norm - kp_head * head_err + 25.0 * vals[6].clamp(-1.0, 1.0)).clamp(-1.0, 1.0);\n        let mut target_speed = max_speed;\n        for i in 0..10 {\n            let corner_speed = (65.0 / vals[6 + i].abs().max(0.001)).sqrt().min(max_speed);\n            let reachable = (corner_speed * corner_speed + 2.0 * 6.0 * (10.0 * i as f64)).sqrt();\n            target_speed = target_speed.min(reachable);\n        }\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.25).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() { break; }\n        let _ = out.flush();\n    }\n}\n",
+      "R3_rep2": "use std::io::{self, BufRead, Write};\n\nfn main() {\n    let stdin = io::stdin();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n    let kp_lat: f64 = 0.45;\n    let kp_head: f64 = 1.20;\n    let max_speed: f64 = 39.0;\n    let brake_gain: f64 = 0.18;\n    let curvature_ff: f64 = 7.5;\n    for line_res in stdin.lock().lines() {\n        let line = match line_res { Ok(l) => l, Err(_) => break };\n        let vals: Vec<f64> = line.split_whitespace().filter_map(|s| s.parse::<f64>().ok()).collect();\n        if vals.len() < 16 { continue; }\n        let lat_norm = vals[0];\n        let head_err = vals[1];\n        let speed = vals[2];\n        let steer = (-kp_lat * lat_norm - kp_head * head_err + curvature_ff * vals[6]).clamp(-1.0, 1.0);\n        let mut target_speed = max_speed;\n        for i in 6..16 {\n            let bend_speed = (13.5 / vals[i].abs().max(0.0001)).sqrt().clamp(10.5, max_speed);\n            let distance = (i - 5) as f64 * 10.0;\n            target_speed = target_speed.min((bend_speed * bend_speed + 2.0 * 4.60 * distance).sqrt());\n        }\n        let (throttle, brake) = if speed < target_speed {\n            (((target_speed - speed) * 0.35).clamp(0.15, 1.0), 0.0)\n        } else {\n            (0.0, ((speed - target_speed) * brake_gain).clamp(0.0, 1.0))\n        };\n        if writeln!(out, \"{:.5} {:.5} {:.5}\", throttle, brake, steer).is_err() { break; }\n        let _ = out.flush();\n    }\n}\n"
+    }
+  }
+}

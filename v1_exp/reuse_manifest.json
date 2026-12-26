@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "component": "sim_physics_and_abi",
+      "source": "/tmp/ep5_video/exp_mini_racer/sim.mjs",
+      "old_sha256": "0715140c905fdf66",
+      "new_sha256": "11a3e6c40f30e27c",
+      "status": "adapted",
+      "reason": "Reused identical 60Hz vehicle dynamics, stdio ABI, and A/B train tracks; added sealed unseen holdout tracks E/F and 120s DNF penalty per Part 2 protocol."
+    },
+    {
+      "component": "baseline_driver",
+      "source": "/tmp/ep5_video/exp_mini_racer/baseline_driver.rs",
+      "old_sha256": "e8d07563a35b6210",
+      "new_sha256": "e8d07563a35b6210",
+      "status": "reused_as_is",
+      "reason": "Exact frozen Rust rule baseline."
+    },
+    {
+      "component": "style_palette_and_ref",
+      "source": "/tmp/ep5_video/assets/style/",
+      "status": "reused_as_is",
+      "reason": "Lavender-periwinkle 3D frosted glassmorphic palette and style reference."
+    },
+    {
+      "component": "host_voice_ref",
+      "source": "/workspace/google70_tips_video/assets/hosts/male/ref_male_trimtail_19s.wav",
+      "old_sha256": "820b693183e1a6fb",
+      "new_sha256": "820b693183e1a6fb",
+      "status": "reused_as_is",
+      "reason": "Locked male host reference WAV."
+    },
+    {
+      "component": "official_vrc_stills",
+      "source": "/tmp/ep5_video/source/media/",
+      "status": "reused_as_is",
+      "reason": "3 official Vercel Racing Club stills for Part 1 recap B-roll."
+    },
+    {
+      "component": "multilayer_scheduler",
+      "source": "new",
+      "status": "rebuilt",
+      "reason": "New R1/R2/R3 L0/L1/L2 versioned policy revision & hash-verified loader."
+    }
+  ]
+}
